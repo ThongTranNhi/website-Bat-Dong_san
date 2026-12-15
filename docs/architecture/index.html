@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiến trúc · Asteria Property</title>
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a; background: #f1f5f9; }
+    header { background: #0f172a; color: #fff; padding: 28px 40px; }
+    header h1 { margin: 0 0 6px; font-size: 26px; }
+    header p { margin: 0; color: #cbd5e1; }
+    nav { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 12px 40px; display: flex; gap: 24px; z-index: 1; }
+    nav a { color: #0f172a; font-weight: 600; text-decoration: none; }
+    nav a:hover { color: #a16207; }
+    section { padding: 28px 40px; }
+    h2 { margin: 0 0 14px; font-size: 20px; }
+    .frame { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: auto; }
+    .frame img { display: block; max-width: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Kiến trúc Asteria Property</h1>
+    <p>Sinh bằng <code>node tools/architecture-docs.mjs</code> · 2026-12-15</p>
+  </header>
+  <nav><a href="#workflow">Workflow</a><a href="#folders">Cấu trúc thư mục</a><a href="#database">Sơ đồ CSDL</a></nav>
+  <section id="workflow"><h2>Workflow</h2><div class="frame"><img src="workflow.svg" alt="Workflow"></div></section>
+  <section id="folders"><h2>Cấu trúc thư mục</h2><div class="frame"><img src="folder-structure.svg" alt="Cấu trúc thư mục"></div></section>
+  <section id="database"><h2>Sơ đồ cơ sở dữ liệu</h2><div class="frame"><img src="database-erd.svg" alt="Sơ đồ cơ sở dữ liệu"></div></section>
+</body>
+</html>
