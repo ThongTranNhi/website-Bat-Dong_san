@@ -25,8 +25,12 @@ export const LISTING_STATUSES = [
   'CHANGES_REQUESTED',
   'REJECTED',
   'PUBLISHED',
+  'HIDDEN',
   'ARCHIVED',
 ] as const;
+/** Trạng thái thành viên thấy: EXPIRED được suy ra từ expiresAt (không lưu trong database). */
+export const MEMBER_LISTING_STATUSES = [...LISTING_STATUSES, 'EXPIRED'] as const;
+export const LOCATION_VISIBILITIES = ['EXACT', 'APPROXIMATE'] as const;
 export const REVISION_STATUSES = [
   'DRAFT',
   'SUBMITTED',
@@ -57,6 +61,8 @@ export type LegalStatus = (typeof LEGAL_STATUSES)[number];
 export type Direction = (typeof DIRECTIONS)[number];
 export type LocationLevel = (typeof LOCATION_LEVELS)[number];
 export type ListingStatus = (typeof LISTING_STATUSES)[number];
+export type MemberListingStatus = (typeof MEMBER_LISTING_STATUSES)[number];
+export type LocationVisibility = (typeof LOCATION_VISIBILITIES)[number];
 export type RevisionStatus = (typeof REVISION_STATUSES)[number];
 export type DecisionType = (typeof DECISION_TYPES)[number];
 export type ReasonCode = (typeof REASON_CODES)[number];
@@ -79,6 +85,10 @@ export interface ListingContent {
   frontage: number | null;
   direction: Direction | null;
   legalStatus: LegalStatus | null;
+  /** Ảnh theo thứ tự hiển thị (id trong kho ảnh của tin); phần tử đầu là ảnh đại diện. */
+  mediaIds: string[];
+  /** Ghim bản đồ công khai đúng tọa độ hay lệch khoảng 300 m. */
+  locationVisibility: LocationVisibility;
   // Nội bộ: chỉ thành viên sở hữu và nhân viên kiểm duyệt thấy
   fullAddress: string | null;
   latitude: number | null;
@@ -112,8 +122,26 @@ export interface ListingRecord {
   publishedAt: Date | null;
   rejectedAt: Date | null;
   archivedAt: Date | null;
+  /** Hết hạn hiển thị; null = không hết hạn. */
+  expiresAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
+}
+
+/** Ảnh trong kho ảnh của tin (đã chuẩn hóa WebP, bỏ metadata). */
+export interface MediaRecord {
+  id: string;
+  listingId: string;
+  uploadedBy: string;
+  storageKey: string;
+  thumbKey: string;
+  contentType: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  sha256: string;
+  createdAt: Date;
+  deletedAt: Date | null;
 }
 
 export interface ChecklistEntry {

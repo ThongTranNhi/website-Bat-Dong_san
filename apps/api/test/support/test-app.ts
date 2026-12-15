@@ -7,6 +7,8 @@ import { RolesRepository } from '../../src/modules/identity/roles/roles.reposito
 import { SessionsRepository } from '../../src/modules/identity/sessions/sessions.repository.js';
 import { Clock } from '../../src/modules/identity/shared/clock.js';
 import { EmailSender } from '../../src/modules/identity/shared/email-sender.js';
+import { SmsSender } from '../../src/modules/identity/shared/sms-sender.js';
+import { OtpChallengesRepository } from '../../src/modules/identity/otp/otp-challenges.repository.js';
 import { SecurityAuditLog } from '../../src/modules/identity/shared/security-audit.js';
 import { UsersRepository } from '../../src/modules/identity/users/users.repository.js';
 import {
@@ -19,6 +21,9 @@ import { ListingsRepository } from '../../src/modules/real-estate/listings/listi
 import { PublicListingsQuery } from '../../src/modules/real-estate/listings/public-listings.query.js';
 import { LocationsRepository } from '../../src/modules/real-estate/locations/locations.repository.js';
 import { ModerationRepository } from '../../src/modules/real-estate/moderation/moderation.repository.js';
+import { Geocoder } from '../../src/modules/real-estate/geocoding/geocoder.js';
+import { MediaRepository } from '../../src/modules/real-estate/media/media.repository.js';
+import { MediaStorage } from '../../src/modules/real-estate/media/media-storage.js';
 import { ProjectsQuery } from '../../src/modules/real-estate/projects/projects.query.js';
 import { ShowcasesQuery } from '../../src/modules/real-estate/showcases/showcases.query.js';
 import { DistrictListingsQuery } from '../../src/modules/real-estate/district-pages/district-listings.query.js';
@@ -45,7 +50,7 @@ export class FakeDatabaseHealth extends DatabaseHealthIndicator {
 export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
   const config = createTestConfig(configOverrides);
   const fakes = createIdentityFakes();
-  const realEstate = createRealEstateFakes();
+  const realEstate = createRealEstateFakes(() => fakes.clock.now());
   const databaseHealth = new FakeDatabaseHealth();
   const leads = new InMemoryLeadsRepository(fakes.clock);
   const projects = new InMemoryProjectsQuery();
@@ -67,6 +72,10 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
     .useValue(fakes.roles)
     .overrideProvider(EmailSender)
     .useValue(fakes.email)
+    .overrideProvider(SmsSender)
+    .useValue(fakes.sms)
+    .overrideProvider(OtpChallengesRepository)
+    .useValue(fakes.otpChallenges)
     .overrideProvider(SecurityAuditLog)
     .useValue(fakes.audit)
     .overrideProvider(Clock)
@@ -81,6 +90,12 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
     .useValue(realEstate.publicListings)
     .overrideProvider(ModerationRepository)
     .useValue(realEstate.moderation)
+    .overrideProvider(MediaRepository)
+    .useValue(realEstate.media)
+    .overrideProvider(MediaStorage)
+    .useValue(realEstate.mediaStorage)
+    .overrideProvider(Geocoder)
+    .useValue(realEstate.geocoder)
     .overrideProvider(ProjectsQuery)
     .useValue(projects)
     .overrideProvider(ShowcasesQuery)

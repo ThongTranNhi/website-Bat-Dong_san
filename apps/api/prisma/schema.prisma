@@ -44,20 +44,30 @@ enum SessionRevokeReason {
 }
 
 model User {
-  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  /// Email người dùng nhập (đã trim). Dùng normalizedEmail để tra cứu.
-  email           String     @db.VarChar(254)
+  id               String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Email người dùng nhập (đã trim). Dùng normalizedEmail để tra cứu. Không bắt buộc với tài khoản
+  /// đăng ký bằng số điện thoại; mỗi tài khoản phải có ít nhất email hoặc số điện thoại (check constraint).
+  email            String?    @db.VarChar(254)
   /// Email chữ thường, do code chuẩn hóa. Duy nhất, không phụ thuộc chữ hoa/thường.
-  normalizedEmail String     @unique(map: "users_normalized_email_key") @map("normalized_email") @db.VarChar(254)
+  normalizedEmail  String?    @unique(map: "users_normalized_email_key") @map("normalized_email") @db.VarChar(254)
+  /// Số điện thoại người dùng nhập (đã trim), chỉ để hiển thị lại cho chính chủ.
+  phone            String?    @db.VarChar(20)
+  /// Số điện thoại chuẩn E.164 (+84xxxxxxxxx), do code chuẩn hóa. Duy nhất.
+  normalizedPhone  String?    @unique(map: "users_normalized_phone_key") @map("normalized_phone") @db.VarChar(16)
+  phoneVerifiedAt  DateTime?  @map("phone_verified_at") @db.Timestamptz(3)
+  /// Số lần sai mật khẩu liên tiếp; về 0 khi đăng nhập thành công hoặc khi bị khóa tạm.
+  failedLoginCount Int        @default(0) @map("failed_login_count")
+  /// Khóa đăng nhập bằng mật khẩu tới thời điểm này (đăng nhập OTP vẫn được).
+  lockedUntil      DateTime?  @map("locked_until") @db.Timestamptz(3)
   /// Chuỗi PHC Argon2id. Không bao giờ trả ra API hay ghi log.
-  passwordHash    String     @map("password_hash") @db.Text
-  status          UserStatus @default(PENDING_VERIFICATION)
-  emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(3)
-  lastLoginAt     DateTime?  @map("last_login_at") @db.Timestamptz(3)
-  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  passwordHash     String     @map("password_hash") @db.Text
+  status           UserStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt  DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  lastLoginAt      DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   /// Xóa mềm. Giai đoạn này không xóa cứng user.
-  deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  deletedAt        DateTime?  @map("deleted_at") @db.Timestamptz(3)
 
   profile                 Profile?
   roles                   UserRole[]               @relation("UserRoleUser")
@@ -65,6 +75,8 @@ model User {
   sessions                Session[]
   emailVerificationTokens EmailVerificationToken[]
   passwordResetTokens     PasswordResetToken[]
+  otpChallenges           OtpChallenge[]
+  uploadedMedia           ListingMedia[]
   ownedProperties         Property[]
   listings                Listing[]
   createdRevisions        ListingRevision[]
@@ -75,11 +87,13 @@ model User {
 }
 
 model Profile {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId      String   @unique(map: "profiles_user_id_key") @map("user_id") @db.Uuid
-  displayName String   @map("display_name") @db.VarChar(100)
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId              String    @unique(map: "profiles_user_id_key") @map("user_id") @db.Uuid
+  displayName         String    @map("display_name") @db.VarChar(100)
+  /// Thời điểm người dùng yêu cầu xóa tài khoản; quản trị viên xử lý theo chính sách lưu trữ.
+  deletionRequestedAt DateTime? @map("deletion_requested_at") @db.Timestamptz(3)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "profiles_user_id_fkey")
 
@@ -203,6 +217,40 @@ model PasswordResetToken {
   @@map("password_reset_tokens")
 }
 
+enum OtpPurpose {
+  REGISTER
+  LOGIN
+  RESET_PASSWORD
+  CHANGE_PHONE
+
+  @@map("otp_purpose")
+}
+
+/// Mã OTP gửi qua SMS. Chỉ lưu HMAC-SHA256 của mã, không lưu mã rõ. userId rỗng nghĩa là yêu cầu cho
+/// số chưa có tài khoản phù hợp: không gửi SMS, chỉ để phản hồi và giới hạn tần suất giống hệt.
+model OtpChallenge {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  purpose       OtpPurpose
+  /// Số nhận mã, dạng E.164.
+  phone         String     @db.VarChar(16)
+  userId        String?    @map("user_id") @db.Uuid
+  codeHash      String     @map("code_hash") @db.Char(64)
+  expiresAt     DateTime   @map("expires_at") @db.Timestamptz(3)
+  /// Số lần nhập sai; đạt giới hạn thì mã bị vô hiệu.
+  attempts      Int        @default(0)
+  consumedAt    DateTime?  @map("consumed_at") @db.Timestamptz(3)
+  /// Vô hiệu khi có mã mới cùng mục đích hoặc nhập sai quá số lần.
+  invalidatedAt DateTime?  @map("invalidated_at") @db.Timestamptz(3)
+  ipAddress     String?    @map("ip_address") @db.VarChar(45)
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "otp_challenges_user_id_fkey")
+
+  @@index([phone, createdAt], map: "otp_challenges_phone_created_at_idx")
+  @@index([userId], map: "otp_challenges_user_id_idx")
+  @@map("otp_challenges")
+}
+
 // ---------------------------------------------------------------------------
 // Real Estate Core: locations, categories, properties, listings, revisions, moderation
 // ---------------------------------------------------------------------------
@@ -265,6 +313,8 @@ enum ListingStatus {
   CHANGES_REQUESTED
   REJECTED
   PUBLISHED
+  /// Thành viên tạm ẩn tin đã duyệt; hiện lại được mà không cần duyệt lại.
+  HIDDEN
   ARCHIVED
 
   @@map("listing_status")
@@ -391,6 +441,16 @@ model Property {
   @@map("properties")
 }
 
+/// Mức hiển thị vị trí trên bản đồ công khai.
+enum LocationVisibility {
+  /// Ghim đúng tọa độ thành viên chọn.
+  EXACT
+  /// Ghim lệch khoảng 300 m (mặc định), không lộ vị trí chính xác.
+  APPROXIMATE
+
+  @@map("location_visibility")
+}
+
 /// Một lần rao bán/cho thuê một Property. Public API chỉ đọc currentApprovedRevision.
 model Listing {
   id                        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -405,6 +465,8 @@ model Listing {
   publishedAt               DateTime?       @map("published_at") @db.Timestamptz(3)
   rejectedAt                DateTime?       @map("rejected_at") @db.Timestamptz(3)
   archivedAt                DateTime?       @map("archived_at") @db.Timestamptz(3)
+  /// Hết hạn hiển thị (30 ngày sau lần duyệt hoặc gia hạn gần nhất). Null: không hết hạn (dữ liệu website).
+  expiresAt                 DateTime?       @map("expires_at") @db.Timestamptz(3)
   /// Mã hiển thị cho khách (ví dụ AST-BAN-101). Không bắt buộc duy nhất: website hiện dùng lại mã giữa các danh mục.
   code                      String?         @db.VarChar(30)
   /// Nhãn marketing do doanh nghiệp gắn (VIP KIM CƯƠNG, ĐỘC QUYỀN...).
@@ -424,6 +486,7 @@ model Listing {
   leads                   Lead[]
   showcase                ListingShowcase?
   districtPlacement       ListingDistrictPlacement?
+  media                   ListingMedia[]
 
   @@index([memberId, status], map: "listings_member_id_status_idx")
   @@index([status, publishedAt], map: "listings_status_published_at_idx")
@@ -441,32 +504,34 @@ model ListingRevision {
   status         ListingRevisionStatus @default(DRAFT)
 
   // Nội dung công khai (đóng băng khi gửi duyệt)
-  title         String?      @db.VarChar(150)
-  description   String?      @db.Text
-  priceAmount   BigInt?      @map("price_amount")
-  priceUnit     PriceUnit?   @map("price_unit")
-  isNegotiable  Boolean      @default(false) @map("is_negotiable")
-  categoryId    String       @map("category_id") @db.Uuid
-  locationId    String       @map("location_id") @db.Uuid
-  publicAddress String?      @map("public_address") @db.VarChar(255)
-  area          Decimal?     @db.Decimal(12, 2)
-  bedrooms      Int?         @db.SmallInt
-  bathrooms     Int?         @db.SmallInt
-  floors        Int?         @db.SmallInt
-  frontage      Decimal?     @db.Decimal(8, 2)
-  direction     Direction?
-  legalStatus   LegalStatus? @map("legal_status")
+  title              String?            @db.VarChar(150)
+  description        String?            @db.Text
+  priceAmount        BigInt?            @map("price_amount")
+  priceUnit          PriceUnit?         @map("price_unit")
+  isNegotiable       Boolean            @default(false) @map("is_negotiable")
+  categoryId         String             @map("category_id") @db.Uuid
+  locationId         String             @map("location_id") @db.Uuid
+  publicAddress      String?            @map("public_address") @db.VarChar(255)
+  area               Decimal?           @db.Decimal(12, 2)
+  bedrooms           Int?               @db.SmallInt
+  bathrooms          Int?               @db.SmallInt
+  floors             Int?               @db.SmallInt
+  frontage           Decimal?           @db.Decimal(8, 2)
+  direction          Direction?
+  legalStatus        LegalStatus?       @map("legal_status")
   /// Tên dự án / khu dân cư hiển thị công khai.
-  projectName   String?      @map("project_name") @db.VarChar(150)
+  projectName        String?            @map("project_name") @db.VarChar(150)
   /// Điểm nổi bật ngắn (ví dụ "3 PN · 2 WC").
-  highlights    String?      @db.VarChar(150)
+  highlights         String?            @db.VarChar(150)
   /// Mô tả pháp lý hiển thị công khai.
-  legalNote     String?      @map("legal_note") @db.VarChar(255)
+  legalNote          String?            @map("legal_note") @db.VarChar(255)
   /// Ảnh theo thứ tự hiển thị; phần tử đầu là ảnh đại diện. Đường dẫn tương đối của website hoặc URL https.
-  photoUrls     String[]     @default([]) @map("photo_urls") @db.VarChar(500)
+  photoUrls          String[]           @default([]) @map("photo_urls") @db.VarChar(500)
   /// Tọa độ công khai đã làm lệch cho bản đồ (khác latitude/longitude nội bộ).
-  mapLatitude   Decimal?     @map("map_latitude") @db.Decimal(9, 6)
-  mapLongitude  Decimal?     @map("map_longitude") @db.Decimal(9, 6)
+  mapLatitude        Decimal?           @map("map_latitude") @db.Decimal(9, 6)
+  mapLongitude       Decimal?           @map("map_longitude") @db.Decimal(9, 6)
+  /// Ghim đúng hay gần đúng; mapLatitude/mapLongitude được tính khi duyệt.
+  locationVisibility LocationVisibility @default(APPROXIMATE) @map("location_visibility")
 
   // Nội dung nội bộ (chỉ thành viên sở hữu và nhân viên kiểm duyệt thấy)
   fullAddress  String?  @map("full_address") @db.VarChar(500)
@@ -482,16 +547,58 @@ model ListingRevision {
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  listing         Listing             @relation("ListingRevisions", fields: [listingId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listing_revisions_listing_id_fkey")
-  category        Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listing_revisions_category_id_fkey")
-  location        Location            @relation(fields: [locationId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listing_revisions_location_id_fkey")
-  createdBy       User                @relation(fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listing_revisions_created_by_fkey")
-  approvedListing Listing?            @relation("ListingApprovedRevision")
+  listing         Listing                @relation("ListingRevisions", fields: [listingId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listing_revisions_listing_id_fkey")
+  category        Category               @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listing_revisions_category_id_fkey")
+  location        Location               @relation(fields: [locationId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listing_revisions_location_id_fkey")
+  createdBy       User                   @relation(fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listing_revisions_created_by_fkey")
+  approvedListing Listing?               @relation("ListingApprovedRevision")
   decision        ModerationDecision?
+  media           ListingRevisionMedia[]
 
   @@unique([listingId, revisionNumber], map: "listing_revisions_listing_id_revision_number_key")
   @@index([status, submittedAt], map: "listing_revisions_status_submitted_at_idx")
   @@map("listing_revisions")
+}
+
+/// Ảnh tải lên cho một tin (kho ảnh của tin). Tệp nằm trong bucket riêng tư, chỉ truy cập qua URL ký.
+/// Ảnh đã được chuẩn hóa sang WebP, bỏ toàn bộ metadata (EXIF/GPS).
+model ListingMedia {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId   String    @map("listing_id") @db.Uuid
+  uploadedBy  String    @map("uploaded_by") @db.Uuid
+  storageKey  String    @unique(map: "listing_media_storage_key_key") @map("storage_key") @db.VarChar(255)
+  thumbKey    String    @unique(map: "listing_media_thumb_key_key") @map("thumb_key") @db.VarChar(255)
+  contentType String    @map("content_type") @db.VarChar(50)
+  width       Int
+  height      Int
+  sizeBytes   Int       @map("size_bytes")
+  /// SHA-256 của ảnh gốc, để bỏ qua ảnh tải trùng trong cùng tin.
+  sha256      String    @db.Char(64)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  listing   Listing                @relation(fields: [listingId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listing_media_listing_id_fkey")
+  uploader  User                   @relation(fields: [uploadedBy], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listing_media_uploaded_by_fkey")
+  revisions ListingRevisionMedia[]
+
+  @@index([listingId, createdAt], map: "listing_media_listing_id_created_at_idx")
+  @@index([uploadedBy], map: "listing_media_uploaded_by_idx")
+  @@map("listing_media")
+}
+
+/// Ảnh của một revision theo thứ tự hiển thị; position 0 là ảnh đại diện.
+model ListingRevisionMedia {
+  revisionId String @map("revision_id") @db.Uuid
+  mediaId    String @map("media_id") @db.Uuid
+  position   Int    @db.SmallInt
+
+  revision ListingRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "listing_revision_media_revision_id_fkey")
+  media    ListingMedia    @relation(fields: [mediaId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listing_revision_media_media_id_fkey")
+
+  @@id([revisionId, mediaId], map: "listing_revision_media_pkey")
+  @@unique([revisionId, position], map: "listing_revision_media_revision_id_position_key")
+  @@index([mediaId], map: "listing_revision_media_media_id_idx")
+  @@map("listing_revision_media")
 }
 
 /// Quyết định kiểm duyệt; mỗi revision có tối đa một quyết định. internalNote không bao giờ trả cho thành viên.

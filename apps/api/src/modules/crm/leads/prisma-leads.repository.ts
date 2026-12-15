@@ -31,7 +31,12 @@ export class PrismaLeadsRepository extends LeadsRepository {
 
   async findPublishedListingId(slug: string): Promise<string | null> {
     const listing = await this.prisma.listing.findFirst({
-      where: { slug, status: 'PUBLISHED' },
+      // Chỉ tin đang hiển thị (chưa hết hạn) nhận yêu cầu tư vấn.
+      where: {
+        slug,
+        status: 'PUBLISHED',
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
       select: { id: true },
     });
     return listing?.id ?? null;

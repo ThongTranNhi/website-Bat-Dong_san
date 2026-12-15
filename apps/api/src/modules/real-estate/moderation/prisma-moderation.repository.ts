@@ -4,6 +4,7 @@ import type { Page } from '../shared/listing-types.js';
 import { toPage } from '../shared/listing-types.js';
 import {
   isUniqueViolation,
+  REVISION_MEDIA_INCLUDE,
   toChecklistJson,
   toDecisionRecord,
   toListingRecord,
@@ -72,7 +73,14 @@ export class PrismaModerationRepository extends ModerationRepository {
   async findForReview(revisionId: string): Promise<ReviewRecord | null> {
     const revision = await this.prisma.listingRevision.findUnique({
       where: { id: revisionId },
-      include: { listing: { include: { currentApprovedRevision: true } } },
+      include: {
+        ...REVISION_MEDIA_INCLUDE,
+        listing: {
+          include: {
+            currentApprovedRevision: { include: REVISION_MEDIA_INCLUDE },
+          },
+        },
+      },
     });
     if (!revision) return null;
     const decisions = await this.prisma.moderationDecision.findMany({
@@ -137,12 +145,30 @@ export class PrismaModerationRepository extends ModerationRepository {
             data: { status: 'SUPERSEDED' },
           });
         }
+        const publication = input.publication;
+        if (publication?.photoUrls || publication?.mapPin) {
+          await tx.listingRevision.update({
+            where: { id: input.revisionId },
+            data: {
+              ...(publication.photoUrls
+                ? { photoUrls: publication.photoUrls }
+                : {}),
+              ...(publication.mapPin
+                ? {
+                    mapLatitude: publication.mapPin.lat,
+                    mapLongitude: publication.mapPin.lng,
+                  }
+                : {}),
+            },
+          });
+        }
         const listing = await tx.listing.update({
           where: { id: input.listingId },
           data: {
             status: input.plan.listingStatus,
             currentApprovedRevisionId: input.revisionId,
             publishedAt: input.publishedAt,
+            ...(publication ? { expiresAt: publication.expiresAt } : {}),
             ...(input.slug ? { slug: input.slug } : {}),
           },
           select: { propertyId: true },

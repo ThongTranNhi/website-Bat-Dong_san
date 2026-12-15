@@ -6,7 +6,13 @@ import {
 } from '../../identity/index.js';
 import { contentOf } from '../listings/listing-views.js';
 import { buildListingSlug } from '../listings/listing-slug.js';
-import { planDecision } from '../listings/listing-state.js';
+import { expiryFrom, planDecision } from '../listings/listing-state.js';
+import { publicMapPin } from '../listings/map-pin.js';
+import {
+  ListingMediaService,
+  type MediaView,
+  publicMediaPath,
+} from '../media/listing-media.service.js';
 import type {
   ChecklistEntry,
   DecisionType,
@@ -72,6 +78,8 @@ export interface ReviewView {
   };
   member: UserSummary | null;
   revision: RevisionView;
+  /** Kho ảnh của tin (URL ký, hết hạn sau ít phút); revision.content.mediaIds cho biết thứ tự. */
+  media: MediaView[];
   /** Phiên bản đang công khai (để so sánh), nếu có. */
   publishedRevision: RevisionView | null;
   /** Lịch sử quyết định của listing, gồm ghi chú nội bộ (chỉ nhân viên thấy). */
@@ -108,6 +116,7 @@ export class ModerationService {
     private readonly moderation: ModerationRepository,
     @Inject(UserDirectory) private readonly users: UserDirectory,
     @Inject(Clock) private readonly clock: Clock,
+    @Inject(ListingMediaService) private readonly media: ListingMediaService,
   ) {}
 
   async queue(page: number, pageSize: number): Promise<Page<QueueItemView>> {
@@ -145,6 +154,7 @@ export class ModerationService {
       },
       member: people.get(listing.memberId) ?? null,
       revision: toRevisionView(record.revision),
+      media: await this.media.viewsFor(listing.id),
       publishedRevision: record.approvedRevision
         ? toRevisionView(record.approvedRevision)
         : null,
@@ -249,6 +259,22 @@ export class ModerationService {
             : null,
         publishedAt:
           decision === 'APPROVED' ? (listing.publishedAt ?? now) : null,
+        publication:
+          decision === 'APPROVED'
+            ? {
+                photoUrls:
+                  revision.mediaIds.length > 0
+                    ? revision.mediaIds.map(publicMediaPath)
+                    : null,
+                mapPin: publicMapPin(
+                  listing.id,
+                  revision.latitude,
+                  revision.longitude,
+                  revision.locationVisibility,
+                ),
+                expiresAt: expiryFrom(now),
+              }
+            : null,
         now,
       });
       if (result === 'recorded')

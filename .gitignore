@@ -12,6 +12,9 @@ apps/api/src/generated/
 apps/*/dist/
 packages/*/dist/
 *.tsbuildinfo
+.next/
+.media/
+next-env.d.ts
 .turbo/
 coverage/
 

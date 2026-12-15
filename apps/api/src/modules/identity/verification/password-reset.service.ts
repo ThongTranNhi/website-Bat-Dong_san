@@ -31,7 +31,8 @@ export class PasswordResetService {
    */
   async requestReset(email: string, client: ClientContext): Promise<void> {
     const user = await this.users.findByNormalizedEmail(normalizeEmail(email));
-    if (!user || user.status !== 'ACTIVE') return;
+    // Chỉ gửi tới email đã xác minh: email liên hệ nhập lúc đăng ký bằng số điện thoại chưa được chứng minh.
+    if (!user || user.status !== 'ACTIVE' || !user.emailVerifiedAt || !user.normalizedEmail) return;
 
     const now = this.clock.now();
     const token = generateOpaqueToken();

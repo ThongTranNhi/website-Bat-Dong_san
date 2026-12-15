@@ -26,7 +26,7 @@
 <text x="520" y="214" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Định nghĩa toàn bộ bảng</text>
 <path d="M120 222V235h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="136" y="240" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">migrations/</text>
-<text x="520" y="240" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">8 migration: identity_auth, real_estate_core, crm_leads, catalog_categories, catalog_listings, projects, listing_showcases, listing_district_placements</text>
+<text x="520" y="240" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">10 migration: identity_auth, real_estate_core, crm_leads, catalog_categories, catalog_listings, projects, listing_showcases, listing_district_placements, identity_phone_otp, listing_media_location</text>
 <rect x="24" y="249" width="1452" height="26" fill="#f8fafc"/>
 <path d="M96 248V261h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="112" y="266" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">src/</text>
@@ -54,7 +54,7 @@
 <text x="520" y="422" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">activities, assignments, contacts, leads, pipeline</text>
 <path d="M144 430V443h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="160" y="448" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">identity/</text>
-<text x="520" y="448" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">auth, profiles, roles, sessions, shared, users, verification</text>
+<text x="520" y="448" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">auth, otp, profiles, roles, sessions, shared, users, verification</text>
 <rect x="24" y="457" width="1452" height="26" fill="#f8fafc"/>
 <path d="M144 456V469h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="160" y="474" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">organization/</text>
@@ -65,7 +65,7 @@
 <rect x="24" y="509" width="1452" height="26" fill="#f8fafc"/>
 <path d="M144 508V521h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="160" y="526" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">real-estate/</text>
-<text x="520" y="526" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">catalog-import, categories, district-pages, listing-revisions, listings, locations, media, moderation, pricing, projects, properties, shared, showcases</text>
+<text x="520" y="526" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">catalog-import, categories, district-pages, geocoding, listing-revisions, listings, locations, media, moderation, pricing, projects, properties, shared, showcases</text>
 <path d="M120 534V547h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="136" y="552" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">scripts/</text>
 <text x="520" y="552" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">seed-website-catalog.ts, seed-website-districts.ts, seed-website-projects.ts, seed-website-showcase.ts</text>

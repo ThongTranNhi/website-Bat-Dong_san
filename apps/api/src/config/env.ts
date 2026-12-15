@@ -19,6 +19,44 @@ const DEFAULT_AUTH_RATE_LIMITS = {
   publicForm: { ttlMs: 600_000, limit: 5 },
 };
 
+/**
+ * OTP qua SMS và khóa đăng nhập. Hằng số (không qua biến môi trường) để mọi môi trường cùng chính sách;
+ * test có thể ghi đè qua AppConfig.
+ */
+const DEFAULT_PHONE_AUTH = {
+  otp: {
+    ttlMinutes: 5,
+    /** Khoảng cách tối thiểu giữa hai lần gửi mã tới cùng một số. */
+    resendCooldownSeconds: 60,
+    /** Số mã tối đa gửi tới một số trong 1 giờ. */
+    maxPerHour: 5,
+    /** Nhập sai quá số lần này thì mã bị vô hiệu. */
+    maxAttempts: 5,
+  },
+  lockout: { maxFailedLogins: 5, lockMinutes: 15 },
+  /** Phiên khi không chọn "Ghi nhớ đăng nhập": cookie hết khi đóng trình duyệt, session tối đa 1 ngày. */
+  shortSessionHours: 24,
+};
+
+export type SmsProvider = 'log' | 'none';
+export type MediaStorageDriver = 'supabase' | 'local' | 'none';
+export type GeocodingProvider = 'nominatim' | 'none';
+
+/** Ảnh tin đăng: hằng số chính sách (không qua biến môi trường). */
+const DEFAULT_MEDIA_LIMITS = {
+  maxUploadBytes: 10 * 1024 * 1024,
+  /** Ảnh trong kho của một tin (gồm ảnh chưa dùng); chặn lạm dụng dung lượng. */
+  maxPerListing: 60,
+  minWidth: 600,
+  minHeight: 400,
+  /** URL ký có hiệu lực 1 giờ. */
+  signedUrlTtlSeconds: 3600,
+};
+const DEFAULT_GEOCODING_USER_AGENT = 'real-estate-platform/1.0 (listing geocoder)';
+const DEFAULT_NOMINATIM_URL = 'https://nominatim.openstreetmap.org';
+const DEFAULT_LOCAL_MEDIA_DIR = '.media';
+const DEFAULT_MEDIA_BUCKET = 'listing-media';
+
 export interface RateLimit {
   ttlMs: number;
   limit: number;
@@ -44,7 +82,32 @@ export interface AppConfig {
     passwordResetTtlMinutes: number;
     cookieName: string;
     rateLimits: { credentials: RateLimit; refresh: RateLimit; publicForm: RateLimit };
+    otp: { ttlMinutes: number; resendCooldownSeconds: number; maxPerHour: number; maxAttempts: number };
+    lockout: { maxFailedLogins: number; lockMinutes: number };
+    shortSessionHours: number;
   };
+  /**
+   * Gửi SMS: `log` chỉ ghi mã OTP ra log của server (development/test, cấm ở production);
+   * `none` = chưa có nhà cung cấp, mọi yêu cầu gửi mã bị từ chối (fail closed).
+   */
+  sms: { provider: SmsProvider };
+  /**
+   * Lưu ảnh tin đăng. `supabase`: bucket riêng tư của Supabase Storage, đọc qua URL ký;
+   * `local`: thư mục trên máy (chỉ development); `none`: tắt tải ảnh (fail closed).
+   */
+  media: {
+    driver: MediaStorageDriver;
+    supabase?: { url: string; serviceKey: string; bucket: string };
+    /** Đường dẫn tuyệt đối của thư mục lưu ảnh khi driver = local. */
+    localDir: string;
+    maxUploadBytes: number;
+    maxPerListing: number;
+    minWidth: number;
+    minHeight: number;
+    signedUrlTtlSeconds: number;
+  };
+  /** Tìm địa chỉ qua OpenStreetMap Nominatim (proxy phía server, tối đa 1 request/giây, có cache). */
+  geocoding: { provider: GeocodingProvider; baseUrl: string; userAgent: string };
 }
 
 const DURATION_UNITS_IN_SECONDS = { s: 1, m: 60, h: 3600 } as const;
@@ -89,6 +152,18 @@ const envSchema = z.object({
     .string()
     .regex(/^[A-Za-z0-9_-]{1,64}$/, 'chỉ gồm chữ, số, "_" hoặc "-" (tối đa 64 ký tự)')
     .default('real_estate_refresh'),
+  SMS_PROVIDER: z.enum(['log', 'none']).optional(),
+  MEDIA_STORAGE: z.enum(['supabase', 'local', 'none']).optional(),
+  MEDIA_LOCAL_DIR: z.string().min(1).optional(),
+  SUPABASE_URL: z.url({ protocol: /^https?$/ }).optional(),
+  SUPABASE_SECRET_KEY: z.string().min(1).optional(),
+  SUPABASE_STORAGE_BUCKET: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9_-]{1,62}$/, 'chỉ chữ thường, số, "-", "_"')
+    .default(DEFAULT_MEDIA_BUCKET),
+  GEOCODING_PROVIDER: z.enum(['nominatim', 'none']).optional(),
+  NOMINATIM_URL: z.url({ protocol: /^https?$/ }).default(DEFAULT_NOMINATIM_URL),
+  GEOCODING_USER_AGENT: z.string().min(10).max(200).default(DEFAULT_GEOCODING_USER_AGENT),
 });
 
 type RawEnv = z.infer<typeof envSchema>;
@@ -138,6 +213,19 @@ function findCrossFieldProblems(env: RawEnv): string[] {
   // (dùng môi trường staging nếu cần tài liệu API trên server).
   if (isProduction && env.SWAGGER_ENABLED === true) {
     problems.push('SWAGGER_ENABLED: không được bật ở production');
+  }
+
+  // Ghi mã OTP ra log là lộ mã đăng nhập: chỉ dùng khi phát triển.
+  if (isProduction && env.SMS_PROVIDER === 'log') {
+    problems.push('SMS_PROVIDER: không được dùng "log" ở production');
+  }
+
+  if (isProduction && env.MEDIA_STORAGE === 'local') {
+    problems.push('MEDIA_STORAGE: không được dùng "local" ở production');
+  }
+  if (env.MEDIA_STORAGE === 'supabase') {
+    if (!env.SUPABASE_URL) problems.push('SUPABASE_URL: bắt buộc khi MEDIA_STORAGE=supabase');
+    if (!env.SUPABASE_SECRET_KEY) problems.push('SUPABASE_SECRET_KEY: bắt buộc khi MEDIA_STORAGE=supabase');
   }
 
   if (isProduction && !env.CORS_ORIGINS) {
@@ -193,6 +281,27 @@ export function parseEnv(source: Record<string, string | undefined>): AppConfig 
       passwordResetTtlMinutes: env.PASSWORD_RESET_TTL_MINUTES,
       cookieName: env.AUTH_COOKIE_NAME,
       rateLimits: DEFAULT_AUTH_RATE_LIMITS,
+      ...DEFAULT_PHONE_AUTH,
+    },
+    sms: { provider: env.SMS_PROVIDER ?? (env.NODE_ENV === 'production' ? 'none' : 'log') },
+    media: {
+      driver: env.MEDIA_STORAGE ?? (env.NODE_ENV === 'production' ? 'none' : 'local'),
+      ...(env.MEDIA_STORAGE === 'supabase' && env.SUPABASE_URL && env.SUPABASE_SECRET_KEY
+        ? {
+            supabase: {
+              url: env.SUPABASE_URL.replace(/\/+$/, ''),
+              serviceKey: env.SUPABASE_SECRET_KEY,
+              bucket: env.SUPABASE_STORAGE_BUCKET,
+            },
+          }
+        : {}),
+      localDir: resolveFromAppRoot(env.MEDIA_LOCAL_DIR ?? DEFAULT_LOCAL_MEDIA_DIR),
+      ...DEFAULT_MEDIA_LIMITS,
+    },
+    geocoding: {
+      provider: env.GEOCODING_PROVIDER ?? (env.NODE_ENV === 'test' ? 'none' : 'nominatim'),
+      baseUrl: env.NOMINATIM_URL.replace(/\/+$/, ''),
+      userAgent: env.GEOCODING_USER_AGENT,
     },
   };
 }

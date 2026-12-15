@@ -15,8 +15,8 @@ import type { Request } from 'express';
 import { openApiSchema } from '../../../common/http/openapi.js';
 import type { IssuedTokens } from '../sessions/session.service.js';
 import { SessionService } from '../sessions/session.service.js';
-import { highestRole } from '../roles/role-codes.js';
 import { AuthError } from '../shared/auth-error.js';
+import { toCurrentUserView } from '../users/current-user-view.js';
 import type { CurrentUserView } from '../users/user.types.js';
 import { EmailVerificationService } from '../verification/email-verification.service.js';
 import { PasswordResetService } from '../verification/password-reset.service.js';
@@ -191,14 +191,7 @@ export class AuthController {
   @ApiOkResponse({ schema: openApiSchema(currentUserResponseSchema) })
   @ApiUnauthorizedResponse({ ...ERROR, description: 'AUTH_UNAUTHENTICATED | AUTH_TOKEN_INVALID | AUTH_TOKEN_EXPIRED' })
   me(@CurrentAuth() auth: AuthContext): CurrentUserView {
-    const { user } = auth;
-    return {
-      id: user.id,
-      email: user.email,
-      displayName: user.displayName,
-      role: highestRole(user.roles),
-      emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
-    };
+    return toCurrentUserView(auth.user);
   }
 
   @Public()
@@ -226,7 +219,7 @@ export class AuthController {
   }
 
   private respondWithTokens(response: unknown, tokens: IssuedTokens): AccessTokenResponse {
-    this.refreshCookie.set(response, tokens.refreshToken);
+    this.refreshCookie.set(response, tokens.refreshToken, tokens.persistent);
     return { accessToken: tokens.accessToken, tokenType: 'Bearer', expiresIn: tokens.expiresIn };
   }
 }

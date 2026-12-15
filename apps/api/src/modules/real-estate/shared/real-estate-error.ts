@@ -53,6 +53,50 @@ const ERRORS = {
     status: HttpStatus.CONFLICT,
     message: 'This revision has already been decided',
   },
+  RENEW_NOT_ALLOWED: {
+    status: HttpStatus.CONFLICT,
+    message: 'The listing can only be renewed when it has expired or is about to expire',
+  },
+  MEDIA_NOT_FOUND: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Image not found',
+  },
+  MEDIA_REQUIRED: {
+    status: HttpStatus.BAD_REQUEST,
+    message: 'An image file is required (field "file")',
+  },
+  MEDIA_TOO_LARGE: {
+    status: HttpStatus.PAYLOAD_TOO_LARGE,
+    message: 'The image exceeds the maximum size',
+  },
+  MEDIA_UNSUPPORTED: {
+    status: HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+    message: 'Only JPG, PNG and WebP images are accepted',
+  },
+  MEDIA_TOO_SMALL: {
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    message: 'The image resolution is too low',
+  },
+  MEDIA_LIMIT_REACHED: {
+    status: HttpStatus.CONFLICT,
+    message: 'This listing has reached the maximum number of uploaded images',
+  },
+  MEDIA_IN_USE: {
+    status: HttpStatus.CONFLICT,
+    message: 'The image is used by a submitted or published version and cannot be deleted',
+  },
+  MEDIA_NOT_IN_LISTING: {
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    message: 'Some images do not belong to this listing',
+  },
+  MEDIA_STORAGE_UNAVAILABLE: {
+    status: HttpStatus.SERVICE_UNAVAILABLE,
+    message: 'Image storage is not available',
+  },
+  GEOCODING_UNAVAILABLE: {
+    status: HttpStatus.SERVICE_UNAVAILABLE,
+    message: 'Address search is temporarily unavailable',
+  },
 } as const;
 
 export type RealEstateErrorCode = keyof typeof ERRORS;

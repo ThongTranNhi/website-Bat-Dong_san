@@ -3,9 +3,11 @@ import { paginationFields } from '../shared/pagination.js';
 import {
   DIRECTIONS,
   LEGAL_STATUSES,
-  LISTING_STATUSES,
+  LOCATION_VISIBILITIES,
+  MEMBER_LISTING_STATUSES,
   TRANSACTION_TYPES,
 } from '../shared/listing-types.js';
+import { MAX_PHOTOS } from './listing-content.js';
 import { PUBLIC_LISTING_SORTS } from './public-listings.query.js';
 
 // Schema request dùng z.strictObject: field lạ (memberId, status, ...) bị từ chối với 400.
@@ -29,6 +31,15 @@ const contentFields = {
   frontage: z.number().positive().max(10_000).nullable().optional(),
   direction: z.enum(DIRECTIONS).nullable().optional(),
   legalStatus: z.enum(LEGAL_STATUSES).nullable().optional(),
+  /** Thứ tự ảnh (id trong kho ảnh của tin); phần tử đầu là ảnh đại diện. */
+  mediaIds: z
+    .array(z.uuid())
+    .max(MAX_PHOTOS)
+    .refine((ids) => new Set(ids).size === ids.length, {
+      message: 'Duplicate image',
+    })
+    .optional(),
+  locationVisibility: z.enum(LOCATION_VISIBILITIES).optional(),
   fullAddress: optionalText(500),
   latitude: z.number().min(-90).max(90).nullable().optional(),
   longitude: z.number().min(-180).max(180).nullable().optional(),
@@ -61,7 +72,7 @@ export const updateListingBodySchema = z
   });
 
 export const memberListingQuerySchema = z.strictObject({
-  status: z.enum(LISTING_STATUSES).optional(),
+  status: z.enum(MEMBER_LISTING_STATUSES).optional(),
   ...paginationFields,
 });
 

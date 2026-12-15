@@ -5,8 +5,8 @@ import type {
   LegalStatus,
   ListingAggregate,
   ListingContent,
-  ListingStatus,
   LocationLevel,
+  MemberListingStatus,
   PriceUnit,
   ReasonCode,
   RevisionRecord,
@@ -14,6 +14,13 @@ import type {
   TransactionType,
 } from '../shared/listing-types.js';
 import { CATEGORY_GROUP_WEB } from '../categories/categories.repository.js';
+import type { MediaView } from '../media/listing-media.service.js';
+import {
+  canHide,
+  canRenew,
+  canUnhide,
+  effectiveStatus,
+} from './listing-state.js';
 import type { PublicListingRecord } from './public-listings.query.js';
 
 // Ánh xạ record → DTO. Mỗi DTO chỉ chứa trường được phép cho đối tượng xem tương ứng.
@@ -27,12 +34,30 @@ export interface MemberFeedbackView {
   decidedAt: string;
 }
 
+/** Thao tác thành viên được làm với tin ở trạng thái hiện tại (giao diện dùng để bật/tắt nút). */
+export interface MemberListingActions {
+  canEdit: boolean;
+  canSubmit: boolean;
+  canArchive: boolean;
+  canHide: boolean;
+  canUnhide: boolean;
+  canRenew: boolean;
+}
+
 export interface MemberListingSummary {
   id: string;
-  status: ListingStatus;
+  /** Trạng thái hiển thị; EXPIRED khi tin đã duyệt quá hạn. */
+  status: MemberListingStatus;
   transactionType: TransactionType;
   slug: string | null;
   title: string | null;
+  /** Ảnh thu nhỏ của ảnh đại diện (URL ký), nếu có. */
+  coverUrl: string | null;
+  priceAmount: number | null;
+  area: number | null;
+  publishedAt: string | null;
+  expiresAt: string | null;
+  actions: MemberListingActions;
   revisionNumber: number;
   revisionStatus: RevisionStatus;
   hasPendingRevision: boolean;
@@ -42,15 +67,19 @@ export interface MemberListingSummary {
 
 export interface MemberListingDetail {
   id: string;
-  status: ListingStatus;
+  status: MemberListingStatus;
   transactionType: TransactionType;
   slug: string | null;
   submittedAt: string | null;
   publishedAt: string | null;
   archivedAt: string | null;
+  expiresAt: string | null;
   createdAt: string;
   updatedAt: string;
   hasPendingRevision: boolean;
+  actions: MemberListingActions;
+  /** Kho ảnh của tin (URL ký hết hạn sau ít phút); thứ tự hiển thị nằm ở workingRevision.content.mediaIds. */
+  media: MediaView[];
   /** Revision mới nhất (đang soạn, chờ duyệt hoặc vừa có quyết định), gồm cả dữ liệu nội bộ của chính thành viên. */
   workingRevision: {
     revisionNumber: number;
@@ -95,17 +124,40 @@ export function contentOf(revision: RevisionRecord): ListingContent {
   return content;
 }
 
-export function toMemberSummary({
-  listing,
-  latestRevision,
-  latestDecision,
-}: ListingAggregate): MemberListingSummary {
+export function memberActions(
+  { listing, latestRevision }: ListingAggregate,
+  now: Date,
+): MemberListingActions {
+  const archived = listing.status === 'ARCHIVED';
+  const pending = latestRevision.status === 'SUBMITTED';
+  return {
+    canEdit: !archived && !pending,
+    canSubmit: !archived && latestRevision.status === 'DRAFT',
+    canArchive: !archived && !pending,
+    canHide: canHide(listing),
+    canUnhide: canUnhide(listing),
+    canRenew: canRenew(listing, now),
+  };
+}
+
+export function toMemberSummary(
+  aggregate: ListingAggregate,
+  now: Date,
+  coverUrl: string | null = null,
+): MemberListingSummary {
+  const { listing, latestRevision, latestDecision } = aggregate;
   return {
     id: listing.id,
-    status: listing.status,
+    status: effectiveStatus(listing, now),
     transactionType: listing.transactionType,
     slug: listing.slug,
     title: latestRevision.title,
+    coverUrl,
+    priceAmount: latestRevision.priceAmount,
+    area: latestRevision.area,
+    publishedAt: iso(listing.publishedAt),
+    expiresAt: iso(listing.expiresAt),
+    actions: memberActions(aggregate, now),
     revisionNumber: latestRevision.revisionNumber,
     revisionStatus: latestRevision.status,
     hasPendingRevision: latestRevision.status === 'SUBMITTED',
@@ -114,23 +166,27 @@ export function toMemberSummary({
   };
 }
 
-export function toMemberDetail({
-  listing,
-  latestRevision,
-  approvedRevision,
-  latestDecision,
-}: ListingAggregate): MemberListingDetail {
+export function toMemberDetail(
+  aggregate: ListingAggregate,
+  now: Date,
+  media: MediaView[] = [],
+): MemberListingDetail {
+  const { listing, latestRevision, approvedRevision, latestDecision } =
+    aggregate;
   return {
     id: listing.id,
-    status: listing.status,
+    status: effectiveStatus(listing, now),
     transactionType: listing.transactionType,
     slug: listing.slug,
     submittedAt: iso(listing.submittedAt),
     publishedAt: iso(listing.publishedAt),
     archivedAt: iso(listing.archivedAt),
+    expiresAt: iso(listing.expiresAt),
     createdAt: listing.createdAt.toISOString(),
     updatedAt: listing.updatedAt.toISOString(),
     hasPendingRevision: latestRevision.status === 'SUBMITTED',
+    actions: memberActions(aggregate, now),
+    media,
     workingRevision: {
       revisionNumber: latestRevision.revisionNumber,
       status: latestRevision.status,

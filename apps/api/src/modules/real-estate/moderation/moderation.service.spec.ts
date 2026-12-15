@@ -3,6 +3,7 @@ import {
   PASSING_CHECKLIST,
   publishListing,
   submitCompleteListing,
+  attachPhotos,
 } from '../../../../test/support/real-estate-services.js';
 import { RealEstateError } from '../shared/real-estate-error.js';
 
@@ -150,8 +151,11 @@ describe('ModerationService', () => {
         fullAddress: '1 Đường A',
         ownerName: 'Chủ',
         ownerPhone: '0900000222',
+        latitude: 10.78,
+        longitude: 106.7,
       },
     );
+    await attachPhotos(services, created.id, 3, services.users.moderator.id);
     await services.memberListings.submit(
       services.users.moderator.id,
       created.id,

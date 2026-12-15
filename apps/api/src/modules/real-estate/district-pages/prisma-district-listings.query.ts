@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../database/prisma.service.js';
 import type { Prisma } from '../../../generated/prisma/client.js';
+import { notExpiredWhere } from '../shared/live-listing.js';
 import {
   type DistrictListingRecord,
   DistrictListingsQuery,
@@ -94,6 +95,7 @@ export class PrismaDistrictListingsQuery extends DistrictListingsQuery {
         listing: {
           status: 'PUBLISHED',
           currentApprovedRevisionId: { not: null },
+          ...notExpiredWhere(),
         },
       },
       select: PLACEMENT_SELECT,

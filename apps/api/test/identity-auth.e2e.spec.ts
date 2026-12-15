@@ -123,7 +123,16 @@ describe('Identity/Auth (e2e)', () => {
       const response = await api('/auth/me', { headers: bearer(accessToken) });
       expect(response.status).toBe(200);
       const body = (await response.json()) as Record<string, unknown>;
-      expect(Object.keys(body).sort()).toEqual(['displayName', 'email', 'emailVerifiedAt', 'id', 'role']);
+      expect(Object.keys(body).sort()).toEqual([
+        'deletionRequestedAt',
+        'displayName',
+        'email',
+        'emailVerifiedAt',
+        'id',
+        'phone',
+        'phoneVerifiedAt',
+        'role',
+      ]);
       expect(body).toMatchObject({ email: 'me@example.test', role: 'MEMBER', displayName: 'Thành viên' });
     });
 

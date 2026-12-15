@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { Playfair_Display, Manrope } from 'next/font/google';
+import { HeaderAccount } from '@/features/auth/components/HeaderAccount';
+import { SessionProvider } from '@/features/auth/session-context';
 import './globals.css';
 
 const playfair = Playfair_Display({
@@ -27,6 +29,7 @@ export default function RootLayout({
   return (
     <html lang="vi" className={`${playfair.variable} ${manrope.variable}`}>
       <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+        <SessionProvider>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-50 bg-red-700 text-white px-4 py-2 rounded">
           Bỏ qua điều hướng
         </a>
@@ -44,9 +47,7 @@ export default function RootLayout({
               <a href="/tin-tuc" className="hover:text-red-800 transition">Thị trường</a>
             </nav>
             <div className="flex items-center gap-4">
-              <a href="/dang-nhap" className="text-sm font-semibold text-slate-700 hover:text-red-800">
-                Đăng nhập
-              </a>
+              <HeaderAccount />
               <a href="/tai-khoan/dang-tin" className="bg-red-800 hover:bg-red-900 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition shadow-sm">
                 Ký gửi / Đăng tin
               </a>
@@ -66,6 +67,7 @@ export default function RootLayout({
             </div>
           </div>
         </footer>
+        </SessionProvider>
       </body>
     </html>
   );

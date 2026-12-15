@@ -25,7 +25,21 @@ export function createTestConfig(overrides: Partial<AppConfig> = {}): AppConfig 
       passwordResetTtlMinutes: 30,
       cookieName: 'real_estate_refresh',
       rateLimits: { credentials: UNLIMITED, refresh: UNLIMITED, publicForm: UNLIMITED },
+      otp: { ttlMinutes: 5, resendCooldownSeconds: 60, maxPerHour: 5, maxAttempts: 5 },
+      lockout: { maxFailedLogins: 5, lockMinutes: 15 },
+      shortSessionHours: 24,
     },
+    sms: { provider: 'log' },
+    media: {
+      driver: 'none',
+      localDir: '/nonexistent-test-media',
+      maxUploadBytes: 10 * 1024 * 1024,
+      maxPerListing: 60,
+      minWidth: 600,
+      minHeight: 400,
+      signedUrlTtlSeconds: 3600,
+    },
+    geocoding: { provider: 'none', baseUrl: 'http://127.0.0.1:1', userAgent: 'real-estate-platform-test/1.0' },
     ...overrides,
   };
 }

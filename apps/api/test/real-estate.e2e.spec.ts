@@ -121,6 +121,8 @@ describe('Real Estate Core (e2e)', () => {
     bedrooms: 4,
     legalStatus: 'PINK_BOOK',
     fullAddress: '12 Đường Lê Lợi, Phường Bến Nghé',
+    latitude: 10.7731,
+    longitude: 106.7004,
     ownerName: 'Chủ nhà minh họa',
     ownerPhone: '0900000111',
     noteForStaff: 'Ghi chú riêng cho nhân viên',
@@ -136,7 +138,15 @@ describe('Real Estate Core (e2e)', () => {
       body: completeInput(overrides),
     });
     expect(response.status).toBe(201);
-    return (await response.json()) as { id: string };
+    const created = (await response.json()) as { id: string };
+    // Ảnh được thêm thẳng vào kho ảnh của tin (tải ảnh thật có test riêng), rồi gắn vào bản nháp.
+    const mediaIds = testApp.realEstate.media.seed(created.id, 'seed', 3);
+    const attached = await call('PATCH', `/me/listings/${created.id}`, {
+      token,
+      body: { mediaIds },
+    });
+    expect(attached.status).toBe(200);
+    return created;
   }
 
   async function submitListing(overrides: Record<string, unknown> = {}) {

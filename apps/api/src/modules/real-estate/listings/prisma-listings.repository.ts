@@ -6,11 +6,13 @@ import type {
   ListingAggregate,
   ListingContent,
   ListingStatus,
+  MemberListingStatus,
   Page,
 } from '../shared/listing-types.js';
 import { toPage } from '../shared/listing-types.js';
 import {
   isUniqueViolation,
+  REVISION_MEDIA_INCLUDE,
   toDecisionRecord,
   toListingRecord,
   toRevisionContentData,
@@ -24,13 +26,37 @@ import {
 } from './listings.repository.js';
 
 const AGGREGATE_INCLUDE = {
-  revisions: { orderBy: { revisionNumber: 'desc' }, take: 1 },
-  currentApprovedRevision: true,
+  revisions: {
+    orderBy: { revisionNumber: 'desc' },
+    take: 1,
+    include: REVISION_MEDIA_INCLUDE,
+  },
+  currentApprovedRevision: { include: REVISION_MEDIA_INCLUDE },
 } satisfies Prisma.ListingInclude;
+
+function mediaRows(mediaIds: readonly string[]) {
+  return mediaIds.map((mediaId, position) => ({ mediaId, position }));
+}
 
 type ListingWithRevisions = Prisma.ListingGetPayload<{
   include: typeof AGGREGATE_INCLUDE;
 }>;
+
+/** EXPIRED là trạng thái suy ra: tin đã duyệt có expiresAt ≤ now. PUBLISHED/HIDDEN chỉ gồm tin chưa hết hạn. */
+function statusWhere(
+  status: MemberListingStatus | undefined,
+  now: Date,
+): Prisma.ListingWhereInput {
+  if (!status) return {};
+  if (status === 'EXPIRED')
+    return { status: { in: ['PUBLISHED', 'HIDDEN'] }, expiresAt: { lte: now } };
+  if (status === 'PUBLISHED' || status === 'HIDDEN')
+    return {
+      status,
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+    };
+  return { status };
+}
 
 /** Dùng để hoàn tác transaction khi điều kiện chuyển trạng thái không còn đúng. */
 class StaleStateError extends Error {}
@@ -63,6 +89,7 @@ export class PrismaListingsRepository extends ListingsRepository {
           revisionNumber: 1,
           createdById: input.memberId,
           ...toRevisionContentData(input.content),
+          media: { create: mediaRows(input.content.mediaIds) },
         },
       });
       return listing.id;
@@ -91,7 +118,7 @@ export class PrismaListingsRepository extends ListingsRepository {
   ): Promise<Page<ListingAggregate>> {
     const where = {
       memberId,
-      ...(filter.status ? { status: filter.status } : {}),
+      ...statusWhere(filter.status, filter.now),
     } satisfies Prisma.ListingWhereInput;
     const [totalItems, listings] = await Promise.all([
       this.prisma.listing.count({ where }),
@@ -117,11 +144,26 @@ export class PrismaListingsRepository extends ListingsRepository {
     content: ListingContent,
     _now: Date,
   ): Promise<boolean> {
-    const result = await this.prisma.listingRevision.updateMany({
-      where: { id: revisionId, status: 'DRAFT' },
-      data: toRevisionContentData(content),
-    });
-    return result.count === 1;
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        const result = await tx.listingRevision.updateMany({
+          where: { id: revisionId, status: 'DRAFT' },
+          data: toRevisionContentData(content),
+        });
+        if (result.count !== 1) throw new StaleStateError();
+        await tx.listingRevisionMedia.deleteMany({ where: { revisionId } });
+        await tx.listingRevisionMedia.createMany({
+          data: mediaRows(content.mediaIds).map((row) => ({
+            ...row,
+            revisionId,
+          })),
+        });
+      });
+      return true;
+    } catch (error) {
+      if (error instanceof StaleStateError) return false;
+      throw error;
+    }
   }
 
   async createRevision(input: NewRevision): Promise<boolean> {
@@ -132,6 +174,7 @@ export class PrismaListingsRepository extends ListingsRepository {
           revisionNumber: input.revisionNumber,
           createdById: input.createdById,
           ...toRevisionContentData(input.content),
+          media: { create: mediaRows(input.content.mediaIds) },
         },
       });
       return true;
@@ -180,6 +223,35 @@ export class PrismaListingsRepository extends ListingsRepository {
         revisions: { none: { status: 'SUBMITTED' } },
       },
       data: { status: 'ARCHIVED', archivedAt: now },
+    });
+    return result.count === 1;
+  }
+
+  async setVisibility(
+    listingId: string,
+    from: 'PUBLISHED' | 'HIDDEN',
+    to: 'PUBLISHED' | 'HIDDEN',
+    _now: Date,
+  ): Promise<boolean> {
+    const result = await this.prisma.listing.updateMany({
+      where: {
+        id: listingId,
+        status: from,
+        currentApprovedRevisionId: { not: null },
+      },
+      data: { status: to },
+    });
+    return result.count === 1;
+  }
+
+  async renew(listingId: string, expiresAt: Date, _now: Date): Promise<boolean> {
+    const result = await this.prisma.listing.updateMany({
+      where: {
+        id: listingId,
+        status: { in: ['PUBLISHED', 'HIDDEN'] },
+        currentApprovedRevisionId: { not: null },
+      },
+      data: { expiresAt },
     });
     return result.count === 1;
   }

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1156" viewBox="0 0 1600 1156" role="img" aria-label="Use case Asteria Property">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1278" viewBox="0 0 1600 1278" role="img" aria-label="Use case Asteria Property">
 <title>Use case Asteria Property</title>
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
@@ -22,6 +22,7 @@
 <path d="M215 258C260 258, 528 307, 568 307" fill="none" stroke="#cbd5e1" stroke-width="1"/>
 <path d="M215 258C260 258, 776 307, 816 307" fill="none" stroke="#cbd5e1" stroke-width="1"/>
 <path d="M215 258C260 258, 1024 307, 1064 307" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 258C260 258, 1272 307, 1312 307" fill="none" stroke="#cbd5e1" stroke-width="1"/>
 <rect x="320" y="214" width="236" height="54" rx="27" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
 <text x="438" y="237" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xem tin theo danh mục</text>
 <text x="438" y="254" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /listings</text>
@@ -47,9 +48,12 @@
 <text x="934" y="303" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xem chi tiết dự án</text>
 <text x="934" y="320" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /projects/:slug</text>
 <rect x="1064" y="280" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1182" y="303" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng ký thành viên</text>
+<text x="1182" y="303" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng ký thành viên (email)</text>
 <text x="1182" y="320" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/register</text>
-<rect x="30" y="370" width="1540" height="166" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+<rect x="1312" y="280" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1430" y="303" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng ký bằng SĐT + OTP</text>
+<text x="1430" y="320" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/phone/register · verify</text>
+<rect x="30" y="370" width="1540" height="288" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
 <g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="110" cy="410" r="9"/><path d="M110 419V442M96 428H124M110 442L99 458M110 442L121 458"/></g>
 <text x="110" y="478" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Thành viên</text>
 <text x="110" y="496" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">Role MEMBER</text>
@@ -64,6 +68,12 @@
 <path d="M215 432C260 432, 776 481, 816 481" fill="none" stroke="#cbd5e1" stroke-width="1"/>
 <path d="M215 432C260 432, 1024 481, 1064 481" fill="none" stroke="#cbd5e1" stroke-width="1"/>
 <path d="M215 432C260 432, 1272 481, 1312 481" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 432C260 432, 280 547, 320 547" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 432C260 432, 528 547, 568 547" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 432C260 432, 776 547, 816 547" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 432C260 432, 1024 547, 1064 547" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 432C260 432, 1272 547, 1312 547" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 432C260 432, 280 613, 320 613" fill="none" stroke="#cbd5e1" stroke-width="1"/>
 <rect x="320" y="388" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
 <text x="438" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xác minh email</text>
 <text x="438" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/verify-email</text>
@@ -71,107 +81,125 @@
 <text x="686" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng nhập, đăng xuất</text>
 <text x="686" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/login · /logout</text>
 <rect x="816" y="388" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="934" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Quên / đặt lại mật khẩu</text>
-<text x="934" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/forgot-password</text>
+<text x="934" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng nhập bằng SĐT</text>
+<text x="934" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">mật khẩu hoặc OTP · khóa 5 lần sai</text>
 <rect x="1064" y="388" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1182" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Quản lý phiên đăng nhập</text>
-<text x="1182" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET · DELETE /auth/sessions</text>
+<text x="1182" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Quên / đặt lại mật khẩu</text>
+<text x="1182" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/forgot-password</text>
 <rect x="1312" y="388" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1430" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Tạo, sửa tin (revision)</text>
-<text x="1430" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST · PATCH /me/listings</text>
+<text x="1430" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Quên mật khẩu qua OTP</text>
+<text x="1430" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/phone/reset-password</text>
 <rect x="320" y="454" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="438" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Gửi tin đi duyệt</text>
-<text x="438" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/submit</text>
+<text x="438" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Hồ sơ của tôi</text>
+<text x="438" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET · PATCH /me/profile</text>
 <rect x="568" y="454" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="686" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Lưu trữ tin</text>
-<text x="686" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/archive</text>
-<rect x="816" y="454" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="934" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Tải ảnh, video tin đăng</text>
-<text x="934" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module media trống</text>
-<rect x="1064" y="454" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="1182" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Lưu tin yêu thích</text>
-<text x="1182" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module favorites trống</text>
-<rect x="1312" y="454" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="1430" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Nhận thông báo kết quả duyệt</text>
-<text x="1430" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module notifications trống</text>
-<rect x="30" y="554" width="1540" height="181" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
-<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="110" cy="594" r="9"/><path d="M110 603V626M96 612H124M110 626L99 642M110 626L121 642"/></g>
-<text x="110" y="662" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Nhân viên kiểm duyệt</text>
-<text x="110" y="680" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">Quyền real_estate.listings</text>
-<text x="110" y="695" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">.moderate (hiện cấp cho</text>
-<text x="110" y="710" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">ADMIN, SUPER_ADMIN)</text>
-<path d="M215 616C260 616, 280 599, 320 599" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<path d="M215 616C260 616, 528 599, 568 599" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<path d="M215 616C260 616, 776 599, 816 599" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<path d="M215 616C260 616, 1024 599, 1064 599" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<rect x="320" y="572" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="438" y="595" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xem hàng chờ kiểm duyệt</text>
-<text x="438" y="612" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /moderation/revisions</text>
-<rect x="568" y="572" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="686" y="595" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xem chi tiết bản chờ duyệt</text>
-<text x="686" y="612" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET …/revisions/:revisionId</text>
-<rect x="816" y="572" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="934" y="595" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Duyệt tin (checklist đủ mục)</text>
-<text x="934" y="612" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST …/:revisionId/approve</text>
-<rect x="1064" y="572" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1182" y="595" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Từ chối / yêu cầu sửa</text>
-<text x="1182" y="612" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST …/reject · request-changes</text>
-<rect x="30" y="753" width="1540" height="156" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
-<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="110" cy="793" r="9"/><path d="M110 802V825M96 811H124M110 825L99 841M110 825L121 841"/></g>
-<text x="110" y="861" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Quản trị</text>
-<text x="110" y="879" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">Role ADMIN, SUPER_ADMIN</text>
-<path d="M215 815C260 815, 280 798, 320 798" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<path d="M215 815C260 815, 528 798, 568 798" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<path d="M215 815C260 815, 776 798, 816 798" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<path d="M215 815C260 815, 1024 798, 1064 798" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<path d="M215 815C260 815, 1272 798, 1312 798" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<path d="M215 815C260 815, 280 864, 320 864" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<path d="M215 815C260 815, 528 864, 568 864" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<rect x="320" y="771" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="438" y="794" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xem danh sách role</text>
-<text x="438" y="811" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /identity/roles</text>
-<rect x="568" y="771" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="686" y="794" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xem danh sách lead</text>
-<text x="686" y="811" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /crm/leads</text>
-<rect x="816" y="771" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="934" y="794" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Phân công lead cho Sales</text>
-<text x="934" y="811" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module crm/assignments trống</text>
-<rect x="1064" y="771" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="1182" y="794" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Quản lý người dùng, gán role</text>
-<text x="1182" y="811" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">quyền có trong DB, chưa có API</text>
-<rect x="1312" y="771" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="1430" y="794" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Quản lý phòng ban, nhân sự</text>
-<text x="1430" y="811" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module organization trống</text>
-<rect x="320" y="837" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="438" y="860" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Hoa hồng, giao dịch</text>
-<text x="438" y="877" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module brokerage trống</text>
-<rect x="568" y="837" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="686" y="860" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Nhật ký, báo cáo</text>
-<text x="686" y="877" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">audit-logs, reports trống</text>
-<rect x="30" y="927" width="1540" height="181" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
-<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="110" cy="967" r="9"/><path d="M110 976V999M96 985H124M110 999L99 1015M110 999L121 1015"/></g>
-<text x="110" y="1035" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Sales</text>
-<text x="110" y="1053" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">Role EMPLOYEE, TEAM_LEAD</text>
-<text x="110" y="1068" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">(role đã có, chưa được</text>
-<text x="110" y="1083" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">cấp quyền nào)</text>
-<path d="M215 989C260 989, 280 972, 320 972" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<path d="M215 989C260 989, 528 972, 568 972" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<path d="M215 989C260 989, 776 972, 816 972" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<path d="M215 989C260 989, 1024 972, 1064 972" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<path d="M215 989C260 989, 1272 972, 1312 972" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<rect x="320" y="945" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="438" y="968" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Nhận lead được phân công</text>
-<text x="438" y="985" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module crm/assignments trống</text>
-<rect x="568" y="945" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="686" y="968" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Cập nhật tiến độ lead</text>
-<text x="686" y="985" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module crm/pipeline trống</text>
-<rect x="816" y="945" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="934" y="968" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Ghi hoạt động chăm sóc</text>
-<text x="934" y="985" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module crm/activities trống</text>
-<rect x="1064" y="945" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="1182" y="968" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Hẹn lịch xem nhà</text>
-<text x="1182" y="985" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">brokerage/appointments trống</text>
-<rect x="1312" y="945" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="1430" y="968" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Đàm phán, chốt giao dịch</text>
-<text x="1430" y="985" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">brokerage/negotiations trống</text>
+<text x="686" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đổi SĐT, đổi mật khẩu</text>
+<text x="686" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/phone · /me/password</text>
+<rect x="816" y="454" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="934" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Quản lý phiên đăng nhập</text>
+<text x="934" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET · DELETE /auth/sessions</text>
+<rect x="1064" y="454" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1182" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Tạo, sửa tin (revision)</text>
+<text x="1182" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST · PATCH /me/listings</text>
+<rect x="1312" y="454" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1430" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Gửi tin đi duyệt</text>
+<text x="1430" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/submit</text>
+<rect x="320" y="520" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="438" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Lưu trữ tin</text>
+<text x="438" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/archive</text>
+<rect x="568" y="520" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="686" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Tải ảnh tin đăng (3–20 ảnh)</text>
+<text x="686" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/media</text>
+<rect x="816" y="520" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="934" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Chọn vị trí trên bản đồ</text>
+<text x="934" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /geocoding/search · /reverse</text>
+<rect x="1064" y="520" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1182" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Ẩn / hiện, gia hạn tin</text>
+<text x="1182" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/hide · /renew</text>
+<rect x="1312" y="520" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="1430" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Lưu tin yêu thích</text>
+<text x="1430" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module favorites trống</text>
+<rect x="320" y="586" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="438" y="609" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Nhận thông báo kết quả duyệt</text>
+<text x="438" y="626" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module notifications trống</text>
+<rect x="30" y="676" width="1540" height="181" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="110" cy="716" r="9"/><path d="M110 725V748M96 734H124M110 748L99 764M110 748L121 764"/></g>
+<text x="110" y="784" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Nhân viên kiểm duyệt</text>
+<text x="110" y="802" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">Quyền real_estate.listings</text>
+<text x="110" y="817" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">.moderate (hiện cấp cho</text>
+<text x="110" y="832" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">ADMIN, SUPER_ADMIN)</text>
+<path d="M215 738C260 738, 280 721, 320 721" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 738C260 738, 528 721, 568 721" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 738C260 738, 776 721, 816 721" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 738C260 738, 1024 721, 1064 721" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="320" y="694" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="438" y="717" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xem hàng chờ kiểm duyệt</text>
+<text x="438" y="734" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /moderation/revisions</text>
+<rect x="568" y="694" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="686" y="717" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xem chi tiết bản chờ duyệt</text>
+<text x="686" y="734" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET …/revisions/:revisionId</text>
+<rect x="816" y="694" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="934" y="717" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Duyệt tin (checklist đủ mục)</text>
+<text x="934" y="734" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST …/:revisionId/approve</text>
+<rect x="1064" y="694" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1182" y="717" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Từ chối / yêu cầu sửa</text>
+<text x="1182" y="734" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST …/reject · request-changes</text>
+<rect x="30" y="875" width="1540" height="156" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="110" cy="915" r="9"/><path d="M110 924V947M96 933H124M110 947L99 963M110 947L121 963"/></g>
+<text x="110" y="983" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Quản trị</text>
+<text x="110" y="1001" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">Role ADMIN, SUPER_ADMIN</text>
+<path d="M215 937C260 937, 280 920, 320 920" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 937C260 937, 528 920, 568 920" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 937C260 937, 776 920, 816 920" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 937C260 937, 1024 920, 1064 920" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 937C260 937, 1272 920, 1312 920" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 937C260 937, 280 986, 320 986" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 937C260 937, 528 986, 568 986" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="320" y="893" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="438" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xem danh sách role</text>
+<text x="438" y="933" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /identity/roles</text>
+<rect x="568" y="893" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="686" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xem danh sách lead</text>
+<text x="686" y="933" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /crm/leads</text>
+<rect x="816" y="893" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="934" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Phân công lead cho Sales</text>
+<text x="934" y="933" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module crm/assignments trống</text>
+<rect x="1064" y="893" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="1182" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Quản lý người dùng, gán role</text>
+<text x="1182" y="933" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">chưa có API quản trị</text>
+<rect x="1312" y="893" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="1430" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Quản lý phòng ban, nhân sự</text>
+<text x="1430" y="933" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module organization trống</text>
+<rect x="320" y="959" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="438" y="982" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Hoa hồng, giao dịch</text>
+<text x="438" y="999" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module brokerage trống</text>
+<rect x="568" y="959" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="686" y="982" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Nhật ký, báo cáo</text>
+<text x="686" y="999" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">audit-logs, reports trống</text>
+<rect x="30" y="1049" width="1540" height="181" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="110" cy="1089" r="9"/><path d="M110 1098V1121M96 1107H124M110 1121L99 1137M110 1121L121 1137"/></g>
+<text x="110" y="1157" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Sales</text>
+<text x="110" y="1175" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">Role EMPLOYEE, TEAM_LEAD</text>
+<text x="110" y="1190" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">(role đã có, chưa được</text>
+<text x="110" y="1205" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">cấp quyền nào)</text>
+<path d="M215 1111C260 1111, 280 1094, 320 1094" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 1111C260 1111, 528 1094, 568 1094" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 1111C260 1111, 776 1094, 816 1094" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 1111C260 1111, 1024 1094, 1064 1094" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 1111C260 1111, 1272 1094, 1312 1094" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="320" y="1067" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="438" y="1090" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Nhận lead được phân công</text>
+<text x="438" y="1107" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module crm/assignments trống</text>
+<rect x="568" y="1067" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="686" y="1090" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Cập nhật tiến độ lead</text>
+<text x="686" y="1107" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module crm/pipeline trống</text>
+<rect x="816" y="1067" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="934" y="1090" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Ghi hoạt động chăm sóc</text>
+<text x="934" y="1107" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module crm/activities trống</text>
+<rect x="1064" y="1067" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="1182" y="1090" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Hẹn lịch xem nhà</text>
+<text x="1182" y="1107" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">brokerage/appointments trống</text>
+<rect x="1312" y="1067" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="1430" y="1090" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Đàm phán, chốt giao dịch</text>
+<text x="1430" y="1107" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">brokerage/negotiations trống</text>
 </svg>
