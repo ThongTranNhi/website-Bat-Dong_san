@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1666" viewBox="0 0 1600 1666" role="img" aria-label="Đăng tin → kiểm duyệt → công khai · Asteria Property">
+<title>Đăng tin → kiểm duyệt → công khai · Asteria Property</title>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+  <marker id="arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c5a880"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="40" y="48" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#0f172a">Đăng tin → kiểm duyệt → công khai · Asteria Property</text><text x="40" y="76" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#475569">Đọc từ real-estate/listings và moderation (listing-state.ts). Backend + test đã xong; chưa có giao diện Member/Admin. Tin trên website hiện được nạp bằng seed (catalog-import), chưa qua luồng này.</text>
+<rect x="40" y="98" width="100" height="18" rx="9" fill="#15803d"/><text x="90" y="110.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text><text x="158" y="111" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Có code + test và đang được dùng (API kèm giao diện gọi tới, hoặc hạ tầng đang chạy).</text>
+<rect x="40" y="122" width="113" height="18" rx="9" fill="#b45309"/><text x="96.5" y="134.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text><text x="158" y="135" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Có một phần: API có code + test nhưng chưa có giao diện gọi, hoặc cấu hình có sẵn nhưng chưa chạy thử.</text>
+<rect x="40" y="146" width="62" height="18" rx="9" fill="#94a3b8"/><text x="71" y="158.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text><text x="158" y="159" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Chưa có code: mới là thư mục trống hoặc kế hoạch.</text>
+<rect x="25" y="196" width="210" height="58" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="130" y="220" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Thành viên</text>
+<text x="130" y="242" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">role MEMBER</text>
+<rect x="245" y="196" width="210" height="58" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="350" y="220" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Nhân viên kiểm duyệt</text>
+<text x="350" y="242" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">real_estate.listings.moderate</text>
+<rect x="465" y="196" width="210" height="58" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="570" y="220" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Khách</text>
+<text x="570" y="242" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">không đăng nhập</text>
+<rect x="725" y="196" width="210" height="58" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="830" y="220" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">API NestJS</text>
+<text x="830" y="242" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">controller + guard</text>
+<rect x="1015" y="196" width="210" height="58" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="1120" y="220" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Logic nghiệp vụ</text>
+<text x="1120" y="242" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">listing-state · checklist</text>
+<rect x="1325" y="196" width="210" height="58" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="1430" y="220" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">PostgreSQL</text>
+<text x="1430" y="242" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">listings · listing_revisions</text>
+<path d="M130 254V1636" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M350 254V1636" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M570 254V1636" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M830 254V1636" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M1120 254V1636" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M1430 254V1636" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<rect x="30" y="278" width="1540" height="32" rx="6" fill="#eef2f7"/>
+<text x="44" y="300" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">1. Tạo tin nháp</text>
+<rect x="175" y="286" width="113" height="18" rx="9" fill="#b45309"/><text x="231.5" y="298.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<path d="M130 344L824 344" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="144" y="337" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">POST /me/listings</text>
+<text x="144" y="361" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">loại giao dịch, danh mục, khu vực, nội dung</text>
+<path d="M830 394L1114 394" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="844" y="387" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">danh mục cho phép loại giao dịch? khu vực hợp lệ?</text>
+<text x="844" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">lỗi: CATEGORY_NOT_AVAILABLE · TRANSACTION_TYPE_NOT_ALLOWED · LOCATION_NOT_AVAILABLE</text>
+<path d="M1120 444L1424 444" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="1134" y="437" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">tạo listings (DRAFT) + listing_revisions #1 (DRAFT)</text>
+<path d="M830 482L136 482" stroke="#64748b" stroke-width="1.6" fill="none" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="144" y="475" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">tin nháp</text>
+<rect x="30" y="506" width="1540" height="32" rx="6" fill="#eef2f7"/>
+<text x="44" y="528" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">2. Sửa tin</text>
+<rect x="134" y="514" width="113" height="18" rx="9" fill="#b45309"/><text x="190.5" y="526.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<path d="M130 572L824 572" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="144" y="565" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">PATCH /me/listings/:listingId</text>
+<rect x="735" y="594" width="790" height="48" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.2"/>
+<text x="747" y="612" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a">Revision DRAFT → sửa trực tiếp · revision đã có quyết định → tạo revision mới (bản công khai cũ vẫn hiển thị)</text>
+<text x="747" y="629" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a">Revision đang SUBMITTED → 409 REVISION_LOCKED · tin ARCHIVED → LISTING_INVALID_STATE</text>
+<rect x="30" y="660" width="1540" height="32" rx="6" fill="#eef2f7"/>
+<text x="44" y="682" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">3. Gửi duyệt</text>
+<rect x="150.39999999999998" y="668" width="113" height="18" rx="9" fill="#b45309"/><text x="206.89999999999998" y="680.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<path d="M130 726L824 726" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="144" y="719" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">POST /me/listings/:listingId/submit</text>
+<path d="M830 764L1114 764" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="844" y="757" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">đủ trường bắt buộc?</text>
+<text x="844" y="781" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">thiếu → LISTING_INCOMPLETE (kèm danh sách trường)</text>
+<path d="M1120 814L1424 814" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="1134" y="807" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">revision SUBMITTED · listing PENDING_REVIEW</text>
+<text x="1134" y="831" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">tin đang công khai giữ PUBLISHED cho tới khi bản mới được duyệt</text>
+<rect x="30" y="850" width="1540" height="32" rx="6" fill="#eef2f7"/>
+<text x="44" y="872" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">4. Kiểm duyệt</text>
+<rect x="158.6" y="858" width="113" height="18" rx="9" fill="#b45309"/><text x="215.1" y="870.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<path d="M350 916L824 916" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="364" y="909" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">GET /moderation/revisions · GET …/:revisionId</text>
+<text x="364" y="933" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">hàng chờ và chi tiết bản chờ duyệt</text>
+<path d="M350 966L824 966" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="364" y="959" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">POST …/:revisionId/approve {checklist}</text>
+<path d="M830 1004L1114 1004" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="844" y="997" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">không tự duyệt tin của mình · checklist phải đủ mục</text>
+<text x="844" y="1021" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">lỗi: MODERATION_SELF_REVIEW · MODERATION_ALREADY_DECIDED</text>
+<path d="M1120 1054L1424 1054" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="1134" y="1047" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">moderation_decisions + revision APPROVED + bản cũ SUPERSEDED</text>
+<text x="1134" y="1071" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">listing PUBLISHED, tạo slug, published_at, current_approved_revision_id</text>
+<path d="M350 1104L824 1104" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="364" y="1097" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">hoặc POST …/reject · …/request-changes</text>
+<text x="364" y="1121" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">reasonCode, memberFeedback (gửi Member), internalNote (nội bộ)</text>
+<path d="M1120 1154L1424 1154" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="1134" y="1147" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">revision + listing REJECTED / CHANGES_REQUESTED</text>
+<text x="1134" y="1171" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">tin đã có bản duyệt trước đó vẫn PUBLISHED; Member sửa và gửi lại (bước 2–3)</text>
+<rect x="30" y="1190" width="1540" height="32" rx="6" fill="#eef2f7"/>
+<text x="44" y="1212" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">5. Công khai</text>
+<rect x="150.39999999999998" y="1198" width="100" height="18" rx="9" fill="#15803d"/><text x="200.39999999999998" y="1210.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
+<path d="M570 1256L824 1256" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="584" y="1249" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">GET /listings · GET /listings/:slug</text>
+<text x="584" y="1273" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">website đang gọi GET /listings; chi tiết theo slug chưa dùng</text>
+<path d="M830 1306L1114 1306" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="844" y="1299" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">chỉ tin PUBLISHED có bản đã duyệt</text>
+<path d="M830 1344L576 1344" stroke="#64748b" stroke-width="1.6" fill="none" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="584" y="1337" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">nội dung bản đã duyệt, không có tên / số điện thoại chủ nhà, địa chỉ đầy đủ</text>
+<rect x="30" y="1368" width="1540" height="32" rx="6" fill="#eef2f7"/>
+<text x="44" y="1390" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">6. Lưu trữ</text>
+<rect x="134" y="1376" width="113" height="18" rx="9" fill="#b45309"/><text x="190.5" y="1388.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<path d="M130 1434L824 1434" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="144" y="1427" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">POST /me/listings/:listingId/archive</text>
+<path d="M1120 1472L1424 1472" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="1134" y="1465" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">listing ARCHIVED (không được khi đang chờ duyệt)</text>
+<rect x="30" y="1496" width="1540" height="32" rx="6" fill="#eef2f7"/>
+<text x="44" y="1518" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Dự kiến</text>
+<rect x="109.39999999999999" y="1504" width="62" height="18" rx="9" fill="#94a3b8"/><text x="140.39999999999998" y="1516.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text>
+<rect x="35" y="1546" width="1490" height="48" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="2 4"/>
+<text x="47" y="1564" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a">Tải ảnh/video cho tin (module media) · thông báo kết quả duyệt cho Member (module notifications)</text>
+<text x="47" y="1581" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a">Giao diện Member Dashboard (apps/web) và Admin Dashboard duyệt tin (apps/admin)</text>
+</svg>

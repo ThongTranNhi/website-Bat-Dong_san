@@ -1,144 +1,150 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1150" viewBox="0 0 1600 1150" role="img" aria-label="Workflow Asteria Property">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1230" viewBox="0 0 1600 1230" role="img" aria-label="Workflow Asteria Property">
 <title>Workflow Asteria Property</title>
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
   <marker id="arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c5a880"/></marker>
 </defs>
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="40" y="48" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#0f172a">Workflow · Asteria Property</text>
-<text x="40" y="76" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#475569">Doanh nghiệp trung gian: Member tạo nguồn cung (đăng tin), doanh nghiệp quản lý nguồn cầu (khách) và phân công Sales. Backend NestJS là nơi kiểm soát quyền, bảo mật và trạng thái.</text>
-<text x="40" y="120" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0f172a">A. Luồng dữ liệu của website</text><text x="40" y="142" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">Trang hiện dữ liệu tĩnh ngay, sau đó thay bằng dữ liệu API nếu API trả về trong 4 giây; lỗi thì giữ dữ liệu tĩnh.</text><path d="M40 154H1560" stroke="#e2e8f0"/>
-<rect x="40" y="180" width="220" height="110" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="150" y="204" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Trình duyệt</text>
-<text x="150" y="225" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Khách truy cập</text>
-<text x="150" y="242" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">website Asteria</text>
-<rect x="320" y="180" width="300" height="110" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="470" y="204" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Website tĩnh (dist/)</text>
-<text x="470" y="225" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">HTML/CSS/JS + *-data.js</text>
-<text x="470" y="242" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">hiện dữ liệu tĩnh ngay</text>
-<text x="470" y="259" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">*-api.js gọi API (timeout 4s)</text>
-<rect x="680" y="180" width="330" height="110" rx="10" fill="#ffffff" stroke="#c5a880" stroke-width="1.5"/>
-<text x="845" y="204" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">API NestJS  /api/v1</text>
-<text x="845" y="225" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Guard, Zod, rate limit, CORS</text>
-<text x="845" y="242" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Không trả PII của chủ nhà</text>
-<text x="845" y="259" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Swagger tắt ở production</text>
-<rect x="1070" y="180" width="220" height="110" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="1180" y="204" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Prisma ORM</text>
-<text x="1180" y="225" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Truy vấn có kiểu</text>
-<text x="1180" y="242" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">migrate deploy</text>
-<rect x="1350" y="180" width="210" height="110" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="1455" y="204" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Supabase</text>
-<text x="1455" y="225" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">PostgreSQL 16</text>
-<text x="1455" y="242" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">RLS bật, chặn Data API</text>
-<text x="1455" y="259" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">SSL + CA riêng</text>
-<path d="M260 235L320 235" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<path d="M620 225L680 225" stroke="#c5a880" stroke-width="1.8" fill="none" marker-end="url(#arrow-gold)"/><text x="650" y="217" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">fetch</text>
-<path d="M680 255L620 255" stroke="#64748b" stroke-width="1.8" fill="none" stroke-dasharray="6 5" marker-end="url(#arrow)"/><text x="650" y="247" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle">JSON</text>
-<path d="M1010 235L1070 235" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<path d="M1290 235L1350 235" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<text x="320" y="314" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">API công khai đang dùng</text>
-<text x="320" y="336" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">GET /categories</text>
-<text x="660" y="336" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">category.html</text>
-<text x="320" y="356" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">GET /listings</text>
-<text x="660" y="356" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">category.html (308 tin, lọc theo nhóm/danh mục)</text>
-<text x="320" y="376" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">GET /projects</text>
-<text x="660" y="376" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Trang chủ · Dự án F1 + dự án nổi bật</text>
-<text x="320" y="396" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">GET /collections/doc-quyen-asteria</text>
-<text x="660" y="396" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Trang chủ · Độc quyền Asteria</text>
-<text x="320" y="416" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">GET /districts/:quận/listings</text>
-<text x="660" y="416" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">4 trang quận (360 tin)</text>
-<text x="320" y="436" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">POST /leads</text>
-<text x="660" y="436" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Form tư vấn / xem nhà / bảng giá</text>
-<text x="320" y="456" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">/auth, /me/listings, /moderation, /crm</text>
-<text x="660" y="456" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Đăng nhập, đăng tin, duyệt tin, CRM (chưa có giao diện)</text>
-<text x="40" y="500" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0f172a">B. Vòng đời tin đăng</text><text x="40" y="522" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">Mỗi lần sửa tạo revision mới; chỉ revision đã duyệt được hiển thị công khai. Thông tin chủ nhà chỉ Member và nhân viên thấy.</text><path d="M40 534H1560" stroke="#e2e8f0"/>
-<rect x="40" y="560" width="250" height="100" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="165" y="584" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Member tạo tin</text>
-<text x="165" y="605" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">DRAFT</text>
-<text x="165" y="622" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Soạn nội dung,</text>
-<text x="165" y="639" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">ảnh, giá, địa chỉ</text>
-<path d="M290 610L350 610" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="350" y="560" width="250" height="100" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="475" y="584" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Gửi duyệt</text>
-<text x="475" y="605" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">PENDING_REVIEW</text>
-<text x="475" y="622" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">revision SUBMITTED</text>
-<path d="M600 610L660 610" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="660" y="560" width="250" height="100" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="785" y="584" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Kiểm duyệt</text>
-<text x="785" y="605" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Nhân viên</text>
-<text x="785" y="622" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">checklist + quyết định</text>
-<path d="M910 610L970 610" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="970" y="560" width="250" height="100" rx="10" fill="#ffffff" stroke="#c5a880" stroke-width="1.5"/>
-<text x="1095" y="584" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Công khai</text>
-<text x="1095" y="605" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">PUBLISHED</text>
-<text x="1095" y="622" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">revision APPROVED</text>
-<text x="1095" y="639" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">slug cố định</text>
-<path d="M1220 610L1280 610" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="1280" y="560" width="250" height="100" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="1405" y="584" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Lưu trữ</text>
-<text x="1405" y="605" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">ARCHIVED</text>
-<text x="1405" y="622" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">ẩn khỏi website</text>
-<path d="M745 660V710H165V664" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
-<text x="455" y="703" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#b91c1c" text-anchor="middle">CHANGES_REQUESTED / REJECTED → Member sửa và gửi lại</text>
-<text x="40" y="750" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0f172a">C. Khách hàng và CRM</text><text x="40" y="772" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">Khách không thấy liên hệ của chủ nhà; mọi liên hệ đi qua form → lead → Sales được phân công.</text><path d="M40 784H1560" stroke="#e2e8f0"/>
-<rect x="40" y="810" width="220" height="90" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="150" y="834" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Khách gửi form</text>
-<text x="150" y="855" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Tư vấn · Xem nhà</text>
-<text x="150" y="872" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Bảng giá (POST /leads)</text>
-<rect x="310" y="835" width="150" height="40" rx="20" fill="#f1f5f9" stroke="#94a3b8"/>
-<text x="385" y="860" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">NEW</text>
-<path d="M260 855L310 855" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="490" y="835" width="150" height="40" rx="20" fill="#f1f5f9" stroke="#94a3b8"/>
-<text x="565" y="860" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">ASSIGNED</text>
-<path d="M460 855L490 855" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="670" y="835" width="150" height="40" rx="20" fill="#f1f5f9" stroke="#94a3b8"/>
-<text x="745" y="860" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">CONTACTED</text>
-<path d="M640 855L670 855" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="850" y="835" width="150" height="40" rx="20" fill="#f1f5f9" stroke="#94a3b8"/>
-<text x="925" y="860" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">QUALIFIED</text>
-<path d="M820 855L850 855" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="1030" y="835" width="150" height="40" rx="20" fill="#f1f5f9" stroke="#94a3b8"/>
-<text x="1105" y="860" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">VIEWING_SCHEDULED</text>
-<path d="M1000 855L1030 855" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="1210" y="835" width="150" height="40" rx="20" fill="#f1f5f9" stroke="#94a3b8"/>
-<text x="1285" y="860" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">NEGOTIATING</text>
-<path d="M1180 855L1210 855" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="1390" y="835" width="150" height="40" rx="20" fill="#fef3c7" stroke="#c5a880"/>
-<text x="1465" y="860" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">WON / LOST</text>
-<path d="M1360 855L1390 855" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<text x="40" y="960" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0f172a">D. Quy trình phát triển và triển khai</text><text x="40" y="982" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">Mỗi bước commit, push, PR, merge, migrate production và deploy đều cần người phụ trách duyệt.</text><path d="M40 994H1560" stroke="#e2e8f0"/>
-<rect x="40" y="1020" width="180" height="90" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="130" y="1044" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Nhánh riêng</text>
-<text x="130" y="1065" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">feature/… · fix/…</text>
-<text x="130" y="1082" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">chore/…</text>
-<path d="M220 1065L262 1065" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="262" y="1020" width="180" height="90" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="352" y="1044" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Kiểm tra local</text>
-<text x="352" y="1065" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">typecheck · lint</text>
-<text x="352" y="1082" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">vitest</text>
-<path d="M442 1065L484 1065" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="484" y="1020" width="180" height="90" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="574" y="1044" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Commit</text>
-<text x="574" y="1065" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Conventional</text>
-<text x="574" y="1082" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Commits</text>
-<path d="M664 1065L706 1065" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="706" y="1020" width="180" height="90" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="796" y="1044" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Push + PR</text>
-<text x="796" y="1065" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">vào main</text>
-<text x="796" y="1082" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">(CI: chưa thiết lập)</text>
-<path d="M886 1065L928 1065" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="928" y="1020" width="180" height="90" rx="10" fill="#ffffff" stroke="#c5a880" stroke-width="1.5"/>
-<text x="1018" y="1044" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Migrate</text>
-<text x="1018" y="1065" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">prisma migrate</text>
-<text x="1018" y="1082" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">deploy</text>
-<path d="M1108 1065L1150 1065" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="1150" y="1020" width="180" height="90" rx="10" fill="#ffffff" stroke="#c5a880" stroke-width="1.5"/>
-<text x="1240" y="1044" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Nạp dữ liệu</text>
-<text x="1240" y="1065" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">seed:website-*</text>
-<text x="1240" y="1082" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">(chạy thử trước)</text>
-<path d="M1330 1065L1372 1065" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<rect x="1372" y="1020" width="180" height="90" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-<text x="1462" y="1044" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Deploy</text>
-<text x="1462" y="1065" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">API + Nginx</text>
-<text x="1462" y="1082" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">(Docker)</text>
+<text x="40" y="48" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#0f172a">Workflow · Asteria Property</text><text x="40" y="76" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#475569">Doanh nghiệp trung gian: Member tạo nguồn cung (đăng tin), doanh nghiệp quản lý nguồn cầu (khách) và phân công Sales. Backend NestJS kiểm soát quyền, bảo mật và trạng thái.</text>
+<rect x="40" y="98" width="100" height="18" rx="9" fill="#15803d"/><text x="90" y="110.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text><text x="158" y="111" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Có code + test và đang được dùng (API kèm giao diện gọi tới, hoặc hạ tầng đang chạy).</text>
+<rect x="40" y="122" width="113" height="18" rx="9" fill="#b45309"/><text x="96.5" y="134.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text><text x="158" y="135" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Có một phần: API có code + test nhưng chưa có giao diện gọi, hoặc cấu hình có sẵn nhưng chưa chạy thử.</text>
+<rect x="40" y="146" width="62" height="18" rx="9" fill="#94a3b8"/><text x="71" y="158.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text><text x="158" y="159" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Chưa có code: mới là thư mục trống hoặc kế hoạch.</text>
+<text x="40" y="200" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0f172a">A. Luồng dữ liệu của website</text><rect x="337.59999999999997" y="186" width="100" height="18" rx="9" fill="#15803d"/><text x="387.59999999999997" y="198.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text><text x="40" y="222" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">Trang hiện dữ liệu tĩnh ngay, sau đó thay bằng dữ liệu API nếu API trả về trong 4 giây; lỗi thì giữ dữ liệu tĩnh.</text><path d="M40 234H1560" stroke="#e2e8f0"/>
+<rect x="40" y="260" width="220" height="110" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<text x="150" y="284" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Trình duyệt</text>
+<text x="150" y="305" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Khách truy cập</text>
+<text x="150" y="322" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">website Asteria</text>
+<rect x="320" y="260" width="300" height="110" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<text x="470" y="284" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Website tĩnh (dist/)</text>
+<text x="470" y="305" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">HTML/CSS/JS + *-data.js</text>
+<text x="470" y="322" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">hiện dữ liệu tĩnh ngay</text>
+<text x="470" y="339" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">*-api.js gọi API (timeout 4s)</text>
+<rect x="680" y="260" width="330" height="110" rx="10" fill="#ffffff" stroke="#c5a880" stroke-width="1.5"/>
+<text x="845" y="284" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">API NestJS  /api/v1</text>
+<text x="845" y="305" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Guard, Zod, rate limit, CORS</text>
+<text x="845" y="322" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Không trả PII của chủ nhà</text>
+<text x="845" y="339" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Swagger tắt ở production</text>
+<rect x="1070" y="260" width="220" height="110" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<text x="1180" y="284" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Prisma ORM</text>
+<text x="1180" y="305" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Truy vấn có kiểu</text>
+<text x="1180" y="322" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">migrate deploy</text>
+<rect x="1350" y="260" width="210" height="110" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<text x="1455" y="284" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Supabase</text>
+<text x="1455" y="305" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">PostgreSQL</text>
+<text x="1455" y="322" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">RLS bật, chặn Data API</text>
+<text x="1455" y="339" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">SSL + CA riêng</text>
+<path d="M260 315L320 315" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<path d="M620 305L680 305" stroke="#c5a880" stroke-width="1.8" fill="none" marker-end="url(#arrow-gold)"/><text x="650" y="297" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">fetch</text>
+<path d="M680 335L620 335" stroke="#64748b" stroke-width="1.8" fill="none" stroke-dasharray="6 5" marker-end="url(#arrow)"/><text x="650" y="327" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">JSON</text>
+<path d="M1010 315L1070 315" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<path d="M1290 315L1350 315" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<text x="320" y="396" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Endpoint website đang gọi (đọc từ controller + mã trong dist/)</text>
+<text x="1560" y="396" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#64748b" text-anchor="end">Đủ 36 endpoint: xem sơ đồ API</text>
+<text x="320" y="420" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">POST /api/v1/leads</text>
+<text x="760" y="420" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Form tư vấn / xem nhà / bảng giá (app.js)</text>
+<text x="320" y="440" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">GET /api/v1/districts/:district/listings</text>
+<text x="760" y="440" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">4 trang quận (district-api.js)</text>
+<text x="320" y="460" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">GET /api/v1/listings</text>
+<text x="760" y="460" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">category.html: danh sách tin (catalog-api.js)</text>
+<text x="320" y="480" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">GET /api/v1/projects</text>
+<text x="760" y="480" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Trang chủ: dự án (projects-api.js)</text>
+<text x="320" y="500" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">GET /api/v1/collections/:collection</text>
+<text x="760" y="500" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Trang chủ: Độc quyền Asteria (projects-api.js)</text>
+<text x="40" y="560" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0f172a">B. Vòng đời tin đăng</text><rect x="256" y="546" width="113" height="18" rx="9" fill="#b45309"/><text x="312.5" y="558.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text><text x="40" y="582" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">Backend và test đã xong; chưa có giao diện Member/Admin, nên hiện chỉ gọi được qua API. Thông tin chủ nhà chỉ Member và nhân viên thấy.</text><path d="M40 594H1560" stroke="#e2e8f0"/>
+<rect x="40" y="620" width="250" height="100" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<text x="165" y="644" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Member tạo tin</text>
+<text x="165" y="665" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">DRAFT</text>
+<text x="165" y="682" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Soạn nội dung,</text>
+<text x="165" y="699" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">giá, địa chỉ</text>
+<path d="M290 670L350 670" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="350" y="620" width="250" height="100" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<text x="475" y="644" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Gửi duyệt</text>
+<text x="475" y="665" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">PENDING_REVIEW</text>
+<text x="475" y="682" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">revision SUBMITTED</text>
+<path d="M600 670L660 670" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="660" y="620" width="250" height="100" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<text x="785" y="644" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Kiểm duyệt</text>
+<text x="785" y="665" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Nhân viên</text>
+<text x="785" y="682" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">checklist + quyết định</text>
+<path d="M910 670L970 670" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="970" y="620" width="250" height="100" rx="10" fill="#ffffff" stroke="#c5a880" stroke-width="1.5"/>
+<text x="1095" y="644" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Công khai</text>
+<text x="1095" y="665" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">PUBLISHED</text>
+<text x="1095" y="682" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">revision APPROVED</text>
+<text x="1095" y="699" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">tạo slug</text>
+<path d="M1220 670L1280 670" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="1280" y="620" width="250" height="100" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<text x="1405" y="644" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Lưu trữ</text>
+<text x="1405" y="665" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">ARCHIVED</text>
+<text x="1405" y="682" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="middle">ẩn khỏi website</text>
+<path d="M745 720V770H165V724" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="455" y="763" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#b91c1c" text-anchor="middle">CHANGES_REQUESTED / REJECTED → Member sửa và gửi lại</text>
+<text x="40" y="810" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0f172a">C. Khách hàng và CRM</text><text x="40" y="832" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">Đã có: POST /leads tạo lead NEW, GET /crm/leads để xem. Chuyển trạng thái và phân công Sales: dự kiến (các trạng thái mới có trong schema).</text><path d="M40 844H1560" stroke="#e2e8f0"/>
+<rect x="40" y="870" width="230" height="90" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="155" y="894" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Khách gửi form</text>
+<text x="155" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">Tư vấn · Xem nhà · Bảng giá</text>
+<text x="155" y="933" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">POST /leads</text>
+<rect x="310" y="895" width="150" height="40" rx="20" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+<text x="385" y="920" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">NEW</text>
+<path d="M270 915L310 915" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="490" y="895" width="150" height="40" rx="20" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="565" y="920" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#64748b" text-anchor="middle">ASSIGNED</text>
+<path d="M460 915L490 915" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/>
+<rect x="670" y="895" width="150" height="40" rx="20" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="745" y="920" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#64748b" text-anchor="middle">CONTACTED</text>
+<path d="M640 915L670 915" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/>
+<rect x="850" y="895" width="150" height="40" rx="20" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="925" y="920" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#64748b" text-anchor="middle">QUALIFIED</text>
+<path d="M820 915L850 915" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/>
+<rect x="1030" y="895" width="150" height="40" rx="20" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="1105" y="920" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#64748b" text-anchor="middle">VIEWING_SCHEDULED</text>
+<path d="M1000 915L1030 915" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/>
+<rect x="1210" y="895" width="150" height="40" rx="20" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="1285" y="920" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#64748b" text-anchor="middle">NEGOTIATING</text>
+<path d="M1180 915L1210 915" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/>
+<rect x="1390" y="895" width="150" height="40" rx="20" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="1465" y="920" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#64748b" text-anchor="middle">WON / LOST</text>
+<path d="M1360 915L1390 915" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/>
+<text x="40" y="1020" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0f172a">D. Quy trình phát triển và triển khai</text><text x="40" y="1042" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">Mỗi bước commit, push, PR, merge, migrate production và deploy đều cần người phụ trách duyệt. Chi tiết: sơ đồ Triển khai.</text><path d="M40 1054H1560" stroke="#e2e8f0"/>
+<rect x="40" y="1080" width="180" height="112" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="130" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Nhánh riêng</text>
+<rect x="80" y="1112" width="100" height="18" rx="9" fill="#15803d"/><text x="130" y="1124.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
+<text x="130" y="1148" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">feature/… · fix/…</text>
+<text x="130" y="1165" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">chore/…</text>
+<path d="M220 1136L262 1136" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="262" y="1080" width="180" height="112" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="352" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Kiểm tra local</text>
+<rect x="302" y="1112" width="100" height="18" rx="9" fill="#15803d"/><text x="352" y="1124.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
+<text x="352" y="1148" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">typecheck · lint</text>
+<text x="352" y="1165" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">vitest</text>
+<path d="M442 1136L484 1136" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="484" y="1080" width="180" height="112" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="574" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Commit</text>
+<rect x="524" y="1112" width="100" height="18" rx="9" fill="#15803d"/><text x="574" y="1124.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
+<text x="574" y="1148" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">Conventional</text>
+<text x="574" y="1165" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">Commits</text>
+<path d="M664 1136L706 1136" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="706" y="1080" width="180" height="112" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="796" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Push + PR</text>
+<rect x="746" y="1112" width="100" height="18" rx="9" fill="#15803d"/><text x="796" y="1124.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
+<text x="796" y="1148" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">PR thủ công</text>
+<text x="796" y="1165" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">CI: dự kiến</text>
+<path d="M886 1136L928 1136" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="928" y="1080" width="180" height="112" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="1018" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Migrate</text>
+<rect x="968" y="1112" width="100" height="18" rx="9" fill="#15803d"/><text x="1018" y="1124.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
+<text x="1018" y="1148" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">prisma migrate deploy</text>
+<text x="1018" y="1165" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">(thủ công)</text>
+<path d="M1108 1136L1150 1136" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="1150" y="1080" width="180" height="112" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="1240" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Nạp dữ liệu</text>
+<rect x="1190" y="1112" width="100" height="18" rx="9" fill="#15803d"/><text x="1240" y="1124.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
+<text x="1240" y="1148" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">seed:website-*</text>
+<text x="1240" y="1165" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">(chạy thử trước)</text>
+<path d="M1330 1136L1372 1136" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="1372" y="1080" width="180" height="112" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1462" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Deploy</text>
+<rect x="1405.5" y="1112" width="113" height="18" rx="9" fill="#b45309"/><text x="1462" y="1124.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<text x="1462" y="1148" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">Docker + Nginx</text>
+<text x="1462" y="1165" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">chưa chạy thử</text>
 </svg>
