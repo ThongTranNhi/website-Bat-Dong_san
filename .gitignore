@@ -19,3 +19,6 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+
+# Tài liệu Markdown chỉ giữ trên máy, không đưa lên GitHub
+*.md
