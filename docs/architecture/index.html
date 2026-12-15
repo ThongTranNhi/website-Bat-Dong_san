@@ -9,11 +9,17 @@
     header { background: #0f172a; color: #fff; padding: 28px 40px; }
     header h1 { margin: 0 0 6px; font-size: 26px; }
     header p { margin: 0; color: #cbd5e1; }
-    nav { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 12px 40px; display: flex; gap: 24px; z-index: 1; }
+    nav { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 12px 40px; display: flex; flex-wrap: wrap; gap: 8px 22px; z-index: 1; }
     nav a { color: #0f172a; font-weight: 600; text-decoration: none; }
     nav a:hover { color: #a16207; }
-    section { padding: 28px 40px; }
-    h2 { margin: 0 0 14px; font-size: 20px; }
+    .legend { margin: 20px 40px 0; padding: 14px 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .legend ul { margin: 6px 0 0; padding: 0; list-style: none; }
+    .legend li { margin: 6px 0; color: #475569; }
+    .pill { display: inline-block; min-width: 104px; margin-right: 10px; padding: 2px 10px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 700; text-align: center; }
+    section { padding: 28px 40px 8px; }
+    h2 { margin: 0 0 4px; font-size: 20px; }
+    .source { margin: 0 0 12px; color: #64748b; font-size: 13px; }
+    .source a { color: #1d4ed8; }
     .frame { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: auto; }
     .frame img { display: block; max-width: none; }
   </style>
@@ -21,11 +27,61 @@
 <body>
   <header>
     <h1>Kiến trúc Asteria Property</h1>
-    <p>Sinh bằng <code>node tools/architecture-docs.mjs</code> · 2026-12-15</p>
+    <p>9 sơ đồ · sinh bằng <code>node tools/architecture-docs.mjs</code> từ code hiện tại · 2026-12-15</p>
   </header>
-  <nav><a href="#workflow">Workflow</a><a href="#folders">Cấu trúc thư mục</a><a href="#database">Sơ đồ CSDL</a></nav>
-  <section id="workflow"><h2>Workflow</h2><div class="frame"><img src="workflow.svg" alt="Workflow"></div></section>
-  <section id="folders"><h2>Cấu trúc thư mục</h2><div class="frame"><img src="folder-structure.svg" alt="Cấu trúc thư mục"></div></section>
-  <section id="database"><h2>Sơ đồ cơ sở dữ liệu</h2><div class="frame"><img src="database-erd.svg" alt="Sơ đồ cơ sở dữ liệu"></div></section>
+  <nav><a href="#system">Kiến trúc hệ thống</a><a href="#usecase">Use case</a><a href="#workflow">Workflow</a><a href="#auth">Xác thực &amp; phân quyền</a><a href="#listing">Đăng tin → duyệt → công khai</a><a href="#api">API</a><a href="#database">Sơ đồ CSDL</a><a href="#deploy">Triển khai</a><a href="#folders">Cấu trúc thư mục</a></nav>
+  <div class="legend">
+    <strong>Trạng thái</strong>
+    <ul>
+      <li><span class="pill" style="background:#15803d">Đã triển khai</span>Có code + test và đang được dùng (API kèm giao diện gọi tới, hoặc hạ tầng đang chạy).</li>
+      <li><span class="pill" style="background:#b45309">Đang phát triển</span>Có một phần: API có code + test nhưng chưa có giao diện gọi, hoặc cấu hình có sẵn nhưng chưa chạy thử.</li>
+      <li><span class="pill" style="background:#94a3b8">Dự kiến</span>Chưa có code: mới là thư mục trống hoặc kế hoạch.</li>
+    </ul>
+  </div>
+  <section id="system">
+    <h2>Kiến trúc hệ thống</h2>
+    <p class="source">Đối chiếu với: apps/, packages/, apps/api/src/modules (thư mục rỗng = dự kiến) · <a href="system-architecture.svg">mở ảnh riêng</a></p>
+    <div class="frame"><img src="system-architecture.svg" alt="Kiến trúc hệ thống" loading="lazy"></div>
+  </section>
+  <section id="usecase">
+    <h2>Use case</h2>
+    <p class="source">Đối chiếu với: controller thật + module còn trống · <a href="use-case.svg">mở ảnh riêng</a></p>
+    <div class="frame"><img src="use-case.svg" alt="Use case" loading="lazy"></div>
+  </section>
+  <section id="workflow">
+    <h2>Workflow</h2>
+    <p class="source">Đối chiếu với: dist/*-api.js, controller, quy trình Git · <a href="workflow.svg">mở ảnh riêng</a></p>
+    <div class="frame"><img src="workflow.svg" alt="Workflow" loading="lazy"></div>
+  </section>
+  <section id="auth">
+    <h2>Xác thực &amp; phân quyền</h2>
+    <p class="source">Đối chiếu với: apps/api/src/modules/identity · <a href="authentication-flow.svg">mở ảnh riêng</a></p>
+    <div class="frame"><img src="authentication-flow.svg" alt="Xác thực &amp; phân quyền" loading="lazy"></div>
+  </section>
+  <section id="listing">
+    <h2>Đăng tin → duyệt → công khai</h2>
+    <p class="source">Đối chiếu với: real-estate/listings, real-estate/moderation · <a href="listing-sequence.svg">mở ảnh riêng</a></p>
+    <div class="frame"><img src="listing-sequence.svg" alt="Đăng tin → duyệt → công khai" loading="lazy"></div>
+  </section>
+  <section id="api">
+    <h2>API</h2>
+    <p class="source">Đối chiếu với: sinh hoàn toàn từ *.controller.ts · <a href="api-endpoints.svg">mở ảnh riêng</a></p>
+    <div class="frame"><img src="api-endpoints.svg" alt="API" loading="lazy"></div>
+  </section>
+  <section id="database">
+    <h2>Sơ đồ CSDL</h2>
+    <p class="source">Đối chiếu với: sinh hoàn toàn từ prisma/schema.prisma · <a href="database-erd.svg">mở ảnh riêng</a></p>
+    <div class="frame"><img src="database-erd.svg" alt="Sơ đồ CSDL" loading="lazy"></div>
+  </section>
+  <section id="deploy">
+    <h2>Triển khai</h2>
+    <p class="source">Đối chiếu với: infrastructure/, .openai/hosting.json, .github (chưa có) · <a href="deployment-architecture.svg">mở ảnh riêng</a></p>
+    <div class="frame"><img src="deployment-architecture.svg" alt="Triển khai" loading="lazy"></div>
+  </section>
+  <section id="folders">
+    <h2>Cấu trúc thư mục</h2>
+    <p class="source">Đối chiếu với: ổ đĩa (mọi đường dẫn được kiểm tra) · <a href="folder-structure.svg">mở ảnh riêng</a></p>
+    <div class="frame"><img src="folder-structure.svg" alt="Cấu trúc thư mục" loading="lazy"></div>
+  </section>
 </body>
 </html>

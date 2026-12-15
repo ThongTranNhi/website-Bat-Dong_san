@@ -1,0 +1,23 @@
+# Người chịu trách nhiệm review mã nguồn.
+# GitHub tự yêu cầu review từ người sở hữu khi Pull Request đụng tới đường dẫn tương ứng.
+# Bắt buộc review chỉ có hiệu lực khi bật "Require review from Code Owners" trong branch protection của main.
+# Quy tắc ở dưới ghi đè quy tắc ở trên cho cùng đường dẫn.
+
+# Mặc định: toàn bộ repository
+*                               @ThongTranNhi
+
+# Database: schema và migration cần review kỹ
+/apps/api/prisma/               @ThongTranNhi
+
+# Bảo mật: xác thực, phân quyền, cấu hình
+/apps/api/src/modules/identity/ @ThongTranNhi
+/apps/api/src/config/           @ThongTranNhi
+
+# Hạ tầng và triển khai
+/infrastructure/                @ThongTranNhi
+/.github/                       @ThongTranNhi
+
+# Giấy phép và bản quyền
+/LICENSE                        @ThongTranNhi
+/docs/COPYRIGHT.md              @ThongTranNhi
+/docs/NOTICE.md                 @ThongTranNhi
