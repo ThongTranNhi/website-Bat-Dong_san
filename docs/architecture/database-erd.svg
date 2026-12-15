@@ -1,0 +1,1057 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2730" height="1427" viewBox="0 0 2730 1427" role="img" aria-label="Sơ đồ cơ sở dữ liệu Asteria Property">
+<title>Sơ đồ cơ sở dữ liệu Asteria Property</title>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+  <marker id="arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c5a880"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="40" y="48" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#0f172a">Sơ đồ cơ sở dữ liệu · Asteria Property</text>
+<text x="40" y="76" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#475569">PostgreSQL (Supabase) · sinh từ apps/api/prisma/schema.prisma · 21 bảng · PK = khóa chính, FK = khóa ngoại, UQ = duy nhất, ? = có thể rỗng, [] = mảng</text>
+<text x="40" y="106" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#2563eb" letter-spacing="0.06em">ĐỊNH DANH &amp; PHÂN QUYỀN</text>
+<text x="500" y="106" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#2563eb" letter-spacing="0.06em">TOKEN &amp; PHÂN QUYỀN</text>
+<text x="960" y="106" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" letter-spacing="0.06em">BẤT ĐỘNG SẢN</text>
+<text x="1420" y="106" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" letter-spacing="0.06em">TIN ĐĂNG &amp; KIỂM DUYỆT</text>
+<text x="1880" y="106" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#a16207" letter-spacing="0.06em">HIỂN THỊ WEBSITE</text>
+<text x="2340" y="106" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#a16207" letter-spacing="0.06em">HIỂN THỊ WEBSITE · CRM</text>
+<g><path d="M40 441.5 C-6 441.5, -6 140, 40 140" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>profiles.user_id → users</title></path>
+<path d="M40 610.5 C-6 610.5, -6 140, 40 140" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>sessions.user_id → users</title></path>
+<path d="M500 187.5 C445 187.5, 445 140, 390 140" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>email_verification_tokens.user_id → users</title></path>
+<path d="M500 390.5 C445 390.5, 445 140, 390 140" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>password_reset_tokens.user_id → users</title></path>
+<path d="M500 779.5 C445 779.5, 445 140, 390 140" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>user_roles.user_id → users</title></path>
+<path d="M500 796.5 C454 796.5, 454 546, 500 546" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>user_roles.role_id → roles</title></path>
+<path d="M500 813.5 C445 813.5, 445 140, 390 140" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>user_roles.assigned_by → users</title></path>
+<path d="M500 1117.5 C454 1117.5, 454 546, 500 546" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>role_permissions.role_id → roles</title></path>
+<path d="M500 1134.5 C454 1134.5, 454 901, 500 901" fill="none" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>role_permissions.permission_id → permissions</title></path>
+<path d="M1310 255.5 C1370 255.5, 1370 140, 1310 140" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>locations.parent_id → locations</title></path>
+<path d="M960 678.5 C675 678.5, 675 140, 390 140" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>properties.owner_id → users</title></path>
+<path d="M960 695.5 C914 695.5, 914 377, 960 377" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>properties.category_id → categories</title></path>
+<path d="M960 712.5 C914 712.5, 914 140, 960 140" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>properties.location_id → locations</title></path>
+<path d="M1310 1068.5 C1365 1068.5, 1365 513, 1420 513" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>moderation_decisions.revision_id → listing_revisions</title></path>
+<path d="M960 1085.5 C675 1085.5, 675 140, 390 140" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>moderation_decisions.moderator_id → users</title></path>
+<path d="M1420 187.5 C1365 187.5, 1365 631, 1310 631" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>listings.property_id → properties</title></path>
+<path d="M1770 408.5 C1825 408.5, 1825 140, 1880 140" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>listings.advisor_id → advisors</title></path>
+<path d="M1420 204.5 C905 204.5, 905 140, 390 140" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>listings.member_id → users</title></path>
+<path d="M1420 272.5 C1374 272.5, 1374 513, 1420 513" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>listings.current_approved_revision_id → listing_revisions</title></path>
+<path d="M1420 560.5 C1374 560.5, 1374 140, 1420 140" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>listing_revisions.listing_id → listings</title></path>
+<path d="M1420 696.5 C1365 696.5, 1365 377, 1310 377" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>listing_revisions.category_id → categories</title></path>
+<path d="M1420 713.5 C1365 713.5, 1365 140, 1310 140" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>listing_revisions.location_id → locations</title></path>
+<path d="M1420 1087.5 C905 1087.5, 905 140, 390 140" fill="none" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>listing_revisions.created_by → users</title></path>
+<path d="M1880 815.5 C1834 815.5, 1834 140, 1880 140" fill="none" stroke="#a16207" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>projects.advisor_id → advisors</title></path>
+<path d="M2340 170.5 C2055 170.5, 2055 140, 1770 140" fill="none" stroke="#a16207" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>listing_showcases.listing_id → listings</title></path>
+<path d="M2340 679.5 C2055 679.5, 2055 140, 1770 140" fill="none" stroke="#a16207" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>listing_district_placements.listing_id → listings</title></path>
+<path d="M2340 1119.5 C2294 1119.5, 2294 886, 2340 886" fill="none" stroke="#047857" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>leads.contact_id → contacts</title></path>
+<path d="M2340 1170.5 C2055 1170.5, 2055 140, 1770 140" fill="none" stroke="#047857" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#arrow)"><title>leads.listing_id → listings</title></path></g>
+<g>
+<rect x="40" y="120" width="350" height="220" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<path d="M40 128a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#2563eb"/>
+<text x="52" y="138" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">users</text>
+<text x="52" y="153" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model User</text>
+<text x="50" y="172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="338" y="172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="380" y="172.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="41" y="177" width="348" height="17" fill="#f8fafc"/>
+<text x="50" y="189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">email</text>
+<text x="338" y="189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="50" y="206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">normalized_email</text>
+<text x="338" y="206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="380" y="206.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">UQ</text>
+<rect x="41" y="211" width="348" height="17" fill="#f8fafc"/>
+<text x="50" y="223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">password_hash</text>
+<text x="338" y="223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="50" y="240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">status</text>
+<text x="338" y="240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">UserStatus</text>
+
+<rect x="41" y="245" width="348" height="17" fill="#f8fafc"/>
+<text x="50" y="257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">email_verified_at</text>
+<text x="338" y="257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime?</text>
+
+<text x="50" y="274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">last_login_at</text>
+<text x="338" y="274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime?</text>
+
+<rect x="41" y="279" width="348" height="17" fill="#f8fafc"/>
+<text x="50" y="291.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="338" y="291.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<text x="50" y="308.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="338" y="308.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<rect x="41" y="313" width="348" height="17" fill="#f8fafc"/>
+<text x="50" y="325.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">deleted_at</text>
+<text x="338" y="325.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime?</text>
+
+</g>
+<g>
+<rect x="40" y="374" width="350" height="135" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<path d="M40 382a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#2563eb"/>
+<text x="52" y="392" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">profiles</text>
+<text x="52" y="407" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model Profile</text>
+<text x="50" y="426.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="338" y="426.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="380" y="426.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="41" y="431" width="348" height="17" fill="#f8fafc"/>
+<text x="50" y="443.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">user_id</text>
+<text x="338" y="443.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="380" y="443.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK UQ</text>
+<text x="50" y="460.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">display_name</text>
+<text x="338" y="460.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="41" y="465" width="348" height="17" fill="#f8fafc"/>
+<text x="50" y="477.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="338" y="477.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<text x="50" y="494.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="338" y="494.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="40" y="543" width="350" height="237" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<path d="M40 551a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#2563eb"/>
+<text x="52" y="561" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">sessions</text>
+<text x="52" y="576" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model Session</text>
+<text x="50" y="595.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="338" y="595.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="380" y="595.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="41" y="600" width="348" height="17" fill="#f8fafc"/>
+<text x="50" y="612.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">user_id</text>
+<text x="338" y="612.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="380" y="612.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<text x="50" y="629.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">refresh_token_hash</text>
+<text x="338" y="629.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="380" y="629.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">UQ</text>
+<rect x="41" y="634" width="348" height="17" fill="#f8fafc"/>
+<text x="50" y="646.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">token_family</text>
+<text x="338" y="646.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="50" y="663.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">user_agent</text>
+<text x="338" y="663.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<rect x="41" y="668" width="348" height="17" fill="#f8fafc"/>
+<text x="50" y="680.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">ip_address</text>
+<text x="338" y="680.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="50" y="697.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">last_used_at</text>
+<text x="338" y="697.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<rect x="41" y="702" width="348" height="17" fill="#f8fafc"/>
+<text x="50" y="714.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">expires_at</text>
+<text x="338" y="714.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<text x="50" y="731.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">revoked_at</text>
+<text x="338" y="731.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime?</text>
+
+<rect x="41" y="736" width="348" height="17" fill="#f8fafc"/>
+<text x="50" y="748.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">revoked_reason</text>
+<text x="338" y="748.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">SessionRevokeReason?</text>
+
+<text x="50" y="765.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="338" y="765.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="500" y="120" width="350" height="169" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<path d="M500 128a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#2563eb"/>
+<text x="512" y="138" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">email_verification_tokens</text>
+<text x="512" y="153" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model EmailVerificationToken</text>
+<text x="510" y="172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="798" y="172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="172.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="501" y="177" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">user_id</text>
+<text x="798" y="189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="189.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<text x="510" y="206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">token_hash</text>
+<text x="798" y="206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="206.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">UQ</text>
+<rect x="501" y="211" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">expires_at</text>
+<text x="798" y="223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<text x="510" y="240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">used_at</text>
+<text x="798" y="240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime?</text>
+
+<rect x="501" y="245" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">revoked_at</text>
+<text x="798" y="257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime?</text>
+
+<text x="510" y="274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="798" y="274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="500" y="323" width="350" height="169" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<path d="M500 331a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#2563eb"/>
+<text x="512" y="341" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">password_reset_tokens</text>
+<text x="512" y="356" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model PasswordResetToken</text>
+<text x="510" y="375.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="798" y="375.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="375.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="501" y="380" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="392.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">user_id</text>
+<text x="798" y="392.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="392.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<text x="510" y="409.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">token_hash</text>
+<text x="798" y="409.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="409.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">UQ</text>
+<rect x="501" y="414" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="426.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">expires_at</text>
+<text x="798" y="426.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<text x="510" y="443.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">used_at</text>
+<text x="798" y="443.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime?</text>
+
+<rect x="501" y="448" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="460.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">revoked_at</text>
+<text x="798" y="460.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime?</text>
+
+<text x="510" y="477.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="798" y="477.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="500" y="526" width="350" height="169" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<path d="M500 534a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#2563eb"/>
+<text x="512" y="544" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">roles</text>
+<text x="512" y="559" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model Role</text>
+<text x="510" y="578.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="798" y="578.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="578.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="501" y="583" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="595.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">code</text>
+<text x="798" y="595.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="595.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">UQ</text>
+<text x="510" y="612.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">name</text>
+<text x="798" y="612.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="501" y="617" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="629.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">description</text>
+<text x="798" y="629.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="510" y="646.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">is_system</text>
+<text x="798" y="646.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Boolean</text>
+
+<rect x="501" y="651" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="663.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="798" y="663.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<text x="510" y="680.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="798" y="680.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="500" y="729" width="350" height="118" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<path d="M500 737a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#2563eb"/>
+<text x="512" y="747" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">user_roles</text>
+<text x="512" y="762" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model UserRole</text>
+<text x="510" y="781.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">user_id</text>
+<text x="798" y="781.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="781.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<rect x="501" y="786" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="798.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">role_id</text>
+<text x="798" y="798.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="798.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<text x="510" y="815.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">assigned_by</text>
+<text x="798" y="815.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+<text x="840" y="815.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<rect x="501" y="820" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="832.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">assigned_at</text>
+<text x="798" y="832.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="500" y="881" width="350" height="152" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<path d="M500 889a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#2563eb"/>
+<text x="512" y="899" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">permissions</text>
+<text x="512" y="914" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model Permission</text>
+<text x="510" y="933.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="798" y="933.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="933.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="501" y="938" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="950.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">code</text>
+<text x="798" y="950.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="950.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">UQ</text>
+<text x="510" y="967.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">name</text>
+<text x="798" y="967.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="501" y="972" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="984.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">description</text>
+<text x="798" y="984.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="510" y="1001.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="798" y="1001.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<rect x="501" y="1006" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="1018.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="798" y="1018.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="500" y="1067" width="350" height="84" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<path d="M500 1075a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#2563eb"/>
+<text x="512" y="1085" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">role_permissions</text>
+<text x="512" y="1100" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model RolePermission</text>
+<text x="510" y="1119.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">role_id</text>
+<text x="798" y="1119.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="1119.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<rect x="501" y="1124" width="348" height="17" fill="#f8fafc"/>
+<text x="510" y="1136.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">permission_id</text>
+<text x="798" y="1136.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="840" y="1136.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+</g>
+<g>
+<rect x="960" y="120" width="350" height="203" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+<path d="M960 128a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#0f172a"/>
+<text x="972" y="138" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">locations</text>
+<text x="972" y="153" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model Location</text>
+<text x="970" y="172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="1258" y="172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1300" y="172.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="961" y="177" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">code</text>
+<text x="1258" y="189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1300" y="189.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">UQ</text>
+<text x="970" y="206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">slug</text>
+<text x="1258" y="206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="961" y="211" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">name</text>
+<text x="1258" y="223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="970" y="240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">level</text>
+<text x="1258" y="240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">LocationLevel</text>
+
+<rect x="961" y="245" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">parent_id</text>
+<text x="1258" y="257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+<text x="1300" y="257.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<text x="970" y="274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">is_active</text>
+<text x="1258" y="274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Boolean</text>
+
+<rect x="961" y="279" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="291.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="1258" y="291.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<text x="970" y="308.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="1258" y="308.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="960" y="357" width="350" height="220" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+<path d="M960 365a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#0f172a"/>
+<text x="972" y="375" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">categories</text>
+<text x="972" y="390" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model Category</text>
+<text x="970" y="409.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="1258" y="409.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1300" y="409.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="961" y="414" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="426.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">slug</text>
+<text x="1258" y="426.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1300" y="426.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">UQ</text>
+<text x="970" y="443.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">name</text>
+<text x="1258" y="443.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="961" y="448" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="460.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">allowed_transaction_types</text>
+<text x="1258" y="460.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">TransactionType[]</text>
+
+<text x="970" y="477.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">group</text>
+<text x="1258" y="477.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">CategoryGroup</text>
+
+<rect x="961" y="482" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="494.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">description</text>
+<text x="1258" y="494.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="970" y="511.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">sort_order</text>
+<text x="1258" y="511.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int</text>
+
+<rect x="961" y="516" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="528.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">is_active</text>
+<text x="1258" y="528.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Boolean</text>
+
+<text x="970" y="545.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="1258" y="545.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<rect x="961" y="550" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="562.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="1258" y="562.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="960" y="611" width="350" height="356" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+<path d="M960 619a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#0f172a"/>
+<text x="972" y="629" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">properties</text>
+<text x="972" y="644" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model Property</text>
+<text x="970" y="663.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="1258" y="663.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1300" y="663.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="961" y="668" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="680.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">owner_id</text>
+<text x="1258" y="680.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1300" y="680.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<text x="970" y="697.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">category_id</text>
+<text x="1258" y="697.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1300" y="697.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<rect x="961" y="702" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="714.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">location_id</text>
+<text x="1258" y="714.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1300" y="714.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<text x="970" y="731.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">public_address</text>
+<text x="1258" y="731.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<rect x="961" y="736" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="748.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">full_address</text>
+<text x="1258" y="748.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="970" y="765.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">latitude</text>
+<text x="1258" y="765.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Decimal?</text>
+
+<rect x="961" y="770" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="782.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">longitude</text>
+<text x="1258" y="782.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Decimal?</text>
+
+<text x="970" y="799.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">area</text>
+<text x="1258" y="799.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Decimal?</text>
+
+<rect x="961" y="804" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="816.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">bedrooms</text>
+<text x="1258" y="816.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int?</text>
+
+<text x="970" y="833.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">bathrooms</text>
+<text x="1258" y="833.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int?</text>
+
+<rect x="961" y="838" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="850.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">floors</text>
+<text x="1258" y="850.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int?</text>
+
+<text x="970" y="867.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">frontage</text>
+<text x="1258" y="867.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Decimal?</text>
+
+<rect x="961" y="872" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="884.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">direction</text>
+<text x="1258" y="884.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">Direction?</text>
+
+<text x="970" y="901.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">legal_status</text>
+<text x="1258" y="901.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">LegalStatus?</text>
+
+<rect x="961" y="906" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="918.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">status</text>
+<text x="1258" y="918.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">PropertyStatus</text>
+
+<text x="970" y="935.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="1258" y="935.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<rect x="961" y="940" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="952.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="1258" y="952.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="960" y="1001" width="350" height="203" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+<path d="M960 1009a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#0f172a"/>
+<text x="972" y="1019" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">moderation_decisions</text>
+<text x="972" y="1034" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model ModerationDecision</text>
+<text x="970" y="1053.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="1258" y="1053.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1300" y="1053.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="961" y="1058" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="1070.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">revision_id</text>
+<text x="1258" y="1070.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1300" y="1070.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK UQ</text>
+<text x="970" y="1087.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">moderator_id</text>
+<text x="1258" y="1087.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1300" y="1087.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<rect x="961" y="1092" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="1104.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">decision</text>
+<text x="1258" y="1104.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">ModerationDecisionType</text>
+
+<text x="970" y="1121.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">reason_code</text>
+<text x="1258" y="1121.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">ModerationReasonCode?</text>
+
+<rect x="961" y="1126" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="1138.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">checklist</text>
+<text x="1258" y="1138.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Json</text>
+
+<text x="970" y="1155.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">internal_note</text>
+<text x="1258" y="1155.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<rect x="961" y="1160" width="348" height="17" fill="#f8fafc"/>
+<text x="970" y="1172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">member_feedback</text>
+<text x="1258" y="1172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="970" y="1189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">decided_at</text>
+<text x="1258" y="1189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="1420" y="120" width="350" height="339" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+<path d="M1420 128a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#0f172a"/>
+<text x="1432" y="138" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">listings</text>
+<text x="1432" y="153" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model Listing</text>
+<text x="1430" y="172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="1718" y="172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1760" y="172.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="1421" y="177" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">property_id</text>
+<text x="1718" y="189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1760" y="189.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<text x="1430" y="206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">member_id</text>
+<text x="1718" y="206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1760" y="206.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<rect x="1421" y="211" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">transaction_type</text>
+<text x="1718" y="223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">TransactionType</text>
+
+<text x="1430" y="240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">status</text>
+<text x="1718" y="240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">ListingStatus</text>
+
+<rect x="1421" y="245" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">slug</text>
+<text x="1718" y="257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+<text x="1760" y="257.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">UQ</text>
+<text x="1430" y="274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">current_approved_revision_id</text>
+<text x="1718" y="274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+<text x="1760" y="274.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK UQ</text>
+<rect x="1421" y="279" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="291.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">submitted_at</text>
+<text x="1718" y="291.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime?</text>
+
+<text x="1430" y="308.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">published_at</text>
+<text x="1718" y="308.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime?</text>
+
+<rect x="1421" y="313" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="325.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">rejected_at</text>
+<text x="1718" y="325.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime?</text>
+
+<text x="1430" y="342.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">archived_at</text>
+<text x="1718" y="342.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime?</text>
+
+<rect x="1421" y="347" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="359.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">code</text>
+<text x="1718" y="359.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="1430" y="376.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">badge</text>
+<text x="1718" y="376.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<rect x="1421" y="381" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="393.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">is_verified</text>
+<text x="1718" y="393.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Boolean</text>
+
+<text x="1430" y="410.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">advisor_id</text>
+<text x="1718" y="410.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+<text x="1760" y="410.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<rect x="1421" y="415" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="427.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="1718" y="427.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<text x="1430" y="444.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="1718" y="444.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="1420" y="493" width="350" height="662" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+<path d="M1420 501a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#0f172a"/>
+<text x="1432" y="511" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">listing_revisions</text>
+<text x="1432" y="526" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model ListingRevision</text>
+<text x="1430" y="545.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="1718" y="545.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1760" y="545.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="1421" y="550" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="562.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">listing_id</text>
+<text x="1718" y="562.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1760" y="562.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<text x="1430" y="579.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">revision_number</text>
+<text x="1718" y="579.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int</text>
+
+<rect x="1421" y="584" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="596.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">status</text>
+<text x="1718" y="596.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">ListingRevisionStatus</text>
+
+<text x="1430" y="613.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">title</text>
+<text x="1718" y="613.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<rect x="1421" y="618" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="630.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">description</text>
+<text x="1718" y="630.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="1430" y="647.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">price_amount</text>
+<text x="1718" y="647.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">BigInt?</text>
+
+<rect x="1421" y="652" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="664.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">price_unit</text>
+<text x="1718" y="664.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">PriceUnit?</text>
+
+<text x="1430" y="681.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">is_negotiable</text>
+<text x="1718" y="681.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Boolean</text>
+
+<rect x="1421" y="686" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="698.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">category_id</text>
+<text x="1718" y="698.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1760" y="698.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<text x="1430" y="715.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">location_id</text>
+<text x="1718" y="715.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1760" y="715.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<rect x="1421" y="720" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="732.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">public_address</text>
+<text x="1718" y="732.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="1430" y="749.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">area</text>
+<text x="1718" y="749.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Decimal?</text>
+
+<rect x="1421" y="754" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="766.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">bedrooms</text>
+<text x="1718" y="766.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int?</text>
+
+<text x="1430" y="783.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">bathrooms</text>
+<text x="1718" y="783.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int?</text>
+
+<rect x="1421" y="788" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="800.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">floors</text>
+<text x="1718" y="800.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int?</text>
+
+<text x="1430" y="817.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">frontage</text>
+<text x="1718" y="817.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Decimal?</text>
+
+<rect x="1421" y="822" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="834.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">direction</text>
+<text x="1718" y="834.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">Direction?</text>
+
+<text x="1430" y="851.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">legal_status</text>
+<text x="1718" y="851.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">LegalStatus?</text>
+
+<rect x="1421" y="856" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="868.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">project_name</text>
+<text x="1718" y="868.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="1430" y="885.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">highlights</text>
+<text x="1718" y="885.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<rect x="1421" y="890" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="902.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">legal_note</text>
+<text x="1718" y="902.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="1430" y="919.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">photo_urls</text>
+<text x="1718" y="919.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String[]</text>
+
+<rect x="1421" y="924" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="936.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">map_latitude</text>
+<text x="1718" y="936.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Decimal?</text>
+
+<text x="1430" y="953.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">map_longitude</text>
+<text x="1718" y="953.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Decimal?</text>
+
+<rect x="1421" y="958" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="970.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">full_address</text>
+<text x="1718" y="970.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="1430" y="987.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">latitude</text>
+<text x="1718" y="987.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Decimal?</text>
+
+<rect x="1421" y="992" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="1004.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">longitude</text>
+<text x="1718" y="1004.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Decimal?</text>
+
+<text x="1430" y="1021.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">owner_name</text>
+<text x="1718" y="1021.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<rect x="1421" y="1026" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="1038.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">owner_phone</text>
+<text x="1718" y="1038.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="1430" y="1055.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">viewing_note</text>
+<text x="1718" y="1055.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<rect x="1421" y="1060" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="1072.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">note_for_staff</text>
+<text x="1718" y="1072.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="1430" y="1089.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">created_by</text>
+<text x="1718" y="1089.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="1760" y="1089.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<rect x="1421" y="1094" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="1106.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">submitted_at</text>
+<text x="1718" y="1106.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime?</text>
+
+<text x="1430" y="1123.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="1718" y="1123.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<rect x="1421" y="1128" width="348" height="17" fill="#f8fafc"/>
+<text x="1430" y="1140.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="1718" y="1140.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="1880" y="120" width="350" height="220" rx="8" fill="#ffffff" stroke="#a16207" stroke-width="1.4"/>
+<path d="M1880 128a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#a16207"/>
+<text x="1892" y="138" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">advisors</text>
+<text x="1892" y="153" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model Advisor</text>
+<text x="1890" y="172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="2178" y="172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="2220" y="172.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="1881" y="177" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">code</text>
+<text x="2178" y="189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="2220" y="189.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">UQ</text>
+<text x="1890" y="206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">name</text>
+<text x="2178" y="206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="1881" y="211" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">phone</text>
+<text x="2178" y="223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="1890" y="240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">title</text>
+<text x="2178" y="240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<rect x="1881" y="245" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">avatar_url</text>
+<text x="2178" y="257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="1890" y="274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">sort_order</text>
+<text x="2178" y="274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int</text>
+
+<rect x="1881" y="279" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="291.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">is_active</text>
+<text x="2178" y="291.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Boolean</text>
+
+<text x="1890" y="308.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="2178" y="308.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<rect x="1881" y="313" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="325.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="2178" y="325.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="1880" y="374" width="350" height="628" rx="8" fill="#ffffff" stroke="#a16207" stroke-width="1.4"/>
+<path d="M1880 382a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#a16207"/>
+<text x="1892" y="392" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">projects</text>
+<text x="1892" y="407" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model Project</text>
+<text x="1890" y="426.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="2178" y="426.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="2220" y="426.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="1881" y="431" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="443.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">slug</text>
+<text x="2178" y="443.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="2220" y="443.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">UQ</text>
+<text x="1890" y="460.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">title</text>
+<text x="2178" y="460.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="1881" y="465" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="477.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">developer_name</text>
+<text x="2178" y="477.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="1890" y="494.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">address</text>
+<text x="2178" y="494.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="1881" y="499" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="511.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">exact_address</text>
+<text x="2178" y="511.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="1890" y="528.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">map_query</text>
+<text x="2178" y="528.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="1881" y="533" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="545.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">price_text</text>
+<text x="2178" y="545.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="1890" y="562.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">price_from_amount</text>
+<text x="2178" y="562.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">BigInt</text>
+
+<rect x="1881" y="567" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="579.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">price_per_sqm_text</text>
+<text x="2178" y="579.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="1890" y="596.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">sales_status</text>
+<text x="2178" y="596.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="1881" y="601" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="613.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">promo</text>
+<text x="2178" y="613.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="1890" y="630.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">policy</text>
+<text x="2178" y="630.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="1881" y="635" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="647.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">area_text</text>
+<text x="2178" y="647.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="1890" y="664.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">rooms_text</text>
+<text x="2178" y="664.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="1881" y="669" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="681.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">view_text</text>
+<text x="2178" y="681.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="1890" y="698.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">door_text</text>
+<text x="2178" y="698.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="1881" y="703" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="715.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">legal_text</text>
+<text x="2178" y="715.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="1890" y="732.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">furnish_text</text>
+<text x="2178" y="732.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="1881" y="737" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="749.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">floor_text</text>
+<text x="2178" y="749.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="1890" y="766.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">fee_text</text>
+<text x="2178" y="766.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="1881" y="771" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="783.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">description_paragraphs</text>
+<text x="2178" y="783.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String[]</text>
+
+<text x="1890" y="800.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">amenities</text>
+<text x="2178" y="800.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String[]</text>
+
+<rect x="1881" y="805" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="817.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">advisor_id</text>
+<text x="2178" y="817.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+<text x="2220" y="817.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<text x="1890" y="834.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">floorplan_url</text>
+<text x="2178" y="834.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<rect x="1881" y="839" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="851.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">photo_urls</text>
+<text x="2178" y="851.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String[]</text>
+
+<text x="1890" y="868.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">card_image_url</text>
+<text x="2178" y="868.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<rect x="1881" y="873" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="885.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">card_badges</text>
+<text x="2178" y="885.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Json</text>
+
+<text x="1890" y="902.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">card_photo_count</text>
+<text x="2178" y="902.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int?</text>
+
+<rect x="1881" y="907" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="919.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">card_specs</text>
+<text x="2178" y="919.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String[]</text>
+
+<text x="1890" y="936.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">homepage_order</text>
+<text x="2178" y="936.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int?</text>
+
+<rect x="1881" y="941" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="953.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">is_active</text>
+<text x="2178" y="953.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Boolean</text>
+
+<text x="1890" y="970.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="2178" y="970.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<rect x="1881" y="975" width="348" height="17" fill="#f8fafc"/>
+<text x="1890" y="987.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="2178" y="987.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="2340" y="120" width="350" height="475" rx="8" fill="#ffffff" stroke="#a16207" stroke-width="1.4"/>
+<path d="M2340 128a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#a16207"/>
+<text x="2352" y="138" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">listing_showcases</text>
+<text x="2352" y="153" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model ListingShowcase</text>
+<text x="2350" y="172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">listing_id</text>
+<text x="2638" y="172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="2680" y="172.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK FK</text>
+<rect x="2341" y="177" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">collection</text>
+<text x="2638" y="189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="2350" y="206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">sort_order</text>
+<text x="2638" y="206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int</text>
+
+<rect x="2341" y="211" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">developer_name</text>
+<text x="2638" y="223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="2350" y="240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">price_text</text>
+<text x="2638" y="240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="2341" y="245" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">price_per_sqm_text</text>
+<text x="2638" y="257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="2350" y="274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">sales_status</text>
+<text x="2638" y="274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="2341" y="279" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="291.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">promo</text>
+<text x="2638" y="291.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="2350" y="308.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">policy</text>
+<text x="2638" y="308.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="2341" y="313" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="325.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">area_text</text>
+<text x="2638" y="325.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="2350" y="342.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">rooms_text</text>
+<text x="2638" y="342.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="2341" y="347" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="359.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">view_text</text>
+<text x="2638" y="359.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="2350" y="376.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">door_text</text>
+<text x="2638" y="376.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="2341" y="381" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="393.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">furnish_text</text>
+<text x="2638" y="393.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="2350" y="410.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">floor_text</text>
+<text x="2638" y="410.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="2341" y="415" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="427.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">fee_text</text>
+<text x="2638" y="427.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="2350" y="444.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">amenities</text>
+<text x="2638" y="444.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String[]</text>
+
+<rect x="2341" y="449" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="461.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">floorplan_url</text>
+<text x="2638" y="461.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="2350" y="478.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">card_image_url</text>
+<text x="2638" y="478.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<rect x="2341" y="483" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="495.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">card_badges</text>
+<text x="2638" y="495.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Json</text>
+
+<text x="2350" y="512.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">card_photo_count</text>
+<text x="2638" y="512.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int?</text>
+
+<rect x="2341" y="517" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="529.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">card_specs</text>
+<text x="2638" y="529.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String[]</text>
+
+<text x="2350" y="546.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">is_active</text>
+<text x="2638" y="546.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Boolean</text>
+
+<rect x="2341" y="551" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="563.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="2638" y="563.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<text x="2350" y="580.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="2638" y="580.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="2340" y="629" width="350" height="203" rx="8" fill="#ffffff" stroke="#a16207" stroke-width="1.4"/>
+<path d="M2340 637a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#a16207"/>
+<text x="2352" y="647" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">listing_district_placements</text>
+<text x="2352" y="662" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model ListingDistrictPlacement</text>
+<text x="2350" y="681.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">listing_id</text>
+<text x="2638" y="681.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="2680" y="681.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK FK</text>
+<rect x="2341" y="686" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="698.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">district_slug</text>
+<text x="2638" y="698.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="2350" y="715.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">sort_order</text>
+<text x="2638" y="715.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Int</text>
+
+<rect x="2341" y="720" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="732.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">type_label</text>
+<text x="2638" y="732.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="2350" y="749.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">has_3d_tour</text>
+<text x="2638" y="749.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Boolean</text>
+
+<rect x="2341" y="754" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="766.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">is_featured</text>
+<text x="2638" y="766.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Boolean</text>
+
+<text x="2350" y="783.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">is_active</text>
+<text x="2638" y="783.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">Boolean</text>
+
+<rect x="2341" y="788" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="800.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="2638" y="800.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<text x="2350" y="817.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="2638" y="817.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="2340" y="866" width="350" height="152" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.4"/>
+<path d="M2340 874a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#047857"/>
+<text x="2352" y="884" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">contacts</text>
+<text x="2352" y="899" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model Contact</text>
+<text x="2350" y="918.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="2638" y="918.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="2680" y="918.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="2341" y="923" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="935.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">full_name</text>
+<text x="2638" y="935.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="2350" y="952.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">phone</text>
+<text x="2638" y="952.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="2680" y="952.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">UQ</text>
+<rect x="2341" y="957" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="969.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">email</text>
+<text x="2638" y="969.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="2350" y="986.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="2638" y="986.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<rect x="2341" y="991" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="1003.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="2638" y="1003.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+<g>
+<rect x="2340" y="1052" width="350" height="271" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.4"/>
+<path d="M2340 1060a8 8 0 0 1 8 -8h334a8 8 0 0 1 8 8v32h-350z" fill="#047857"/>
+<text x="2352" y="1070" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">leads</text>
+<text x="2352" y="1085" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" fill-opacity="0.8">model Lead</text>
+<text x="2350" y="1104.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#b45309" font-weight="700">id</text>
+<text x="2638" y="1104.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="2680" y="1104.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="end">PK</text>
+<rect x="2341" y="1109" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="1121.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">contact_id</text>
+<text x="2638" y="1121.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+<text x="2680" y="1121.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<text x="2350" y="1138.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">source</text>
+<text x="2638" y="1138.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">LeadSource</text>
+
+<rect x="2341" y="1143" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="1155.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">status</text>
+<text x="2638" y="1155.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#7c3aed" text-anchor="end">LeadStatus</text>
+
+<text x="2350" y="1172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#1d4ed8" font-weight="700">listing_id</text>
+<text x="2638" y="1172.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+<text x="2680" y="1172.5" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end">FK</text>
+<rect x="2341" y="1177" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="1189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">interest</text>
+<text x="2638" y="1189.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="2350" y="1206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">preferred_schedule</text>
+<text x="2638" y="1206.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<rect x="2341" y="1211" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="1223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">message</text>
+<text x="2638" y="1223.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<text x="2350" y="1240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">page_path</text>
+<text x="2638" y="1240.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String?</text>
+
+<rect x="2341" y="1245" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="1257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">consent_version</text>
+<text x="2638" y="1257.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">String</text>
+
+<text x="2350" y="1274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">consented_at</text>
+<text x="2638" y="1274.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<rect x="2341" y="1279" width="348" height="17" fill="#f8fafc"/>
+<text x="2350" y="1291.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">created_at</text>
+<text x="2638" y="1291.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+<text x="2350" y="1308.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" fill="#0f172a" font-weight="400">updated_at</text>
+<text x="2638" y="1308.5" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#64748b" text-anchor="end">DateTime</text>
+
+</g>
+</svg>
