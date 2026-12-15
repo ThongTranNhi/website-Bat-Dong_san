@@ -1,7 +1,9 @@
 /*
- * Lấy dự án trang chủ từ API (GET /projects) và đưa vào đúng chỗ website đang dùng:
- *   - PROPERTIES_DB của app.js (cửa sổ chi tiết dự án) — cập nhật tại chỗ từng mục;
- *   - các thẻ "Dự án F1" (.project-card) — chỉ sửa chữ/ảnh khác với API, không đổi bố cục.
+ * Lấy dữ liệu trang chủ từ API và đưa vào đúng chỗ website đang dùng:
+ *   - dự án (GET /projects) → thẻ "Dự án F1" (.project-card) và cửa sổ chi tiết dự án;
+ *   - tin "Độc quyền" (GET /collections/doc-quyen-asteria) → thẻ .verified-card và cửa sổ chi tiết.
+ * PROPERTIES_DB của app.js được cập nhật tại chỗ từng mục; thẻ chỉ sửa chữ/ảnh khác với API,
+ * không đổi bố cục.
  * Trang hiện dữ liệu tĩnh ngay; API lỗi, chậm hoặc rỗng thì giữ nguyên dữ liệu tĩnh.
  *
  * app.js gọi window.AsteriaProjectsApi.attach(PROPERTIES_DB) ngay sau khi khai báo dữ liệu.
@@ -9,7 +11,10 @@
 (function () {
   var TIMEOUT_MS = 4000;
   var PRICE_UNIT = 1e9; // giá dự án trên website tính bằng tỷ
+  var RENT_PRICE_UNIT = 1e6; // giá thuê tính bằng triệu/tháng
   var DEVELOPER_PREFIX = 'CĐT: ';
+  var SHOWCASE_COLLECTION = 'doc-quyen-asteria';
+  var CITY = 'TP. Hồ Chí Minh';
 
   function apiBase() {
     if (window.ASTERIA_API_BASE) return window.ASTERIA_API_BASE;
@@ -48,6 +53,58 @@
       advisor: { name: advisor.name, phone: advisor.phone, avatar: advisor.avatarUrl || '' },
       floorplan: project.floorplanUrl,
       photos: project.photoUrls.slice()
+    };
+  }
+
+  /** Tin "Độc quyền" từ API → mục PROPERTIES_DB đúng định dạng app.js đang dùng. */
+  function toShowcaseProperty(item) {
+    var advisor = item.advisor || { name: '', phone: '', avatarUrl: '' };
+    var unit = item.price.unit === 'PER_MONTH' ? RENT_PRICE_UNIT : PRICE_UNIT;
+    return {
+      id: item.slug,
+      title: item.title,
+      developer: DEVELOPER_PREFIX + item.developerName,
+      address: item.address,
+      exactAddress: item.title + ', ' + item.address + ', ' + CITY,
+      mapQuery: item.title + ', ' + item.address,
+      price: item.price.text,
+      priceNum: item.price.amount == null ? 0 : item.price.amount / unit,
+      priceSqm: item.price.perSqmText,
+      status: item.salesStatus,
+      promo: item.promo,
+      policy: item.policy,
+      area: item.areaText,
+      rooms: item.roomsText,
+      view: item.viewText,
+      door: item.doorText,
+      legal: item.legalText,
+      furnish: item.furnishText,
+      floor: item.floorText,
+      fee: item.feeText,
+      desc: item.description.slice(),
+      amenities: item.amenities.slice(),
+      advisor: { name: advisor.name, phone: advisor.phone, avatar: advisor.avatarUrl || '' },
+      floorplan: item.floorplanUrl,
+      photos: item.photoUrls.slice()
+    };
+  }
+
+  /** Nội dung một thẻ "Độc quyền" dựng từ API. */
+  function toShowcaseCard(item) {
+    var advisor = item.advisor;
+    return {
+      id: item.slug,
+      imageUrl: item.card.imageUrl,
+      imageAlt: item.title,
+      badges: item.card.badges.map(function (b) { return { kind: b.kind, label: b.label }; }),
+      photoCount: item.card.photoCount,
+      title: item.title,
+      location: item.address,
+      specs: item.card.specs.slice(),
+      price: item.price.text,
+      pricePerSqm: item.price.perSqmText,
+      negotiateTag: item.promo,
+      agent: advisor ? { name: advisor.name, phone: advisor.phone, avatar: advisor.avatarUrl || '' } : null
     };
   }
 
@@ -143,12 +200,21 @@
     setText(cardEl.querySelector('.price-val'), card.price);
     setText(cardEl.querySelector('.price-per-m2'), card.pricePerSqm);
     setText(cardEl.querySelector('.prop-policy-tag'), card.policyTag);
+    setText(cardEl.querySelector('.prop-tag-negotiate'), card.negotiateTag);
+
+    if (card.agent) {
+      var avatar = cardEl.querySelector('.prop-agent-avatar');
+      if (card.agent.avatar) setAttr(avatar, 'src', card.agent.avatar);
+      setAttr(avatar, 'alt', card.agent.name);
+      setText(cardEl.querySelector('.agent-name'), card.agent.name);
+      setText(cardEl.querySelector('.agent-phone'), card.agent.phone);
+    }
   }
 
-  function fetchProjects() {
+  function fetchJson(path) {
     var controller = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = setTimeout(function () { if (controller) controller.abort(); }, TIMEOUT_MS);
-    return fetch(apiBase() + '/projects', {
+    return fetch(apiBase() + path, {
       signal: controller && controller.signal,
       headers: { accept: 'application/json' }
     })
@@ -158,39 +224,76 @@
       })
       .then(function (body) {
         clearTimeout(timer);
-        return body.projects || [];
+        return body;
       }, function (error) {
         clearTimeout(timer);
         throw error;
       });
   }
 
-  /**
-   * Nhận PROPERTIES_DB của app.js. Khi API trả về: cập nhật tại chỗ các mục là dự án (giữ nguyên
-   * tham chiếu mà app.js đang giữ) và các thẻ dự án trên trang. Promise luôn resolve.
-   */
-  function attach(db) {
-    if (typeof fetch !== 'function') return Promise.resolve('static');
-    return fetchProjects()
-      .then(function (projects) {
-        if (!projects.length) return 'static';
-        projects.forEach(function (project) {
-          var fresh = toProperty(project);
-          var entry = db[project.slug];
-          if (entry) {
-            Object.keys(fresh).forEach(function (key) { entry[key] = fresh[key]; });
-          } else {
-            db[project.slug] = fresh;
-          }
-          var card = toCard(project);
-          if (!card || typeof document === 'undefined') return;
-          var cardEl = document.querySelector('.project-card[data-prop-id="' + project.slug + '"]');
-          if (cardEl) applyCard(cardEl, card);
-        });
-        return 'api';
-      })
-      .catch(function () { return 'static'; });
+  /** Ghi đè tại chỗ một mục PROPERTIES_DB (giữ nguyên tham chiếu mà app.js đang giữ). */
+  function mergeEntry(db, id, fresh) {
+    var entry = db[id];
+    if (entry) {
+      Object.keys(fresh).forEach(function (key) { entry[key] = fresh[key]; });
+    } else {
+      db[id] = fresh;
+    }
   }
 
-  window.AsteriaProjectsApi = { toProperty: toProperty, toCard: toCard, attach: attach };
+  function findCard(selector, id) {
+    return typeof document === 'undefined'
+      ? null
+      : document.querySelector(selector + '[data-prop-id="' + id + '"]');
+  }
+
+  function attachProjects(db) {
+    return fetchJson('/projects').then(function (body) {
+      var projects = (body && body.projects) || [];
+      if (!projects.length) return 'static';
+      projects.forEach(function (project) {
+        mergeEntry(db, project.slug, toProperty(project));
+        var card = toCard(project);
+        var cardEl = card && findCard('.project-card', project.slug);
+        if (cardEl) applyCard(cardEl, card);
+      });
+      return 'api';
+    });
+  }
+
+  function attachShowcase(db) {
+    return fetchJson('/collections/' + SHOWCASE_COLLECTION).then(function (body) {
+      var items = (body && body.items) || [];
+      if (!items.length) return 'static';
+      items.forEach(function (item) {
+        mergeEntry(db, item.slug, toShowcaseProperty(item));
+        var cardEl = findCard('.verified-card', item.slug);
+        if (cardEl) applyCard(cardEl, toShowcaseCard(item));
+      });
+      return 'api';
+    });
+  }
+
+  /**
+   * Nhận PROPERTIES_DB của app.js. Dự án và tin "Độc quyền" được lấy độc lập: phần nào API lỗi,
+   * chậm hoặc rỗng thì phần đó giữ dữ liệu tĩnh. Promise luôn resolve.
+   */
+  function attach(db) {
+    if (typeof fetch !== 'function') return Promise.resolve({ projects: 'static', showcase: 'static' });
+    var keepStatic = function () { return 'static'; };
+    return Promise.all([
+      attachProjects(db).catch(keepStatic),
+      attachShowcase(db).catch(keepStatic)
+    ]).then(function (sources) {
+      return { projects: sources[0], showcase: sources[1] };
+    });
+  }
+
+  window.AsteriaProjectsApi = {
+    toProperty: toProperty,
+    toCard: toCard,
+    toShowcaseProperty: toShowcaseProperty,
+    toShowcaseCard: toShowcaseCard,
+    attach: attach
+  };
 })();

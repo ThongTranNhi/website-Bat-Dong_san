@@ -13,6 +13,7 @@
     "start:prod": "node dist/main",
     "seed:website-catalog": "node dist/scripts/seed-website-catalog.js",
     "seed:website-projects": "node dist/scripts/seed-website-projects.js",
+    "seed:website-showcase": "node dist/scripts/seed-website-showcase.js",
     "lint": "prisma generate && oxlint --type-aware src/ test/",
     "typecheck": "prisma generate && tsc --noEmit -p tsconfig.json",
     "test": "prisma generate && vitest run",

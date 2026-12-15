@@ -20,12 +20,14 @@ import { PublicListingsQuery } from '../../src/modules/real-estate/listings/publ
 import { LocationsRepository } from '../../src/modules/real-estate/locations/locations.repository.js';
 import { ModerationRepository } from '../../src/modules/real-estate/moderation/moderation.repository.js';
 import { ProjectsQuery } from '../../src/modules/real-estate/projects/projects.query.js';
+import { ShowcasesQuery } from '../../src/modules/real-estate/showcases/showcases.query.js';
 import { LeadsRepository } from '../../src/modules/crm/leads/leads.repository.js';
 import { createTestConfig } from '../test-config.js';
 import { InMemoryLeadsRepository } from './crm-fakes.js';
 import { createIdentityFakes } from './identity-fakes.js';
 import { InMemoryProjectsQuery } from './project-fakes.js';
 import { createRealEstateFakes } from './real-estate-fakes.js';
+import { InMemoryShowcasesQuery } from './showcase-fakes.js';
 
 export class FakeDatabaseHealth extends DatabaseHealthIndicator {
   healthy = true;
@@ -45,6 +47,7 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
   const databaseHealth = new FakeDatabaseHealth();
   const leads = new InMemoryLeadsRepository(fakes.clock);
   const projects = new InMemoryProjectsQuery();
+  const showcases = new InMemoryShowcasesQuery();
 
   const moduleRef = await Test.createTestingModule({ imports: [AppModule.forRoot(config)] })
     .overrideProvider(DatabaseHealthIndicator)
@@ -77,6 +80,8 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
     .useValue(realEstate.moderation)
     .overrideProvider(ProjectsQuery)
     .useValue(projects)
+    .overrideProvider(ShowcasesQuery)
+    .useValue(showcases)
     .overrideProvider(LeadsRepository)
     .useValue(leads)
     .compile();
@@ -86,7 +91,7 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
   await app.listen(0, '127.0.0.1');
   const baseUrl = (await app.getUrl()).replace('[::1]', '127.0.0.1');
 
-  return { app, baseUrl, config, fakes, realEstate, leads, projects, databaseHealth };
+  return { app, baseUrl, config, fakes, realEstate, leads, projects, showcases, databaseHealth };
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;

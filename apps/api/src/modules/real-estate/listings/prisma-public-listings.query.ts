@@ -150,7 +150,10 @@ function toRecord(row: PublicRow): PublicListingRecord | null {
   };
 }
 
-function buildWhere(filter: PublicListingFilter): Prisma.ListingWhereInput {
+/** Điều kiện của danh sách tin công khai. Export để test. */
+export function buildWhere(
+  filter: PublicListingFilter,
+): Prisma.ListingWhereInput {
   const revision: Prisma.ListingRevisionWhereInput = {
     ...(filter.categorySlug || filter.categoryGroup
       ? {
@@ -192,6 +195,8 @@ function buildWhere(filter: PublicListingFilter): Prisma.ListingWhereInput {
   };
   return {
     status: 'PUBLISHED',
+    // Tin thuộc bộ sưu tập riêng (ví dụ "Độc quyền Asteria") chỉ hiện ở bộ sưu tập đó.
+    showcase: { is: null },
     ...(filter.transactionType
       ? { transactionType: filter.transactionType }
       : {}),

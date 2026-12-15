@@ -422,6 +422,7 @@ model Listing {
   currentApprovedRevision ListingRevision?  @relation("ListingApprovedRevision", fields: [currentApprovedRevisionId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listings_current_approved_revision_id_fkey")
   revisions               ListingRevision[] @relation("ListingRevisions")
   leads                   Lead[]
+  showcase                ListingShowcase?
 
   @@index([memberId, status], map: "listings_member_id_status_idx")
   @@index([status, publishedAt], map: "listings_status_published_at_idx")
@@ -657,4 +658,44 @@ model Project {
   @@index([advisorId], map: "projects_advisor_id_idx")
   @@index([isActive, homepageOrder], map: "projects_active_homepage_order_idx")
   @@map("projects")
+}
+
+/// Phần trình bày của một tin đã duyệt trong bộ sưu tập riêng do doanh nghiệp tuyển chọn (ví dụ
+/// "Độc quyền Asteria" trên trang chủ). Tin có showcase chỉ hiện ở bộ sưu tập của nó, không nằm trong
+/// danh sách tin công khai. Tiêu đề, địa chỉ, giá, mô tả, pháp lý và ảnh lấy từ revision đã duyệt;
+/// bảng này giữ chữ hiển thị đúng như website và nội dung thẻ.
+model ListingShowcase {
+  listingId       String   @id @map("listing_id") @db.Uuid
+  /// Slug bộ sưu tập, ví dụ doc-quyen-asteria.
+  collection      String   @db.VarChar(40)
+  sortOrder       Int      @map("sort_order")
+  developerName   String   @map("developer_name") @db.VarChar(100)
+  priceText       String   @map("price_text") @db.VarChar(40)
+  pricePerSqmText String   @map("price_per_sqm_text") @db.VarChar(40)
+  salesStatus     String   @map("sales_status") @db.VarChar(80)
+  promo           String   @db.VarChar(80)
+  policy          String   @db.VarChar(200)
+  areaText        String   @map("area_text") @db.VarChar(80)
+  roomsText       String   @map("rooms_text") @db.VarChar(80)
+  viewText        String   @map("view_text") @db.VarChar(120)
+  doorText        String   @map("door_text") @db.VarChar(120)
+  furnishText     String   @map("furnish_text") @db.VarChar(150)
+  floorText       String   @map("floor_text") @db.VarChar(150)
+  feeText         String   @map("fee_text") @db.VarChar(150)
+  amenities       String[] @default([]) @db.VarChar(100)
+  floorplanUrl    String?  @map("floorplan_url") @db.VarChar(500)
+  cardImageUrl    String   @map("card_image_url") @db.VarChar(500)
+  /// Nhãn trên ảnh thẻ: [{ "kind": "verified" | "exclusive" | ..., "label": "..." }].
+  cardBadges      Json     @default("[]") @map("card_badges") @db.JsonB
+  /// Số ảnh in trên thẻ (có thể khác số ảnh của revision).
+  cardPhotoCount  Int?     @map("card_photo_count") @db.SmallInt
+  cardSpecs       String[] @default([]) @map("card_specs") @db.VarChar(80)
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "listing_showcases_listing_id_fkey")
+
+  @@index([collection, isActive, sortOrder], map: "listing_showcases_collection_order_idx")
+  @@map("listing_showcases")
 }
