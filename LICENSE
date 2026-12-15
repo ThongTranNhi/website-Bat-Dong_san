@@ -1,0 +1,32 @@
+PROPRIETARY LICENSE
+
+Copyright (c) 2026 Trần Hoàng Thông. All rights reserved.
+
+This repository and its original source code, documentation, system
+architecture, database design, business logic, and proprietary assets
+(together, the "Software") are the property of the copyright owner and are
+protected by applicable intellectual property laws.
+
+No license is granted. Unless the copyright owner gives prior written
+permission, you may not:
+
+  1. copy, reproduce, or store the Software, in whole or in part;
+  2. modify, translate, adapt, or create derivative works of the Software;
+  3. redistribute, publish, sell, rent, lease, or sublicense the Software;
+  4. use the Software, or any part of it, for any commercial purpose;
+  5. remove or alter any copyright, ownership, or license notice.
+
+Viewing the Software on GitHub, where the hosting service allows it, does not
+grant any of the rights above. Making the repository public does not make the
+Software open source.
+
+Third-party libraries, dependencies, fonts, images, and other assets included
+in or referenced by the Software remain subject to their own licenses and
+terms. See docs/NOTICE.md.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT OWNER BE LIABLE FOR ANY CLAIM,
+DAMAGES, OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+To request permission, contact the copyright owner through GitHub:
+https://github.com/ThongTranNhi

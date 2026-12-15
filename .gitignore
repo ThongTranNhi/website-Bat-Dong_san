@@ -22,3 +22,10 @@ Thumbs.db
 
 # Tài liệu Markdown chỉ giữ trên máy, không đưa lên GitHub
 *.md
+# Ngoại lệ: tài liệu công khai của repository
+!/README.md
+!/docs/COPYRIGHT.md
+!/docs/NOTICE.md
+!/docs/CHANGELOG.md
+!/.github/CONTRIBUTING.md
+!/.github/SECURITY.md
