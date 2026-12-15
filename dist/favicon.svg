@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .house { stroke: #0f172a; }
+    @media (prefers-color-scheme: dark) { .house { stroke: #ffffff; } }
+  </style>
+  <path class="house" d="M6.5 28V14.2L16 5.5l9.5 8.7V28M12.6 28v-6.8h6.8V28" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="26" y="10.2" width="4" height="4" fill="#c5a880"/>
+</svg>

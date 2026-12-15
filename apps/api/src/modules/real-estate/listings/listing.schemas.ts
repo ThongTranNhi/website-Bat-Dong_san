@@ -74,6 +74,8 @@ export const publicListingQuerySchema = z
       .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
       .max(80)
       .optional(),
+    /** Nhóm danh mục theo slug của website: ban, thue, du-an. */
+    group: z.enum(['ban', 'thue', 'du-an']).optional(),
     locationId: z.uuid().optional(),
     transactionType: z.enum(TRANSACTION_TYPES).optional(),
     minPrice: queryNumber.max(MAX_PRICE).optional(),

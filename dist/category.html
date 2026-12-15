@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="styles.css?v=67">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
+  <link rel="stylesheet" href="styles.css?v=68">
   <style>
     /* ======================================================================
        STANDARDIZED SPLIT-SCREEN + BENTO 3:1 GALLERY + ASTERIA 60-30-10
@@ -758,11 +759,12 @@
       .cat-modal-specs { grid-template-columns: 1fr; }
     }
   </style>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body>
   <header class="site-header" id="top">
     <a class="brand" href="index.html" aria-label="Asteria Property — trang chủ">
-      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M6.5 28V14.2L16 5.5l9.5 8.7V28M12.6 28v-6.8h6.8V28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="26" y="10.2" width="4" height="4" fill="#c5a880"/></svg></span>
       <span class="brand-text">ASTERIA <small>PROPERTY</small></span>
     </a>
 
@@ -945,7 +947,10 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script src="map-cluster.js?v=10"></script>
   <script src="catalog-data.js?v=80"></script>
+  <script src="catalog-api.js?v=1"></script>
   <script>
     (function () {
       const params = new URLSearchParams(window.location.search);
@@ -997,13 +1002,14 @@
       let satLayer = null;
       let isSatellite = false;
       let markersLayer = null;
+      let mapIntroDone = false;
 
       if (window.L && mapEl) {
         map = L.map('google-map-container', { zoomControl: false }).setView([10.7769, 106.7150], 12);
         roadLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 20, attribution: 'Google Maps' });
         satLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 20, attribution: 'Google Satellite' });
         roadLayer.addTo(map);
-        markersLayer = L.layerGroup().addTo(map);
+        markersLayer = window.AsteriaMapCluster ? window.AsteriaMapCluster.create(map, { padding: [45, 45], maxZoom: 14 }) : null;
       }
 
       const feedEl = document.getElementById('product-lists-web');
@@ -1025,17 +1031,16 @@
         return name.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase();
       }
 
-      function syncMapMarkers(items) {
+      function syncMapMarkers(items, intro) {
         if (!map || !markersLayer) return;
-        markersLayer.clearLayers();
-        const bounds = [];
+        const markers = [];
         items.forEach(item => {
           const icon = L.divIcon({
             className: '',
             html: `<div class="bds-map-pin" id="pin-${item.id}">${item.priceDisplay}</div>`,
             iconSize: [0, 0]
           });
-          const marker = L.marker([item.lat, item.lng], { icon }).addTo(markersLayer);
+          const marker = L.marker([item.lat, item.lng], { icon });
           const popupHtml = `
             <div class="map-popup-card">
               <img src="${item.photo}" alt="${item.title}">
@@ -1055,11 +1060,11 @@
               setTimeout(() => { targetCard.style.boxShadow = ''; }, 1800);
             }
           });
-          bounds.push([item.lat, item.lng]);
+          markers.push(marker);
         });
-        if (bounds.length) {
-          map.fitBounds(bounds, { padding: [45, 45], maxZoom: 14 });
-        }
+        // Lần đầu mở bản đồ và khi bấm căn giữa: ghim từ một cụm dãn ra.
+        markersLayer.show(markers, { intro: intro || !mapIntroDone });
+        if (markers.length) mapIntroDone = true;
       }
 
       function render() {
@@ -1252,7 +1257,7 @@
       });
       document.getElementById('btn-map-zoom-in').addEventListener('click', () => map && map.zoomIn());
       document.getElementById('btn-map-zoom-out').addEventListener('click', () => map && map.zoomOut());
-      document.getElementById('btn-map-reset').addEventListener('click', () => syncMapMarkers(currentFiltered));
+      document.getElementById('btn-map-reset').addEventListener('click', () => syncMapMarkers(currentFiltered, true));
       document.getElementById('btn-map-layer').addEventListener('click', function () {
         if (!map) return;
         isSatellite = !isSatellite;
@@ -1294,6 +1299,22 @@
       }
 
       render();
+
+      // Dữ liệu tĩnh hiện ngay; khi API trả về thì dùng dữ liệu API. Giống hệt thì không vẽ lại (không nháy).
+      if (window.ASTERIA_CATALOG_READY) {
+        window.ASTERIA_CATALOG_READY.then(function () {
+          if (catalog.source !== 'api') return;
+          const fresh = activeConfig
+            ? catalog.bySlug[activeConfig.slug].items.slice()
+            : groupConfigs.flatMap(c => catalog.bySlug[c.slug].items);
+          if (JSON.stringify(fresh) === JSON.stringify(baseItems)) {
+            baseItems = fresh;
+            return;
+          }
+          baseItems = fresh;
+          render();
+        });
+      }
     })();
   </script>
 </body>

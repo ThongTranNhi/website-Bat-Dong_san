@@ -18,9 +18,18 @@ import { ModerationController } from './moderation/moderation.controller.js';
 import { ModerationRepository } from './moderation/moderation.repository.js';
 import { ModerationService } from './moderation/moderation.service.js';
 import { PrismaModerationRepository } from './moderation/prisma-moderation.repository.js';
+import { PrismaProjectsQuery } from './projects/prisma-projects.query.js';
+import { ProjectsController } from './projects/projects.controller.js';
+import { ProjectsQuery } from './projects/projects.query.js';
+import { PrismaShowcasesQuery } from './showcases/prisma-showcases.query.js';
+import { ShowcasesController } from './showcases/showcases.controller.js';
+import { ShowcasesQuery } from './showcases/showcases.query.js';
+import { DistrictListingsController } from './district-pages/district-listings.controller.js';
+import { DistrictListingsQuery } from './district-pages/district-listings.query.js';
+import { PrismaDistrictListingsQuery } from './district-pages/prisma-district-listings.query.js';
 
 /**
- * Bounded context Real Estate: địa giới, loại bất động sản, property, tin đăng, revision, kiểm duyệt.
+ * Bounded context Real Estate: địa giới, loại bất động sản, dự án, property, tin đăng, revision, kiểm duyệt.
  * Chỉ dùng API công khai của Identity (decorator, Clock, UserDirectory).
  */
 @Module({
@@ -29,6 +38,9 @@ import { PrismaModerationRepository } from './moderation/prisma-moderation.repos
     CategoriesController,
     LocationsController,
     PublicListingsController,
+    ProjectsController,
+    ShowcasesController,
+    DistrictListingsController,
     MemberListingsController,
     ModerationController,
   ],
@@ -38,6 +50,12 @@ import { PrismaModerationRepository } from './moderation/prisma-moderation.repos
     { provide: ListingsRepository, useClass: PrismaListingsRepository },
     { provide: PublicListingsQuery, useClass: PrismaPublicListingsQuery },
     { provide: ModerationRepository, useClass: PrismaModerationRepository },
+    { provide: ProjectsQuery, useClass: PrismaProjectsQuery },
+    { provide: ShowcasesQuery, useClass: PrismaShowcasesQuery },
+    {
+      provide: DistrictListingsQuery,
+      useClass: PrismaDistrictListingsQuery,
+    },
     MemberListingsService,
     PublicListingsService,
     ModerationService,

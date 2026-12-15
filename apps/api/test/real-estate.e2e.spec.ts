@@ -187,12 +187,18 @@ describe('Real Estate Core (e2e)', () => {
             slug: 'nha-rieng',
             name: 'Nhà riêng',
             allowedTransactionTypes: ['SALE', 'RENT'],
+            group: 'ban',
+            groupLabel: 'Nhà đất bán',
+            description: null,
           },
           {
             id: catalog.landId,
             slug: 'dat-nen',
             name: 'Đất nền',
             allowedTransactionTypes: ['SALE'],
+            group: 'ban',
+            groupLabel: 'Nhà đất bán',
+            description: null,
           },
         ],
       });
@@ -547,9 +553,24 @@ describe('Real Estate Core (e2e)', () => {
       });
     });
 
+    it('lọc theo nhóm danh mục bằng slug của website', async () => {
+      await publish({ title: 'Tin nhóm bán' });
+      const names = async (group: string) =>
+        (
+          (await (await call('GET', `/listings?group=${group}`)).json()) as {
+            items: { title: string; category: { group: string } }[];
+          }
+        ).items.map((item) => [item.title, item.category.group]);
+      const sale = await names('ban');
+      expect(sale).toContainEqual(['Tin nhóm bán', 'ban']);
+      expect(sale.every(([, group]) => group === 'ban')).toBe(true);
+      expect(await names('du-an')).toEqual([]);
+    });
+
     it('pagination và filter có giới hạn: pageSize tối đa 50, tham số lạ và sort ngoài danh sách bị từ chối', async () => {
       expect((await call('GET', '/listings?pageSize=51')).status).toBe(400);
       expect((await call('GET', '/listings?sort=memberId')).status).toBe(400);
+      expect((await call('GET', '/listings?group=SALE')).status).toBe(400);
       expect(
         (await call('GET', '/listings?ownerPhone=0900000111')).status,
       ).toBe(400);

@@ -5,6 +5,10 @@ const ERRORS = {
     status: HttpStatus.NOT_FOUND,
     message: 'Listing not found',
   },
+  PROJECT_NOT_FOUND: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Project not found',
+  },
   REVISION_NOT_FOUND: {
     status: HttpStatus.NOT_FOUND,
     message: 'Revision not found',

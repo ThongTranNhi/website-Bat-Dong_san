@@ -3086,6 +3086,9 @@ viewTabButtons.forEach(btn => {
 }
   };
 
+  // Dự án trang chủ lấy từ API khi có (projects-api.js); không có thì giữ dữ liệu tĩnh ở trên.
+  if (window.AsteriaProjectsApi) window.AsteriaProjectsApi.attach(PROPERTIES_DB);
+
   let currentProperty = PROPERTIES_DB['van-phuc-city'];
   let currentActivePhotoIdx = 0;
 

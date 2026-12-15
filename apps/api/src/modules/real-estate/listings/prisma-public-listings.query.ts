@@ -17,6 +17,12 @@ const PUBLIC_SELECT = {
   slug: true,
   transactionType: true,
   publishedAt: true,
+  code: true,
+  badge: true,
+  isVerified: true,
+  advisor: {
+    select: { name: true, phone: true, title: true, avatarUrl: true },
+  },
   currentApprovedRevision: {
     select: {
       title: true,
@@ -32,7 +38,13 @@ const PUBLIC_SELECT = {
       frontage: true,
       direction: true,
       legalStatus: true,
-      category: { select: { slug: true, name: true } },
+      projectName: true,
+      highlights: true,
+      legalNote: true,
+      photoUrls: true,
+      mapLatitude: true,
+      mapLongitude: true,
+      category: { select: { slug: true, name: true, group: true } },
       location: {
         select: {
           ...LOCATION_FIELDS,
@@ -119,13 +131,38 @@ function toRecord(row: PublicRow): PublicListingRecord | null {
     direction: revision.direction,
     legalStatus: revision.legalStatus,
     category: revision.category,
+    code: row.code,
+    badge: row.badge,
+    isVerified: row.isVerified,
+    projectName: revision.projectName,
+    highlights: revision.highlights,
+    legalNote: revision.legalNote,
+    photoUrls: revision.photoUrls,
+    map:
+      revision.mapLatitude === null || revision.mapLongitude === null
+        ? null
+        : {
+            lat: Number(revision.mapLatitude.toString()),
+            lng: Number(revision.mapLongitude.toString()),
+          },
+    advisor: row.advisor,
     locations: locationChain(revision.location),
   };
 }
 
-function buildWhere(filter: PublicListingFilter): Prisma.ListingWhereInput {
+/** Điều kiện của danh sách tin công khai. Export để test. */
+export function buildWhere(
+  filter: PublicListingFilter,
+): Prisma.ListingWhereInput {
   const revision: Prisma.ListingRevisionWhereInput = {
-    ...(filter.categorySlug ? { category: { slug: filter.categorySlug } } : {}),
+    ...(filter.categorySlug || filter.categoryGroup
+      ? {
+          category: {
+            ...(filter.categorySlug ? { slug: filter.categorySlug } : {}),
+            ...(filter.categoryGroup ? { group: filter.categoryGroup } : {}),
+          },
+        }
+      : {}),
     ...(filter.locationId
       ? {
           OR: [
@@ -158,6 +195,9 @@ function buildWhere(filter: PublicListingFilter): Prisma.ListingWhereInput {
   };
   return {
     status: 'PUBLISHED',
+    // Tin thuộc bộ sưu tập riêng (ví dụ "Độc quyền Asteria") hoặc trang quận chỉ hiện ở nơi đó.
+    showcase: { is: null },
+    districtPlacement: { is: null },
     ...(filter.transactionType
       ? { transactionType: filter.transactionType }
       : {}),

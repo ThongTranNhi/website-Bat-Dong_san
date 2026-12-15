@@ -10,6 +10,8 @@ const CATEGORY_SELECT = {
   slug: true,
   name: true,
   allowedTransactionTypes: true,
+  group: true,
+  description: true,
   sortOrder: true,
   isActive: true,
 } as const;

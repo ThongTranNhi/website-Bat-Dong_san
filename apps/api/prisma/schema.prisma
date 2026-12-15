@@ -327,11 +327,23 @@ model Location {
 }
 
 /// Loại bất động sản (nhà riêng, căn hộ, đất nền, biệt thự...) và các loại giao dịch được phép.
+/// Nhóm danh mục trên website: "ban" (Nhà đất bán), "thue" (Nhà đất cho thuê), "du-an" (Dự án).
+enum CategoryGroup {
+  SALE
+  RENT
+  PROJECT
+
+  @@map("category_group")
+}
+
 model Category {
   id                      String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   slug                    String            @unique(map: "categories_slug_key") @db.VarChar(80)
   name                    String            @db.VarChar(100)
   allowedTransactionTypes TransactionType[] @map("allowed_transaction_types")
+  group                   CategoryGroup     @default(SALE)
+  /// Mô tả ngắn hiển thị ở trang danh mục.
+  description             String?           @db.VarChar(500)
   sortOrder               Int               @default(0) @map("sort_order")
   isActive                Boolean           @default(true) @map("is_active")
   createdAt               DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -393,18 +405,30 @@ model Listing {
   publishedAt               DateTime?       @map("published_at") @db.Timestamptz(3)
   rejectedAt                DateTime?       @map("rejected_at") @db.Timestamptz(3)
   archivedAt                DateTime?       @map("archived_at") @db.Timestamptz(3)
+  /// Mã hiển thị cho khách (ví dụ AST-BAN-101). Không bắt buộc duy nhất: website hiện dùng lại mã giữa các danh mục.
+  code                      String?         @db.VarChar(30)
+  /// Nhãn marketing do doanh nghiệp gắn (VIP KIM CƯƠNG, ĐỘC QUYỀN...).
+  badge                     String?         @db.VarChar(40)
+  /// Doanh nghiệp đã xác thực thực tế.
+  isVerified                Boolean         @default(false) @map("is_verified")
+  /// Chuyên viên phụ trách hiển thị trên tin (nhân viên doanh nghiệp, không phải chủ nhà).
+  advisorId                 String?         @map("advisor_id") @db.Uuid
   createdAt                 DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                 DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  property                Property          @relation(fields: [propertyId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listings_property_id_fkey")
-  member                  User              @relation(fields: [memberId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listings_member_id_fkey")
-  currentApprovedRevision ListingRevision?  @relation("ListingApprovedRevision", fields: [currentApprovedRevisionId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listings_current_approved_revision_id_fkey")
-  revisions               ListingRevision[] @relation("ListingRevisions")
+  property                Property                  @relation(fields: [propertyId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listings_property_id_fkey")
+  advisor                 Advisor?                  @relation(fields: [advisorId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "listings_advisor_id_fkey")
+  member                  User                      @relation(fields: [memberId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listings_member_id_fkey")
+  currentApprovedRevision ListingRevision?          @relation("ListingApprovedRevision", fields: [currentApprovedRevisionId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listings_current_approved_revision_id_fkey")
+  revisions               ListingRevision[]         @relation("ListingRevisions")
   leads                   Lead[]
+  showcase                ListingShowcase?
+  districtPlacement       ListingDistrictPlacement?
 
   @@index([memberId, status], map: "listings_member_id_status_idx")
   @@index([status, publishedAt], map: "listings_status_published_at_idx")
   @@index([propertyId], map: "listings_property_id_idx")
+  @@index([advisorId], map: "listings_advisor_id_idx")
   @@map("listings")
 }
 
@@ -432,6 +456,17 @@ model ListingRevision {
   frontage      Decimal?     @db.Decimal(8, 2)
   direction     Direction?
   legalStatus   LegalStatus? @map("legal_status")
+  /// Tên dự án / khu dân cư hiển thị công khai.
+  projectName   String?      @map("project_name") @db.VarChar(150)
+  /// Điểm nổi bật ngắn (ví dụ "3 PN · 2 WC").
+  highlights    String?      @db.VarChar(150)
+  /// Mô tả pháp lý hiển thị công khai.
+  legalNote     String?      @map("legal_note") @db.VarChar(255)
+  /// Ảnh theo thứ tự hiển thị; phần tử đầu là ảnh đại diện. Đường dẫn tương đối của website hoặc URL https.
+  photoUrls     String[]     @default([]) @map("photo_urls") @db.VarChar(500)
+  /// Tọa độ công khai đã làm lệch cho bản đồ (khác latitude/longitude nội bộ).
+  mapLatitude   Decimal?     @map("map_latitude") @db.Decimal(9, 6)
+  mapLongitude  Decimal?     @map("map_longitude") @db.Decimal(9, 6)
 
   // Nội dung nội bộ (chỉ thành viên sở hữu và nhân viên kiểm duyệt thấy)
   fullAddress  String?  @map("full_address") @db.VarChar(500)
@@ -551,4 +586,140 @@ model Lead {
   @@index([contactId, createdAt], map: "leads_contact_id_created_at_idx")
   @@index([listingId], map: "leads_listing_id_idx")
   @@map("leads")
+}
+
+/// Chuyên viên tư vấn hiển thị công khai trên tin đăng. Số điện thoại là số công việc của nhân viên doanh nghiệp.
+model Advisor {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Mã ổn định để nhập dữ liệu và tham chiếu (ví dụ dang-tuan-anh).
+  code      String   @unique(map: "advisors_code_key") @db.VarChar(60)
+  name      String   @db.VarChar(100)
+  /// Số điện thoại công việc, giữ định dạng hiển thị (ví dụ "0901 234 567").
+  phone     String   @db.VarChar(20)
+  title     String?  @db.VarChar(100)
+  avatarUrl String?  @map("avatar_url") @db.VarChar(500)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  listings Listing[]
+  projects Project[]
+
+  @@map("advisors")
+}
+
+/// Dự án hiển thị trên trang chủ (thẻ "Dự án F1" và cửa sổ chi tiết dự án).
+/// Các trường *Text giữ đúng chữ website đang hiển thị; doanh nghiệp quản lý, không phải dữ liệu chủ nhà.
+model Project {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Mã website dùng trong data-prop-id (ví dụ p-1, the-opusk).
+  slug                  String   @unique(map: "projects_slug_key") @db.VarChar(80)
+  title                 String   @db.VarChar(150)
+  developerName         String   @map("developer_name") @db.VarChar(100)
+  address               String   @db.VarChar(150)
+  /// Địa chỉ công khai của dự án (toà nhà / khu đô thị), dùng cho bản đồ.
+  exactAddress          String   @map("exact_address") @db.VarChar(255)
+  mapQuery              String   @map("map_query") @db.VarChar(255)
+  priceText             String   @map("price_text") @db.VarChar(40)
+  /// Giá từ (VND), dùng cho bảng tính khoản vay.
+  priceFromAmount       BigInt   @map("price_from_amount")
+  pricePerSqmText       String   @map("price_per_sqm_text") @db.VarChar(40)
+  salesStatus           String   @map("sales_status") @db.VarChar(80)
+  promo                 String   @db.VarChar(80)
+  policy                String   @db.VarChar(200)
+  areaText              String   @map("area_text") @db.VarChar(80)
+  roomsText             String   @map("rooms_text") @db.VarChar(80)
+  viewText              String   @map("view_text") @db.VarChar(120)
+  doorText              String   @map("door_text") @db.VarChar(120)
+  legalText             String   @map("legal_text") @db.VarChar(150)
+  furnishText           String   @map("furnish_text") @db.VarChar(150)
+  floorText             String   @map("floor_text") @db.VarChar(150)
+  feeText               String   @map("fee_text") @db.VarChar(150)
+  descriptionParagraphs String[] @map("description_paragraphs") @db.VarChar(1000)
+  amenities             String[] @db.VarChar(100)
+  advisorId             String?  @map("advisor_id") @db.Uuid
+  floorplanUrl          String?  @map("floorplan_url") @db.VarChar(500)
+  photoUrls             String[] @default([]) @map("photo_urls") @db.VarChar(500)
+  /// Thẻ trên trang chủ; null khi dự án không có thẻ riêng.
+  cardImageUrl          String?  @map("card_image_url") @db.VarChar(500)
+  /// Nhãn trên ảnh thẻ: [{ "kind": "f1" | "promo" | "exclusive" | "verified", "label": "..." }].
+  cardBadges            Json     @default("[]") @map("card_badges") @db.JsonB
+  /// Số ảnh in trên thẻ (website hiển thị con số này, có thể khác số ảnh trong photoUrls).
+  cardPhotoCount        Int?     @map("card_photo_count") @db.SmallInt
+  cardSpecs             String[] @default([]) @map("card_specs") @db.VarChar(80)
+  /// Thứ tự trong băng chuyền trang chủ; null = không có trong băng chuyền.
+  homepageOrder         Int?     @map("homepage_order")
+  isActive              Boolean  @default(true) @map("is_active")
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  advisor Advisor? @relation(fields: [advisorId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "projects_advisor_id_fkey")
+
+  @@index([advisorId], map: "projects_advisor_id_idx")
+  @@index([isActive, homepageOrder], map: "projects_active_homepage_order_idx")
+  @@map("projects")
+}
+
+/// Phần trình bày của một tin đã duyệt trong bộ sưu tập riêng do doanh nghiệp tuyển chọn (ví dụ
+/// "Độc quyền Asteria" trên trang chủ). Tin có showcase chỉ hiện ở bộ sưu tập của nó, không nằm trong
+/// danh sách tin công khai. Tiêu đề, địa chỉ, giá, mô tả, pháp lý và ảnh lấy từ revision đã duyệt;
+/// bảng này giữ chữ hiển thị đúng như website và nội dung thẻ.
+model ListingShowcase {
+  listingId       String   @id @map("listing_id") @db.Uuid
+  /// Slug bộ sưu tập, ví dụ doc-quyen-asteria.
+  collection      String   @db.VarChar(40)
+  sortOrder       Int      @map("sort_order")
+  developerName   String   @map("developer_name") @db.VarChar(100)
+  priceText       String   @map("price_text") @db.VarChar(40)
+  pricePerSqmText String   @map("price_per_sqm_text") @db.VarChar(40)
+  salesStatus     String   @map("sales_status") @db.VarChar(80)
+  promo           String   @db.VarChar(80)
+  policy          String   @db.VarChar(200)
+  areaText        String   @map("area_text") @db.VarChar(80)
+  roomsText       String   @map("rooms_text") @db.VarChar(80)
+  viewText        String   @map("view_text") @db.VarChar(120)
+  doorText        String   @map("door_text") @db.VarChar(120)
+  furnishText     String   @map("furnish_text") @db.VarChar(150)
+  floorText       String   @map("floor_text") @db.VarChar(150)
+  feeText         String   @map("fee_text") @db.VarChar(150)
+  amenities       String[] @default([]) @db.VarChar(100)
+  floorplanUrl    String?  @map("floorplan_url") @db.VarChar(500)
+  cardImageUrl    String   @map("card_image_url") @db.VarChar(500)
+  /// Nhãn trên ảnh thẻ: [{ "kind": "verified" | "exclusive" | ..., "label": "..." }].
+  cardBadges      Json     @default("[]") @map("card_badges") @db.JsonB
+  /// Số ảnh in trên thẻ (có thể khác số ảnh của revision).
+  cardPhotoCount  Int?     @map("card_photo_count") @db.SmallInt
+  cardSpecs       String[] @default([]) @map("card_specs") @db.VarChar(80)
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "listing_showcases_listing_id_fkey")
+
+  @@index([collection, isActive, sortOrder], map: "listing_showcases_collection_order_idx")
+  @@map("listing_showcases")
+}
+
+/// Tin hiển thị trên trang quận của website (Thảo Điền, Thủ Thiêm, Phú Mỹ Hưng, Quận 1). Tin có dòng
+/// ở đây chỉ hiện trên trang quận của nó, không nằm trong danh sách tin công khai của trang danh mục.
+/// Nội dung tin (tiêu đề, giá, diện tích, phòng, ảnh, vị trí bản đồ) lấy từ revision đã duyệt.
+model ListingDistrictPlacement {
+  listingId    String   @id @map("listing_id") @db.Uuid
+  /// Slug trang quận của website, ví dụ thao-dien, quan-1.
+  districtSlug String   @map("district_slug") @db.VarChar(40)
+  sortOrder    Int      @map("sort_order")
+  /// Loại hình hiển thị trên thẻ và dùng cho bộ lọc loại hình (ví dụ "Căn hộ cao cấp").
+  typeLabel    String   @map("type_label") @db.VarChar(80)
+  has3dTour    Boolean  @default(false) @map("has_3d_tour")
+  /// Xếp lên đầu khi sắp xếp "Nổi bật".
+  isFeatured   Boolean  @default(false) @map("is_featured")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "listing_district_placements_listing_id_fkey")
+
+  @@index([districtSlug, isActive, sortOrder], map: "listing_district_placements_district_order_idx")
+  @@map("listing_district_placements")
 }

@@ -159,4 +159,25 @@ describe('PublicListingsService', () => {
     });
     expect(page.items).toHaveLength(1);
   });
+
+  it('lọc theo nhóm danh mục của website (bán, cho thuê, dự án)', async () => {
+    const services = createRealEstateServices();
+    services.catalog.land.group = 'PROJECT';
+    await publishListing(services, { title: 'Nhà bán' });
+    await publishListing(services, {
+      title: 'Đất dự án',
+      categoryId: services.catalog.land.id,
+    });
+
+    const titles = async (
+      categoryGroup: PublicListingFilter['categoryGroup'],
+    ) =>
+      (
+        await services.publicListings.list({ ...FILTER, categoryGroup })
+      ).items.map((item) => [item.title, item.category.group]);
+
+    expect(await titles('SALE')).toEqual([['Nhà bán', 'ban']]);
+    expect(await titles('PROJECT')).toEqual([['Đất dự án', 'du-an']]);
+    expect(await titles('RENT')).toEqual([]);
+  });
 });

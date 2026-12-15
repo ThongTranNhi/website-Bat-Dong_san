@@ -13,6 +13,7 @@ import type {
   RevisionStatus,
   TransactionType,
 } from '../shared/listing-types.js';
+import { CATEGORY_GROUP_WEB } from '../categories/categories.repository.js';
 import type { PublicListingRecord } from './public-listings.query.js';
 
 // Ánh xạ record → DTO. Mỗi DTO chỉ chứa trường được phép cho đối tượng xem tương ứng.
@@ -148,22 +149,46 @@ export function toMemberDetail({
   };
 }
 
+/** Vị trí ghim bản đồ công khai (gần đúng, do doanh nghiệp đặt), không phải tọa độ thật của tài sản. */
+export interface PublicMapPin {
+  lat: number;
+  lng: number;
+}
+
+/** Chuyên viên của doanh nghiệp phụ trách tin. Không phải chủ nhà. */
+export interface PublicAdvisor {
+  name: string;
+  phone: string;
+  title: string | null;
+  avatarUrl: string | null;
+}
+
+/** Đủ dữ liệu để website dựng thẻ tin, ghim bản đồ và cửa sổ chi tiết mà không cần gọi thêm. */
 export interface PublicListingSummary {
   slug: string;
+  code: string | null;
   title: string;
+  description: string;
   transactionType: TransactionType;
   price: { amount: number | null; unit: PriceUnit; isNegotiable: boolean };
   area: number;
   bedrooms: number | null;
   bathrooms: number | null;
   publicAddress: string;
-  category: { slug: string; name: string };
+  projectName: string | null;
+  highlights: string | null;
+  legalNote: string | null;
+  badge: string | null;
+  isVerified: boolean;
+  photoUrls: string[];
+  map: PublicMapPin | null;
+  advisor: PublicAdvisor | null;
+  category: { slug: string; name: string; group: string; groupLabel: string };
   locations: { level: LocationLevel; slug: string; name: string }[];
   publishedAt: string;
 }
 
 export interface PublicListingDetail extends PublicListingSummary {
-  description: string;
   floors: number | null;
   frontage: number | null;
   direction: Direction | null;
@@ -173,9 +198,12 @@ export interface PublicListingDetail extends PublicListingSummary {
 export function toPublicSummary(
   record: PublicListingRecord,
 ): PublicListingSummary {
+  const group = CATEGORY_GROUP_WEB[record.category.group];
   return {
     slug: record.slug,
+    code: record.code,
     title: record.title,
+    description: record.description,
     transactionType: record.transactionType,
     price: {
       amount: record.priceAmount,
@@ -186,7 +214,20 @@ export function toPublicSummary(
     bedrooms: record.bedrooms,
     bathrooms: record.bathrooms,
     publicAddress: record.publicAddress,
-    category: record.category,
+    projectName: record.projectName,
+    highlights: record.highlights,
+    legalNote: record.legalNote,
+    badge: record.badge,
+    isVerified: record.isVerified,
+    photoUrls: record.photoUrls,
+    map: record.map,
+    advisor: record.advisor,
+    category: {
+      slug: record.category.slug,
+      name: record.category.name,
+      group: group.slug,
+      groupLabel: group.label,
+    },
     locations: record.locations,
     publishedAt: record.publishedAt.toISOString(),
   };
@@ -197,7 +238,6 @@ export function toPublicDetail(
 ): PublicListingDetail {
   return {
     ...toPublicSummary(record),
-    description: record.description,
     floors: record.floors,
     frontage: record.frontage,
     direction: record.direction,

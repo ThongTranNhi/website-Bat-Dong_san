@@ -9333,3 +9333,8 @@ body {
 .lead-consent--light { color: #fff; }
 .lead-hp { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .is-error { color: #c0392b !important; }
+
+/* Logo ngôi nhà (thay 3 thanh cũ): viền theo màu chữ, ô vuông vàng cố định. */
+.brand-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.site-header .brand-mark { color: #0f172a !important; }
+.footer-brand .brand-mark { color: #ffffff; }

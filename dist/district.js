@@ -4,13 +4,15 @@
   const districtInfo = DISTRICT_DATA[districtKey];
   if (!districtInfo) return;
 
-  const allListings = generateDistrictListings(districtKey);
+  let allListings = generateDistrictListings(districtKey);
   let filteredListings = [...allListings];
   let currentPage = 1;
   const itemsPerPage = 24;
 
   let map = null;
   let markerMap = new Map();
+  let markerCluster = null;
+  let mapIntroDone = false;
 
   // DOM elements
   const catalogGrid = document.getElementById('catalog-grid');
@@ -193,9 +195,13 @@
         if (e.target.closest('.card-save-btn')) return;
         const marker = markerMap.get(id);
         if (marker && map) {
-          map.panTo(marker.getLatLng(), { animate: true, duration: 0.5 });
-          marker.openPopup();
-          if (marker._icon) marker._icon.classList.add('active');
+          const open = () => {
+            map.panTo(marker.getLatLng(), { animate: true, duration: 0.5 });
+            marker.openPopup();
+            if (marker._icon) marker._icon.classList.add('active');
+          };
+          if (markerCluster) markerCluster.reveal(marker, open);
+          else open();
         }
       });
     });
@@ -235,6 +241,9 @@
       attribution: '&copy; Google Maps'
     }).addTo(map);
 
+    markerCluster = window.AsteriaMapCluster
+      ? window.AsteriaMapCluster.create(map, { padding: [40, 40], maxZoom: 15 })
+      : null;
     updateMapMarkers();
   }
 
@@ -242,12 +251,15 @@
   function updateMapMarkers() {
     if (!map) return;
 
-    markerMap.forEach(marker => marker.remove());
+    if (!markerCluster) markerMap.forEach(marker => marker.remove());
     markerMap.clear();
 
     const startIdx = (currentPage - 1) * itemsPerPage;
     const pageItems = filteredListings.slice(startIdx, startIdx + itemsPerPage);
-    if (pageItems.length === 0) return;
+    if (pageItems.length === 0) {
+      if (markerCluster) markerCluster.show([]);
+      return;
+    }
 
     const latLngs = [];
 
@@ -260,7 +272,8 @@
         iconAnchor: [32, 13]
       });
 
-      const marker = L.marker([item.lat, item.lng], { icon: icon }).addTo(map);
+      const marker = L.marker([item.lat, item.lng], { icon: icon });
+      if (!markerCluster) marker.addTo(map);
 
       const popupHtml = `
         <div class="map-popup-card">
@@ -306,8 +319,11 @@
       latLngs.push([item.lat, item.lng]);
     });
 
-    // Fit map bounds to visible markers smoothly
-    if (latLngs.length > 0) {
+    // Ghim từ một cụm dãn ra ở lần mở đầu; thu nhỏ bản đồ thì chụm lại.
+    if (markerCluster) {
+      markerCluster.show(Array.from(markerMap.values()), { intro: !mapIntroDone });
+      mapIntroDone = true;
+    } else if (latLngs.length > 0) {
       const bounds = L.latLngBounds(latLngs);
       map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
     }
@@ -339,4 +355,13 @@
 
   applyFilters();
   initMap();
+
+  // Tin lấy từ API khi có (district-api.js); API lỗi, chậm hoặc rỗng thì giữ tin tĩnh ở trên.
+  if (window.AsteriaDistrictApi) {
+    window.AsteriaDistrictApi.load(districtKey).then(items => {
+      if (!items || window.AsteriaDistrictApi.sameListings(items, allListings)) return;
+      allListings = items;
+      applyFilters();
+    });
+  }
 })();

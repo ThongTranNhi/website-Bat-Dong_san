@@ -1,6 +1,7 @@
 import { Controller, Get, Inject, Param, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public } from '../../identity/index.js';
+import { WEB_GROUP_TO_CATEGORY_GROUP } from '../categories/categories.repository.js';
 import type { Page } from '../shared/listing-types.js';
 import {
   type PublicListingQuery,
@@ -30,8 +31,12 @@ export class PublicListingsController {
   list(
     @Query({ schema: publicListingQuerySchema }) query: PublicListingQuery,
   ): Promise<Page<PublicListingSummary>> {
-    const { category, ...filter } = query;
-    return this.listings.list({ ...filter, categorySlug: category });
+    const { category, group, ...filter } = query;
+    return this.listings.list({
+      ...filter,
+      categorySlug: category,
+      categoryGroup: group ? WEB_GROUP_TO_CATEGORY_GROUP[group] : undefined,
+    });
   }
 
   @Get(':slug')
