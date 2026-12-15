@@ -21,6 +21,7 @@ import { LocationsRepository } from '../../src/modules/real-estate/locations/loc
 import { ModerationRepository } from '../../src/modules/real-estate/moderation/moderation.repository.js';
 import { ProjectsQuery } from '../../src/modules/real-estate/projects/projects.query.js';
 import { ShowcasesQuery } from '../../src/modules/real-estate/showcases/showcases.query.js';
+import { DistrictListingsQuery } from '../../src/modules/real-estate/district-pages/district-listings.query.js';
 import { LeadsRepository } from '../../src/modules/crm/leads/leads.repository.js';
 import { createTestConfig } from '../test-config.js';
 import { InMemoryLeadsRepository } from './crm-fakes.js';
@@ -28,6 +29,7 @@ import { createIdentityFakes } from './identity-fakes.js';
 import { InMemoryProjectsQuery } from './project-fakes.js';
 import { createRealEstateFakes } from './real-estate-fakes.js';
 import { InMemoryShowcasesQuery } from './showcase-fakes.js';
+import { InMemoryDistrictListingsQuery } from './district-fakes.js';
 
 export class FakeDatabaseHealth extends DatabaseHealthIndicator {
   healthy = true;
@@ -48,6 +50,7 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
   const leads = new InMemoryLeadsRepository(fakes.clock);
   const projects = new InMemoryProjectsQuery();
   const showcases = new InMemoryShowcasesQuery();
+  const districtListings = new InMemoryDistrictListingsQuery();
 
   const moduleRef = await Test.createTestingModule({ imports: [AppModule.forRoot(config)] })
     .overrideProvider(DatabaseHealthIndicator)
@@ -82,6 +85,8 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
     .useValue(projects)
     .overrideProvider(ShowcasesQuery)
     .useValue(showcases)
+    .overrideProvider(DistrictListingsQuery)
+    .useValue(districtListings)
     .overrideProvider(LeadsRepository)
     .useValue(leads)
     .compile();
@@ -91,7 +96,7 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
   await app.listen(0, '127.0.0.1');
   const baseUrl = (await app.getUrl()).replace('[::1]', '127.0.0.1');
 
-  return { app, baseUrl, config, fakes, realEstate, leads, projects, showcases, databaseHealth };
+  return { app, baseUrl, config, fakes, realEstate, leads, projects, showcases, districtListings, databaseHealth };
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;

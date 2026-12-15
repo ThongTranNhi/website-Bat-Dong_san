@@ -4,7 +4,7 @@
   const districtInfo = DISTRICT_DATA[districtKey];
   if (!districtInfo) return;
 
-  const allListings = generateDistrictListings(districtKey);
+  let allListings = generateDistrictListings(districtKey);
   let filteredListings = [...allListings];
   let currentPage = 1;
   const itemsPerPage = 24;
@@ -355,4 +355,13 @@
 
   applyFilters();
   initMap();
+
+  // Tin lấy từ API khi có (district-api.js); API lỗi, chậm hoặc rỗng thì giữ tin tĩnh ở trên.
+  if (window.AsteriaDistrictApi) {
+    window.AsteriaDistrictApi.load(districtKey).then(items => {
+      if (!items || window.AsteriaDistrictApi.sameListings(items, allListings)) return;
+      allListings = items;
+      applyFilters();
+    });
+  }
 })();

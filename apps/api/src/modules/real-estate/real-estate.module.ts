@@ -24,6 +24,9 @@ import { ProjectsQuery } from './projects/projects.query.js';
 import { PrismaShowcasesQuery } from './showcases/prisma-showcases.query.js';
 import { ShowcasesController } from './showcases/showcases.controller.js';
 import { ShowcasesQuery } from './showcases/showcases.query.js';
+import { DistrictListingsController } from './district-pages/district-listings.controller.js';
+import { DistrictListingsQuery } from './district-pages/district-listings.query.js';
+import { PrismaDistrictListingsQuery } from './district-pages/prisma-district-listings.query.js';
 
 /**
  * Bounded context Real Estate: địa giới, loại bất động sản, dự án, property, tin đăng, revision, kiểm duyệt.
@@ -37,6 +40,7 @@ import { ShowcasesQuery } from './showcases/showcases.query.js';
     PublicListingsController,
     ProjectsController,
     ShowcasesController,
+    DistrictListingsController,
     MemberListingsController,
     ModerationController,
   ],
@@ -48,6 +52,10 @@ import { ShowcasesQuery } from './showcases/showcases.query.js';
     { provide: ModerationRepository, useClass: PrismaModerationRepository },
     { provide: ProjectsQuery, useClass: PrismaProjectsQuery },
     { provide: ShowcasesQuery, useClass: PrismaShowcasesQuery },
+    {
+      provide: DistrictListingsQuery,
+      useClass: PrismaDistrictListingsQuery,
+    },
     MemberListingsService,
     PublicListingsService,
     ModerationService,

@@ -195,8 +195,9 @@ export function buildWhere(
   };
   return {
     status: 'PUBLISHED',
-    // Tin thuộc bộ sưu tập riêng (ví dụ "Độc quyền Asteria") chỉ hiện ở bộ sưu tập đó.
+    // Tin thuộc bộ sưu tập riêng (ví dụ "Độc quyền Asteria") hoặc trang quận chỉ hiện ở nơi đó.
     showcase: { is: null },
+    districtPlacement: { is: null },
     ...(filter.transactionType
       ? { transactionType: filter.transactionType }
       : {}),

@@ -416,13 +416,14 @@ model Listing {
   createdAt                 DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                 DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  property                Property          @relation(fields: [propertyId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listings_property_id_fkey")
-  advisor                 Advisor?          @relation(fields: [advisorId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "listings_advisor_id_fkey")
-  member                  User              @relation(fields: [memberId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listings_member_id_fkey")
-  currentApprovedRevision ListingRevision?  @relation("ListingApprovedRevision", fields: [currentApprovedRevisionId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listings_current_approved_revision_id_fkey")
-  revisions               ListingRevision[] @relation("ListingRevisions")
+  property                Property                  @relation(fields: [propertyId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listings_property_id_fkey")
+  advisor                 Advisor?                  @relation(fields: [advisorId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "listings_advisor_id_fkey")
+  member                  User                      @relation(fields: [memberId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listings_member_id_fkey")
+  currentApprovedRevision ListingRevision?          @relation("ListingApprovedRevision", fields: [currentApprovedRevisionId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "listings_current_approved_revision_id_fkey")
+  revisions               ListingRevision[]         @relation("ListingRevisions")
   leads                   Lead[]
   showcase                ListingShowcase?
+  districtPlacement       ListingDistrictPlacement?
 
   @@index([memberId, status], map: "listings_member_id_status_idx")
   @@index([status, publishedAt], map: "listings_status_published_at_idx")
@@ -698,4 +699,27 @@ model ListingShowcase {
 
   @@index([collection, isActive, sortOrder], map: "listing_showcases_collection_order_idx")
   @@map("listing_showcases")
+}
+
+/// Tin hiển thị trên trang quận của website (Thảo Điền, Thủ Thiêm, Phú Mỹ Hưng, Quận 1). Tin có dòng
+/// ở đây chỉ hiện trên trang quận của nó, không nằm trong danh sách tin công khai của trang danh mục.
+/// Nội dung tin (tiêu đề, giá, diện tích, phòng, ảnh, vị trí bản đồ) lấy từ revision đã duyệt.
+model ListingDistrictPlacement {
+  listingId    String   @id @map("listing_id") @db.Uuid
+  /// Slug trang quận của website, ví dụ thao-dien, quan-1.
+  districtSlug String   @map("district_slug") @db.VarChar(40)
+  sortOrder    Int      @map("sort_order")
+  /// Loại hình hiển thị trên thẻ và dùng cho bộ lọc loại hình (ví dụ "Căn hộ cao cấp").
+  typeLabel    String   @map("type_label") @db.VarChar(80)
+  has3dTour    Boolean  @default(false) @map("has_3d_tour")
+  /// Xếp lên đầu khi sắp xếp "Nổi bật".
+  isFeatured   Boolean  @default(false) @map("is_featured")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "listing_district_placements_listing_id_fkey")
+
+  @@index([districtSlug, isActive, sortOrder], map: "listing_district_placements_district_order_idx")
+  @@map("listing_district_placements")
 }
