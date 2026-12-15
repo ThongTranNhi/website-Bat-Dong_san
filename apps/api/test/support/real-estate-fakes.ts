@@ -27,11 +27,24 @@ import {
   type ReviewRecord,
 } from '../../src/modules/real-estate/moderation/moderation.repository.js';
 import {
+  type GeocodeResult,
+  Geocoder,
+} from '../../src/modules/real-estate/geocoding/geocoder.js';
+import { isExpired } from '../../src/modules/real-estate/listings/listing-state.js';
+import type { MapPin } from '../../src/modules/real-estate/listings/map-pin.js';
+import {
+  MediaRepository,
+  type NewMedia,
+} from '../../src/modules/real-estate/media/media.repository.js';
+import { MediaStorage } from '../../src/modules/real-estate/media/media-storage.js';
+import {
   type DecisionRecord,
   type ListingAggregate,
   type ListingContent,
   type ListingRecord,
   type ListingStatus,
+  type MediaRecord,
+  type MemberListingStatus,
   type Page,
   type RevisionRecord,
   toPage,
@@ -44,6 +57,14 @@ import {
 const copy = <T>(value: T): T => structuredClone(value);
 
 export class InMemoryRealEstateStore {
+  constructor(readonly now: () => Date = () => new Date()) {}
+
+  readonly media = new Map<string, MediaRecord>();
+  /** Dữ liệu công khai ghi khi duyệt (photo_urls, map_latitude/longitude của revision). */
+  readonly publications = new Map<
+    string,
+    { photoUrls: string[] | null; mapPin: MapPin | null }
+  >();
   readonly categories = new Map<string, CategoryRecord>();
   readonly locations = new Map<string, LocationRecord>();
   readonly listings = new Map<string, ListingRecord>();
@@ -217,6 +238,7 @@ export class InMemoryListingsRepository extends ListingsRepository {
       publishedAt: null,
       rejectedAt: null,
       archivedAt: null,
+      expiresAt: null,
       createdAt: input.now,
       updatedAt: input.now,
     };
@@ -249,7 +271,7 @@ export class InMemoryListingsRepository extends ListingsRepository {
       .filter(
         (listing) =>
           listing.memberId === memberId &&
-          (!filter.status || listing.status === filter.status),
+          matchesStatus(listing, filter.status, filter.now),
       )
       .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
     const start = (filter.page - 1) * filter.pageSize;
@@ -307,6 +329,31 @@ export class InMemoryListingsRepository extends ListingsRepository {
     return true;
   }
 
+  async setVisibility(
+    listingId: string,
+    from: 'PUBLISHED' | 'HIDDEN',
+    to: 'PUBLISHED' | 'HIDDEN',
+    now: Date,
+  ): Promise<boolean> {
+    const listing = this.store.listings.get(listingId);
+    if (!listing || listing.status !== from || !listing.currentApprovedRevisionId)
+      return false;
+    Object.assign(listing, { status: to, updatedAt: now });
+    return true;
+  }
+
+  async renew(listingId: string, expiresAt: Date, now: Date): Promise<boolean> {
+    const listing = this.store.listings.get(listingId);
+    if (
+      !listing ||
+      (listing.status !== 'PUBLISHED' && listing.status !== 'HIDDEN') ||
+      !listing.currentApprovedRevisionId
+    )
+      return false;
+    Object.assign(listing, { expiresAt, updatedAt: now });
+    return true;
+  }
+
   async archive(listingId: string, now: Date): Promise<boolean> {
     const listing = this.store.listings.get(listingId);
     const pending = this.store
@@ -330,12 +377,16 @@ export class InMemoryPublicListingsQuery extends PublicListingsQuery {
   private toRecord(listing: ListingRecord): PublicListingRecord | null {
     if (
       listing.status !== 'PUBLISHED' ||
+      isExpired(listing, this.store.now()) ||
       !listing.currentApprovedRevisionId ||
       !listing.slug ||
       !listing.publishedAt
     ) {
       return null;
     }
+    const publication = this.store.publications.get(
+      listing.currentApprovedRevisionId,
+    );
     const revision = this.store.revisions.get(
       listing.currentApprovedRevisionId,
     );
@@ -371,8 +422,8 @@ export class InMemoryPublicListingsQuery extends PublicListingsQuery {
       projectName: null,
       highlights: null,
       legalNote: null,
-      photoUrls: [],
-      map: null,
+      photoUrls: publication?.photoUrls ?? [],
+      map: publication?.mapPin ?? null,
       advisor: null,
       locations: this.store
         .locationChain(revision.locationId)
@@ -541,11 +592,18 @@ export class InMemoryModerationRepository extends ModerationRepository {
             updatedAt: input.now,
           });
       }
+      const previous = this.store.publications.get(revision.id);
+      if (input.publication)
+        this.store.publications.set(revision.id, {
+          photoUrls: input.publication.photoUrls ?? previous?.photoUrls ?? null,
+          mapPin: input.publication.mapPin ?? previous?.mapPin ?? null,
+        });
       Object.assign(listing, {
         status: input.plan.listingStatus,
         currentApprovedRevisionId: revision.id,
         slug: listing.slug ?? input.slug,
         publishedAt: input.publishedAt,
+        ...(input.publication ? { expiresAt: input.publication.expiresAt } : {}),
         updatedAt: input.now,
       });
       const property = this.store.properties.get(listing.propertyId);
@@ -561,10 +619,137 @@ export class InMemoryModerationRepository extends ModerationRepository {
   }
 }
 
-export function createRealEstateFakes() {
-  const store = new InMemoryRealEstateStore();
+function matchesStatus(
+  listing: ListingRecord,
+  status: MemberListingStatus | undefined,
+  now: Date,
+): boolean {
+  if (!status) return true;
+  if (status === 'EXPIRED') return isExpired(listing, now);
+  return listing.status === status && !isExpired(listing, now);
+}
+
+export class InMemoryMediaRepository extends MediaRepository {
+  constructor(private readonly store: InMemoryRealEstateStore) {
+    super();
+  }
+
+  async listForListing(listingId: string): Promise<MediaRecord[]> {
+    return [...this.store.media.values()]
+      .filter((media) => media.listingId === listingId && !media.deletedAt)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+      .map(copy);
+  }
+
+  async findInListing(
+    listingId: string,
+    mediaId: string,
+  ): Promise<MediaRecord | null> {
+    const media = this.store.media.get(mediaId);
+    return media && media.listingId === listingId && !media.deletedAt
+      ? copy(media)
+      : null;
+  }
+
+  async create(media: NewMedia, now: Date): Promise<MediaRecord> {
+    const record: MediaRecord = { ...media, createdAt: now, deletedAt: null };
+    this.store.media.set(record.id, record);
+    return copy(record);
+  }
+
+  async softDelete(mediaId: string, now: Date): Promise<boolean> {
+    const media = this.store.media.get(mediaId);
+    if (!media || media.deletedAt) return false;
+    const using = [...this.store.revisions.values()].filter((revision) =>
+      revision.mediaIds.includes(mediaId),
+    );
+    if (using.some((revision) => revision.status !== 'DRAFT')) return false;
+    for (const revision of using)
+      revision.mediaIds = revision.mediaIds.filter((id) => id !== mediaId);
+    media.deletedAt = now;
+    return true;
+  }
+
+  async findPublic(mediaId: string, now: Date): Promise<MediaRecord | null> {
+    const media = this.store.media.get(mediaId);
+    if (!media || media.deletedAt) return null;
+    const visible = [...this.store.listings.values()].some((listing) => {
+      if (listing.status !== 'PUBLISHED' || isExpired(listing, now)) return false;
+      const revision = this.store.revisions.get(
+        listing.currentApprovedRevisionId ?? '',
+      );
+      return revision?.mediaIds.includes(mediaId) ?? false;
+    });
+    return visible ? copy(media) : null;
+  }
+
+  /** Thêm ảnh trực tiếp vào kho của tin (bỏ qua bước xử lý ảnh). */
+  seed(listingId: string, uploadedBy: string, count: number): string[] {
+    return Array.from({ length: count }, (_, index) => {
+      const id = randomUUID();
+      this.store.media.set(id, {
+        id,
+        listingId,
+        uploadedBy,
+        storageKey: `listings/${listingId}/${id}.webp`,
+        thumbKey: `listings/${listingId}/${id}-thumb.webp`,
+        contentType: 'image/webp',
+        width: 1600,
+        height: 1200,
+        sizeBytes: 1000 + index,
+        sha256: randomUUID().replaceAll('-', '').padEnd(64, '0'),
+        createdAt: new Date(this.store.now().getTime() + index),
+        deletedAt: null,
+      });
+      return id;
+    });
+  }
+}
+
+/** Geocoder giả: trả kết quả đã đặt trước, ghi lại truy vấn. */
+export class FakeGeocoder extends Geocoder {
+  readonly queries: string[] = [];
+  results: GeocodeResult[] = [
+    { label: 'Chợ Bến Thành, Quận 1, Thành phố Hồ Chí Minh', lat: 10.7725, lng: 106.698 },
+  ];
+
+  async search(query: string): Promise<GeocodeResult[]> {
+    this.queries.push(query);
+    return copy(this.results);
+  }
+
+  async reverse(lat: number, lng: number): Promise<GeocodeResult | null> {
+    this.queries.push(`${lat},${lng}`);
+    return { label: 'Phường Bến Thành, Thành phố Hồ Chí Minh', lat, lng };
+  }
+}
+
+/** Kho tệp in-memory: URL ký có dạng https://storage.test/<key>?ttl=<giây>. */
+export class InMemoryMediaStorage extends MediaStorage {
+  readonly files = new Map<string, { body: Buffer; contentType: string }>();
+  failPuts = false;
+
+  async put(key: string, body: Buffer, contentType: string): Promise<void> {
+    if (this.failPuts) throw new Error('storage down');
+    this.files.set(key, { body, contentType });
+  }
+
+  async signedUrl(key: string, ttlSeconds: number): Promise<string> {
+    return `https://storage.test/${key}?ttl=${ttlSeconds}`;
+  }
+
+  async remove(keys: string[]): Promise<void> {
+    for (const key of keys) this.files.delete(key);
+  }
+}
+
+export function createRealEstateFakes(now?: () => Date) {
+  const store = new InMemoryRealEstateStore(now);
   return {
     store,
+    media: new InMemoryMediaRepository(store),
+    mediaStorage: new InMemoryMediaStorage(),
+    geocoder: new FakeGeocoder(),
     categories: new InMemoryCategoriesRepository(store),
     locations: new InMemoryLocationsRepository(store),
     listings: new InMemoryListingsRepository(store),

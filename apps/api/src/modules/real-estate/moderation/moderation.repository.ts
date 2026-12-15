@@ -1,4 +1,5 @@
 import type { DecisionPlan } from '../listings/listing-state.js';
+import type { MapPin } from '../listings/map-pin.js';
 import type {
   ChecklistEntry,
   DecisionRecord,
@@ -44,6 +45,12 @@ export interface DecisionWrite {
   slug: string | null;
   /** Chỉ khi duyệt: thời điểm công khai lần đầu (giữ nguyên nếu đã từng công khai). */
   publishedAt: Date | null;
+  /** Chỉ khi duyệt: dữ liệu công khai tính từ revision; null = giữ nguyên giá trị đang có. */
+  publication: {
+    photoUrls: string[] | null;
+    mapPin: MapPin | null;
+    expiresAt: Date;
+  } | null;
   now: Date;
 }
 

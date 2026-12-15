@@ -2,7 +2,9 @@ import { UserDirectory } from '../../src/modules/identity/users/user-directory.j
 import type { CreateListingInput } from '../../src/modules/real-estate/listings/member-listings.service.js';
 import { MemberListingsService } from '../../src/modules/real-estate/listings/member-listings.service.js';
 import { PublicListingsService } from '../../src/modules/real-estate/listings/public-listings.service.js';
+import { ListingMediaService } from '../../src/modules/real-estate/media/listing-media.service.js';
 import { CHECKLIST_ITEMS } from '../../src/modules/real-estate/moderation/checklist.js';
+import { createTestConfig } from '../test-config.js';
 import { ModerationService } from '../../src/modules/real-estate/moderation/moderation.service.js';
 import {
   FakeClock,
@@ -13,9 +15,10 @@ import { createRealEstateFakes } from './real-estate-fakes.js';
 
 /** Dựng các service Real Estate trên fake in-memory, kèm dữ liệu danh mục và người dùng mẫu. */
 export function createRealEstateServices() {
-  const fakes = createRealEstateFakes();
   const identity = new InMemoryIdentityStore();
   const clock = new FakeClock();
+  const fakes = createRealEstateFakes(() => clock.now());
+  const config = createTestConfig();
 
   const member = identity.seedUser({
     email: 'member@example.test',
@@ -68,16 +71,25 @@ export function createRealEstateServices() {
     parentId: otherProvince.id,
   });
 
+  const listingMedia = new ListingMediaService(
+    fakes.media,
+    fakes.mediaStorage,
+    fakes.listings,
+    clock,
+    config,
+  );
   const memberListings = new MemberListingsService(
     fakes.listings,
     fakes.categories,
     fakes.locations,
     clock,
+    listingMedia,
   );
   const moderation = new ModerationService(
     fakes.moderation,
     new UserDirectory(new InMemoryUsersRepository(identity)),
     clock,
+    listingMedia,
   );
   const publicListings = new PublicListingsService(fakes.publicListings);
 
@@ -87,6 +99,8 @@ export function createRealEstateServices() {
     clock,
     users: { member, otherMember, moderator },
     catalog: { house, land, province, ward, otherProvince, otherWard },
+    config,
+    listingMedia,
     memberListings,
     moderation,
     publicListings,
@@ -127,7 +141,19 @@ export const PASSING_CHECKLIST = CHECKLIST_ITEMS.map((code) => ({
   passed: true,
 }));
 
-/** Tạo tin đầy đủ và gửi duyệt; trả id listing và id revision đang chờ duyệt. */
+/** Gắn `count` ảnh (thêm thẳng vào kho ảnh của tin) vào revision đang soạn. */
+export async function attachPhotos(
+  services: RealEstateServices,
+  listingId: string,
+  count = 3,
+  memberId = services.users.member.id,
+) {
+  const mediaIds = services.media.seed(listingId, memberId, count);
+  await services.memberListings.update(memberId, listingId, { mediaIds });
+  return mediaIds;
+}
+
+/** Tạo tin đầy đủ (kèm 3 ảnh) và gửi duyệt; trả id listing và id revision đang chờ duyệt. */
 export async function submitCompleteListing(
   services: RealEstateServices,
   overrides: Partial<CreateListingInput> = {},
@@ -136,6 +162,7 @@ export async function submitCompleteListing(
     services.users.member.id,
     completeListingInput(services, overrides),
   );
+  await attachPhotos(services, created.id);
   const submitted = await services.memberListings.submit(
     services.users.member.id,
     created.id,

@@ -6,11 +6,18 @@ import type {
 } from '../shared/listing-types.js';
 import {
   canArchive,
+  canHide,
+  canRenew,
+  canUnhide,
+  effectiveStatus,
+  expiryFrom,
   isPubliclyVisible,
   planDecision,
   planEdit,
   planSubmit,
 } from './listing-state.js';
+
+const NOW = new Date('2026-12-01T00:00:00Z');
 
 function listing(
   status: ListingStatus,
@@ -28,6 +35,7 @@ function listing(
     publishedAt: null,
     rejectedAt: null,
     archivedAt: null,
+    expiresAt: null,
     createdAt: new Date('2026-11-01T00:00:00Z'),
     updatedAt: new Date('2026-11-01T00:00:00Z'),
     ...overrides,
@@ -223,16 +231,62 @@ describe('listing state machine', () => {
     });
 
     it('chỉ tin PUBLISHED có revision đã duyệt mới công khai', () => {
-      expect(isPubliclyVisible(published())).toBe(true);
-      expect(isPubliclyVisible(listing('PENDING_REVIEW'))).toBe(false);
+      expect(isPubliclyVisible(published(), NOW)).toBe(true);
+      expect(isPubliclyVisible(listing('PENDING_REVIEW'), NOW)).toBe(false);
       expect(
         isPubliclyVisible(
           listing('ARCHIVED', {
             archivedAt: new Date(),
             currentApprovedRevisionId: 'r',
           }),
+          NOW,
         ),
       ).toBe(false);
+      expect(
+        isPubliclyVisible(published({ status: 'HIDDEN' }), NOW),
+      ).toBe(false);
+    });
+  });
+
+  describe('ẩn/hiện, hết hạn, gia hạn', () => {
+    it('hết hạn sau 30 ngày; tin quá hạn hiện EXPIRED và không công khai', () => {
+      const expiresAt = expiryFrom(NOW);
+      expect(expiresAt.toISOString()).toBe('2026-12-31T00:00:00.000Z');
+      const expired = published({ expiresAt: NOW });
+      expect(effectiveStatus(expired, NOW)).toBe('EXPIRED');
+      expect(isPubliclyVisible(expired, NOW)).toBe(false);
+      expect(effectiveStatus(published({ expiresAt }), NOW)).toBe('PUBLISHED');
+      // Tin website có sẵn (expiresAt null) không hết hạn.
+      expect(isPubliclyVisible(published(), NOW)).toBe(true);
+    });
+
+    it('ẩn chỉ từ PUBLISHED, hiện lại chỉ từ HIDDEN', () => {
+      expect(canHide(published())).toBe(true);
+      expect(canHide(listing('PENDING_REVIEW'))).toBe(false);
+      expect(canUnhide(published({ status: 'HIDDEN' }))).toBe(true);
+      expect(canUnhide(published())).toBe(false);
+    });
+
+    it('gia hạn khi đã hết hạn hoặc còn ≤ 3 ngày', () => {
+      const days = (n: number) => new Date(NOW.getTime() + n * 86_400_000);
+      expect(canRenew(published({ expiresAt: days(-2) }), NOW)).toBe(true);
+      expect(canRenew(published({ expiresAt: days(3) }), NOW)).toBe(true);
+      expect(canRenew(published({ expiresAt: days(4) }), NOW)).toBe(false);
+      expect(canRenew(published(), NOW)).toBe(false);
+      expect(canRenew(listing('DRAFT', { expiresAt: days(-1) }), NOW)).toBe(
+        false,
+      );
+    });
+
+    it('tin đang ẩn giữ HIDDEN khi gửi bản mới và khi bản mới được duyệt/từ chối', () => {
+      const hidden = published({ status: 'HIDDEN' });
+      expect(planSubmit(hidden, revision('DRAFT')).listingStatus).toBe('HIDDEN');
+      expect(
+        planDecision(hidden, revision('SUBMITTED'), 'APPROVED').listingStatus,
+      ).toBe('HIDDEN');
+      expect(
+        planDecision(hidden, revision('SUBMITTED'), 'REJECTED').listingStatus,
+      ).toBe('HIDDEN');
     });
   });
 });

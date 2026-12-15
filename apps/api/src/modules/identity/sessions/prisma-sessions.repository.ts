@@ -18,6 +18,7 @@ export class PrismaSessionsRepository extends SessionsRepository {
         userAgent: input.userAgent,
         ipAddress: input.ipAddress,
         lastUsedAt: input.now,
+        createdAt: input.now,
         expiresAt: input.expiresAt,
       },
     });
@@ -50,6 +51,7 @@ export class PrismaSessionsRepository extends SessionsRepository {
           userAgent: next.userAgent,
           ipAddress: next.ipAddress,
           lastUsedAt: next.now,
+          createdAt: next.now,
           expiresAt: next.expiresAt,
         },
       });

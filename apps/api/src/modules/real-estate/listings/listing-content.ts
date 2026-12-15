@@ -30,6 +30,8 @@ export function emptyContent(input: {
     frontage: null,
     direction: null,
     legalStatus: null,
+    mediaIds: [],
+    locationVisibility: 'APPROXIMATE',
     fullAddress: null,
     latitude: null,
     longitude: null,
@@ -56,13 +58,18 @@ export function applyContentPatch(
   return next;
 }
 
+/** Số ảnh tối thiểu/tối đa của một tin khi gửi duyệt. */
+export const MIN_PHOTOS = 3;
+export const MAX_PHOTOS = 20;
+
 function isBlank(value: string | null): boolean {
   return value === null || value.trim().length === 0;
 }
 
 /**
- * Trường bắt buộc trước khi gửi duyệt. Phải khớp với check constraint
- * listing_revisions_submitted_complete_chk trong migration real_estate_core.
+ * Trường bắt buộc trước khi gửi duyệt. Phần cột phải khớp với check constraint
+ * listing_revisions_submitted_complete_chk (migration real_estate_core); vị trí trên bản đồ và
+ * số ảnh tối thiểu chỉ kiểm tra ở đây (ảnh nằm ở bảng listing_revision_media).
  */
 export function findMissingFields(content: ListingContent): string[] {
   const missing: string[] = [];
@@ -73,6 +80,9 @@ export function findMissingFields(content: ListingContent): string[] {
   if (content.area === null) missing.push('area');
   if (content.legalStatus === null) missing.push('legalStatus');
   if (isBlank(content.publicAddress)) missing.push('publicAddress');
+  if (content.latitude === null || content.longitude === null)
+    missing.push('location');
+  if (content.mediaIds.length < MIN_PHOTOS) missing.push('photos');
   if (isBlank(content.fullAddress)) missing.push('fullAddress');
   if (isBlank(content.ownerName)) missing.push('ownerName');
   if (isBlank(content.ownerPhone)) missing.push('ownerPhone');

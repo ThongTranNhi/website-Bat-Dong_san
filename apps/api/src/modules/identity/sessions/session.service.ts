@@ -5,7 +5,7 @@ import type { AppConfig } from '../../../config/env.js';
 import { highestRole } from '../roles/role-codes.js';
 import { AccessTokenService } from '../shared/access-token.service.js';
 import { AuthError } from '../shared/auth-error.js';
-import { addDays, Clock } from '../shared/clock.js';
+import { addDays, addHours, Clock } from '../shared/clock.js';
 import { generateOpaqueToken, hashOpaqueToken } from '../shared/opaque-token.js';
 import { SecurityAuditLog } from '../shared/security-audit.js';
 import type { UserAccount } from '../users/user.types.js';
@@ -19,6 +19,13 @@ export interface IssuedTokens {
   refreshToken: string;
   expiresIn: number;
   sessionId: string;
+  /** `false` khi người dùng không chọn "Ghi nhớ đăng nhập": cookie không có Max-Age (hết khi đóng trình duyệt). */
+  persistent: boolean;
+}
+
+export interface IssueOptions {
+  /** "Ghi nhớ đăng nhập". Mặc định `true` (giữ hành vi của luồng đăng nhập bằng email). */
+  remember?: boolean;
 }
 
 /**
@@ -37,14 +44,15 @@ export class SessionService {
   ) {}
 
   /** Tạo session mới (token family mới) sau khi đăng nhập thành công. */
-  async issue(user: UserAccount, client: ClientContext): Promise<IssuedTokens> {
+  async issue(user: UserAccount, client: ClientContext, options: IssueOptions = {}): Promise<IssuedTokens> {
     const now = this.clock.now();
+    const remember = options.remember ?? true;
     const refreshToken = generateOpaqueToken();
     const session = await this.sessions.create({
       userId: user.id,
       refreshTokenHash: hashOpaqueToken(refreshToken),
       tokenFamily: randomUUID(),
-      expiresAt: this.refreshExpiry(now),
+      expiresAt: remember ? this.refreshExpiry(now) : addHours(now, this.config.auth.shortSessionHours),
       now,
       ...client,
     });
@@ -71,7 +79,8 @@ export class SessionService {
     const nextRefreshToken = generateOpaqueToken();
     const rotated = await this.sessions.rotate(session.id, {
       refreshTokenHash: hashOpaqueToken(nextRefreshToken),
-      expiresAt: this.refreshExpiry(now),
+      // Giữ nguyên độ dài phiên ban đầu (phiên ngắn vẫn ngắn sau khi rotate).
+      expiresAt: new Date(now.getTime() + this.lifetimeMs(session)),
       now,
       ...client,
     });
@@ -135,12 +144,27 @@ export class SessionService {
     return addDays(now, this.config.auth.refreshTokenTtlDays);
   }
 
+  private lifetimeMs(session: SessionRecord): number {
+    return session.expiresAt.getTime() - session.createdAt.getTime();
+  }
+
+  /** Phiên dài (ghi nhớ đăng nhập) khi độ dài vượt phiên ngắn. */
+  private isPersistent(session: SessionRecord): boolean {
+    return this.lifetimeMs(session) > this.config.auth.shortSessionHours * 3_600_000;
+  }
+
   private async buildTokens(user: UserAccount, session: SessionRecord, refreshToken: string): Promise<IssuedTokens> {
     const accessToken = await this.accessTokens.sign({
       userId: user.id,
       sessionId: session.id,
       role: highestRole(user.roles),
     });
-    return { accessToken, refreshToken, expiresIn: this.config.auth.jwt.ttlSeconds, sessionId: session.id };
+    return {
+      accessToken,
+      refreshToken,
+      expiresIn: this.config.auth.jwt.ttlSeconds,
+      sessionId: session.id,
+      persistent: this.isPersistent(session),
+    };
   }
 }

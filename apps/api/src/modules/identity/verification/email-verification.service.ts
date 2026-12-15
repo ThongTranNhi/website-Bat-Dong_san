@@ -32,7 +32,8 @@ export class EmailVerificationService {
   /** Luôn kết thúc giống nhau; chỉ gửi email khi tài khoản tồn tại và chưa xác minh. */
   async resend(email: string): Promise<void> {
     const user = await this.users.findByNormalizedEmail(normalizeEmail(email));
-    if (!user || user.status !== 'PENDING_VERIFICATION') return;
+    // Tài khoản đăng ký bằng số điện thoại được kích hoạt bằng OTP, không bằng email.
+    if (!user || user.status !== 'PENDING_VERIFICATION' || user.normalizedPhone || !user.normalizedEmail) return;
 
     const now = this.clock.now();
     const token = generateOpaqueToken();

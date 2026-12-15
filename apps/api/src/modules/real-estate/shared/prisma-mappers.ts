@@ -33,12 +33,25 @@ export function toListingRecord(listing: PrismaListing): ListingRecord {
     publishedAt: listing.publishedAt,
     rejectedAt: listing.rejectedAt,
     archivedAt: listing.archivedAt,
+    expiresAt: listing.expiresAt,
     createdAt: listing.createdAt,
     updatedAt: listing.updatedAt,
   };
 }
 
-export function toRevisionRecord(revision: PrismaRevision): RevisionRecord {
+/** Include bắt buộc khi đọc revision: ảnh theo thứ tự hiển thị. */
+export const REVISION_MEDIA_INCLUDE = {
+  media: {
+    orderBy: { position: 'asc' },
+    select: { mediaId: true },
+  },
+} satisfies Prisma.ListingRevisionInclude;
+
+export type RevisionWithMedia = PrismaRevision & {
+  media: { mediaId: string }[];
+};
+
+export function toRevisionRecord(revision: RevisionWithMedia): RevisionRecord {
   return {
     id: revision.id,
     listingId: revision.listingId,
@@ -59,6 +72,8 @@ export function toRevisionRecord(revision: PrismaRevision): RevisionRecord {
     frontage: toNumber(revision.frontage),
     direction: revision.direction,
     legalStatus: revision.legalStatus,
+    mediaIds: revision.media.map((item) => item.mediaId),
+    locationVisibility: revision.locationVisibility,
     fullAddress: revision.fullAddress,
     latitude: toNumber(revision.latitude),
     longitude: toNumber(revision.longitude),
@@ -104,7 +119,7 @@ export function toChecklistJson(
   );
 }
 
-/** Dữ liệu ghi cho các cột nội dung của listing_revisions. */
+/** Dữ liệu ghi cho các cột nội dung của listing_revisions (ảnh ghi riêng vào listing_revision_media). */
 export function toRevisionContentData(content: ListingContent) {
   return {
     title: content.title,
@@ -123,6 +138,7 @@ export function toRevisionContentData(content: ListingContent) {
     frontage: content.frontage,
     direction: content.direction,
     legalStatus: content.legalStatus,
+    locationVisibility: content.locationVisibility,
     fullAddress: content.fullAddress,
     latitude: content.latitude,
     longitude: content.longitude,

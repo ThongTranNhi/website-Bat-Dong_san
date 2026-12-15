@@ -29,11 +29,12 @@ export class RefreshCookie {
     return value ? value : undefined;
   }
 
-  set(response: unknown, refreshToken: string): void {
+  /** `persistent = false`: cookie phiên (không Max-Age), mất khi đóng trình duyệt. */
+  set(response: unknown, refreshToken: string, persistent = true): void {
     this.adapterHost.httpAdapter.setCookie?.(response, this.name, refreshToken, {
       ...this.baseOptions(),
       // Đơn vị giây (không phải mili-giây như res.cookie của Express).
-      maxAge: this.config.auth.refreshTokenTtlDays * SECONDS_PER_DAY,
+      ...(persistent ? { maxAge: this.config.auth.refreshTokenTtlDays * SECONDS_PER_DAY } : {}),
     });
   }
 

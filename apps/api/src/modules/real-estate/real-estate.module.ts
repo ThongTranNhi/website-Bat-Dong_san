@@ -1,4 +1,22 @@
 import { Module } from '@nestjs/common';
+import { APP_CONFIG } from '../../config/app-config.token.js';
+import type { AppConfig } from '../../config/env.js';
+import { GeocodingController } from './geocoding/geocoding.controller.js';
+import { Geocoder, UnavailableGeocoder } from './geocoding/geocoder.js';
+import { NominatimGeocoder } from './geocoding/nominatim-geocoder.js';
+import { ListingMediaService } from './media/listing-media.service.js';
+import { LocalMediaStorage } from './media/local-media-storage.js';
+import {
+  MemberListingMediaController,
+  PublicMediaController,
+} from './media/media.controller.js';
+import { MediaRepository } from './media/media.repository.js';
+import {
+  MediaStorage,
+  UnavailableMediaStorage,
+} from './media/media-storage.js';
+import { PrismaMediaRepository } from './media/prisma-media.repository.js';
+import { SupabaseMediaStorage } from './media/supabase-media-storage.js';
 import { IdentityModule } from '../identity/index.js';
 import { CategoriesController } from './categories/categories.controller.js';
 import { CategoriesRepository } from './categories/categories.repository.js';
@@ -42,6 +60,9 @@ import { PrismaDistrictListingsQuery } from './district-pages/prisma-district-li
     ShowcasesController,
     DistrictListingsController,
     MemberListingsController,
+    MemberListingMediaController,
+    PublicMediaController,
+    GeocodingController,
     ModerationController,
   ],
   providers: [
@@ -56,6 +77,29 @@ import { PrismaDistrictListingsQuery } from './district-pages/prisma-district-li
       provide: DistrictListingsQuery,
       useClass: PrismaDistrictListingsQuery,
     },
+    { provide: MediaRepository, useClass: PrismaMediaRepository },
+    {
+      // supabase: bucket riêng tư; local: thư mục trên máy (cấm ở production); none: tắt tải ảnh.
+      provide: MediaStorage,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig): MediaStorage => {
+        const { driver, supabase, localDir } = config.media;
+        if (driver === 'supabase' && supabase)
+          return new SupabaseMediaStorage(supabase);
+        if (driver === 'local')
+          return new LocalMediaStorage(localDir, config.auth.jwt.secret);
+        return new UnavailableMediaStorage();
+      },
+    },
+    {
+      provide: Geocoder,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig): Geocoder =>
+        config.geocoding.provider === 'nominatim'
+          ? new NominatimGeocoder(config.geocoding)
+          : new UnavailableGeocoder(),
+    },
+    ListingMediaService,
     MemberListingsService,
     PublicListingsService,
     ModerationService,

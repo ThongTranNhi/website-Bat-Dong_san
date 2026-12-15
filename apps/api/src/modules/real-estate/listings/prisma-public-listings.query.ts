@@ -3,6 +3,7 @@ import { PrismaService } from '../../../database/prisma.service.js';
 import type { Prisma } from '../../../generated/prisma/client.js';
 import type { LocationLevel, Page } from '../shared/listing-types.js';
 import { toPage } from '../shared/listing-types.js';
+import { notExpiredWhere } from '../shared/live-listing.js';
 import {
   type PublicListingFilter,
   type PublicListingRecord,
@@ -195,6 +196,7 @@ export function buildWhere(
   };
   return {
     status: 'PUBLISHED',
+    AND: [notExpiredWhere()],
     // Tin thuộc bộ sưu tập riêng (ví dụ "Độc quyền Asteria") hoặc trang quận chỉ hiện ở nơi đó.
     showcase: { is: null },
     districtPlacement: { is: null },
@@ -236,6 +238,7 @@ export class PrismaPublicListingsQuery extends PublicListingsQuery {
         slug,
         status: 'PUBLISHED',
         currentApprovedRevisionId: { not: null },
+        ...notExpiredWhere(),
       },
       select: PUBLIC_SELECT,
     });

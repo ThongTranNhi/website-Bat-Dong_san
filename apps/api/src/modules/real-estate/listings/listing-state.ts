@@ -3,6 +3,7 @@ import type {
   DecisionType,
   ListingRecord,
   ListingStatus,
+  MemberListingStatus,
   RevisionRecord,
   RevisionStatus,
 } from '../shared/listing-types.js';
@@ -38,6 +39,37 @@ function hasApprovedVersion(listing: ListingRecord): boolean {
   return listing.currentApprovedRevisionId !== null;
 }
 
+/** Thời gian hiển thị của một lần duyệt hoặc gia hạn. */
+export const LISTING_LIFETIME_DAYS = 30;
+/** Được gia hạn khi tin đã hết hạn hoặc còn tối đa ngần này ngày. */
+export const RENEW_WINDOW_DAYS = 3;
+const DAY_MS = 86_400_000;
+
+/** Tin có bản đã duyệt: giữ HIDDEN nếu thành viên đang ẩn, ngược lại PUBLISHED. */
+function approvedStatus(listing: ListingRecord): ListingStatus {
+  return listing.status === 'HIDDEN' ? 'HIDDEN' : 'PUBLISHED';
+}
+
+export function expiryFrom(now: Date): Date {
+  return new Date(now.getTime() + LISTING_LIFETIME_DAYS * DAY_MS);
+}
+
+export function isExpired(listing: ListingRecord, now: Date): boolean {
+  return (
+    listing.expiresAt !== null &&
+    listing.expiresAt.getTime() <= now.getTime() &&
+    (listing.status === 'PUBLISHED' || listing.status === 'HIDDEN')
+  );
+}
+
+/** Trạng thái hiển thị cho thành viên: tin đã duyệt quá hạn là EXPIRED. */
+export function effectiveStatus(
+  listing: ListingRecord,
+  now: Date,
+): MemberListingStatus {
+  return isExpired(listing, now) ? 'EXPIRED' : listing.status;
+}
+
 /**
  * Revision DRAFT được sửa trực tiếp. Revision đã có quyết định thì tạo revision mới (bản công khai cũ,
  * nếu có, vẫn hiển thị). Revision đang chờ duyệt không được sửa.
@@ -66,7 +98,9 @@ export function planSubmit(
   if (latest.status !== 'DRAFT')
     throw new RealEstateError('LISTING_INVALID_STATE');
   return {
-    listingStatus: hasApprovedVersion(listing) ? 'PUBLISHED' : 'PENDING_REVIEW',
+    listingStatus: hasApprovedVersion(listing)
+      ? approvedStatus(listing)
+      : 'PENDING_REVIEW',
   };
 }
 
@@ -82,13 +116,13 @@ export function planDecision(
   if (decision === 'APPROVED') {
     return {
       revisionStatus: 'APPROVED',
-      listingStatus: 'PUBLISHED',
+      listingStatus: approvedStatus(listing),
       supersededRevisionId: listing.currentApprovedRevisionId,
     };
   }
   // Từ chối/yêu cầu sửa bản mới của tin đang công khai: bản đã duyệt trước đó vẫn hiển thị.
   const listingStatus: ListingStatus = hasApprovedVersion(listing)
-    ? 'PUBLISHED'
+    ? approvedStatus(listing)
     : decision;
   return {
     revisionStatus: decision,
@@ -105,8 +139,27 @@ export function canArchive(
   return listing.status !== 'ARCHIVED' && latest.status !== 'SUBMITTED';
 }
 
-export function isPubliclyVisible(listing: ListingRecord): boolean {
+/** Ẩn tin đang công khai (kể cả khi đang có bản cập nhật chờ duyệt). */
+export function canHide(listing: ListingRecord): boolean {
+  return listing.status === 'PUBLISHED' && hasApprovedVersion(listing);
+}
+
+export function canUnhide(listing: ListingRecord): boolean {
+  return listing.status === 'HIDDEN' && hasApprovedVersion(listing);
+}
+
+/** Gia hạn tin đã duyệt khi đã hết hạn hoặc sắp hết hạn. */
+export function canRenew(listing: ListingRecord, now: Date): boolean {
+  if (listing.status !== 'PUBLISHED' && listing.status !== 'HIDDEN')
+    return false;
+  if (!hasApprovedVersion(listing) || listing.expiresAt === null) return false;
+  return listing.expiresAt.getTime() - now.getTime() <= RENEW_WINDOW_DAYS * DAY_MS;
+}
+
+export function isPubliclyVisible(listing: ListingRecord, now: Date): boolean {
   return (
-    listing.status === 'PUBLISHED' && listing.currentApprovedRevisionId !== null
+    listing.status === 'PUBLISHED' &&
+    listing.currentApprovedRevisionId !== null &&
+    !isExpired(listing, now)
   );
 }

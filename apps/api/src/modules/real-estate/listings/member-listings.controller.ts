@@ -94,6 +94,38 @@ export class MemberListingsController {
     return this.listings.submit(auth.user.id, listingId);
   }
 
+  @Post(':listingId/hide')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Tạm ẩn tin đang công khai' })
+  hide(
+    @CurrentAuth() auth: AuthContext,
+    @Param('listingId', { schema: uuidParamSchema }) listingId: string,
+  ): Promise<MemberListingDetail> {
+    return this.listings.hide(auth.user.id, listingId);
+  }
+
+  @Post(':listingId/unhide')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Hiện lại tin đã ẩn (không cần duyệt lại)' })
+  unhide(
+    @CurrentAuth() auth: AuthContext,
+    @Param('listingId', { schema: uuidParamSchema }) listingId: string,
+  ): Promise<MemberListingDetail> {
+    return this.listings.unhide(auth.user.id, listingId);
+  }
+
+  @Post(':listingId/renew')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Gia hạn 30 ngày khi tin đã hết hạn hoặc còn tối đa 3 ngày',
+  })
+  renew(
+    @CurrentAuth() auth: AuthContext,
+    @Param('listingId', { schema: uuidParamSchema }) listingId: string,
+  ): Promise<MemberListingDetail> {
+    return this.listings.renew(auth.user.id, listingId);
+  }
+
   @Post(':listingId/archive')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

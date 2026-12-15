@@ -59,7 +59,7 @@ describe('AllExceptionsFilter', () => {
       statusCode: 401,
       error: 'Unauthorized',
       code: 'AUTH_INVALID_CREDENTIALS',
-      message: 'Invalid email or password',
+      message: 'Invalid login credentials',
       requestId: 'req-12345678',
       path: '/api/v1/test',
     });

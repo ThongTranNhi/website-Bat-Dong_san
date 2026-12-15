@@ -14,6 +14,10 @@ import { CHECKLIST_ITEMS } from '../../src/modules/real-estate/moderation/checkl
 import { ModerationService } from '../../src/modules/real-estate/moderation/moderation.service.js';
 import { PrismaModerationRepository } from '../../src/modules/real-estate/moderation/prisma-moderation.repository.js';
 import { RealEstateError } from '../../src/modules/real-estate/shared/real-estate-error.js';
+import { ListingMediaService } from '../../src/modules/real-estate/media/listing-media.service.js';
+import { mediaKeys } from '../../src/modules/real-estate/media/media-storage.js';
+import { PrismaMediaRepository } from '../../src/modules/real-estate/media/prisma-media.repository.js';
+import { InMemoryMediaStorage } from '../support/real-estate-fakes.js';
 import { createTestConfig } from '../test-config.js';
 
 // Chạy trên PostgreSQL cục bộ đã áp dụng migration (xem setup-integration.ts). Mỗi lần chạy dùng dữ liệu
@@ -37,17 +41,51 @@ const clock = new SystemClock();
 const users = new PrismaUsersRepository(prisma);
 const listingsRepository = new PrismaListingsRepository(prisma);
 const moderationRepository = new PrismaModerationRepository(prisma);
+const mediaRepository = new PrismaMediaRepository(prisma);
+const listingMedia = new ListingMediaService(
+  mediaRepository,
+  new InMemoryMediaStorage(),
+  listingsRepository,
+  clock,
+  createTestConfig(),
+);
 const memberListings = new MemberListingsService(
   listingsRepository,
   new PrismaCategoriesRepository(prisma),
   new PrismaLocationsRepository(prisma),
   clock,
+  listingMedia,
 );
 const moderation = new ModerationService(
   moderationRepository,
   new UserDirectory(users),
   clock,
+  listingMedia,
 );
+
+/** Thêm 3 ảnh thẳng vào listing_media (bỏ qua xử lý ảnh) và gắn vào bản nháp. */
+async function attachPhotos(listingId: string, memberId: string) {
+  const mediaIds: string[] = [];
+  for (let index = 0; index < 3; index += 1) {
+    const id = randomUUID();
+    await mediaRepository.create(
+      {
+        id,
+        listingId,
+        uploadedBy: memberId,
+        ...mediaKeys(listingId, id),
+        contentType: 'image/webp',
+        width: 1600,
+        height: 1200,
+        sizeBytes: 1000,
+        sha256: randomUUID().replaceAll('-', '').padEnd(64, '0'),
+      },
+      new Date(),
+    );
+    mediaIds.push(id);
+  }
+  await memberListings.update(memberId, listingId, { mediaIds });
+}
 const publicListings = new PublicListingsService(
   new PrismaPublicListingsQuery(prisma),
 );
@@ -115,6 +153,7 @@ async function submitted(
     memberId,
     completeInput(overrides),
   );
+  await attachPhotos(created.id, memberId);
   await memberListings.submit(memberId, created.id);
   const revision = await prisma.listingRevision.findFirstOrThrow({
     where: { listingId: created.id },
@@ -409,6 +448,7 @@ describe('Prisma repositories trên PostgreSQL thật', () => {
         plan,
         slug: null,
         publishedAt: new Date(),
+        publication: null,
         now: new Date(),
       }),
     ).rejects.toThrow();

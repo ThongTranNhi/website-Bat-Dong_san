@@ -8,6 +8,13 @@ import { AuthController } from './auth/auth.controller.js';
 import { AuthGuard } from './auth/auth.guard.js';
 import { AuthenticationService } from './auth/authentication.service.js';
 import { LoginService } from './auth/login.service.js';
+import { PhoneAuthController } from './auth/phone-auth.controller.js';
+import { PhoneAuthService } from './auth/phone-auth.service.js';
+import { OtpChallengesRepository } from './otp/otp-challenges.repository.js';
+import { OtpService } from './otp/otp.service.js';
+import { PrismaOtpChallengesRepository } from './otp/prisma-otp-challenges.repository.js';
+import { AccountController } from './profiles/account.controller.js';
+import { AccountService } from './profiles/account.service.js';
 import { PermissionsGuard } from './auth/permissions.guard.js';
 import { CREDENTIALS_THROTTLER, PUBLIC_FORM_THROTTLER, REFRESH_THROTTLER } from './auth/rate-limit.js';
 import { RefreshCookie } from './auth/refresh-cookie.js';
@@ -25,6 +32,7 @@ import { Clock, SystemClock } from './shared/clock.js';
 import { EmailSender, NoopEmailSender } from './shared/email-sender.js';
 import { Argon2PasswordHasher, PasswordHasher } from './shared/password-hasher.js';
 import { LoggerSecurityAuditLog, SecurityAuditLog } from './shared/security-audit.js';
+import { LoggingSmsSender, SmsSender, UnavailableSmsSender } from './shared/sms-sender.js';
 import { PrismaUsersRepository } from './users/prisma-users.repository.js';
 import { UserDirectory } from './users/user-directory.js';
 import { UsersRepository } from './users/users.repository.js';
@@ -40,7 +48,8 @@ import {
 } from './verification/prisma-one-time-token.repositories.js';
 
 /**
- * Bounded context Identity: đăng ký, đăng nhập, session, xác minh email, đặt lại mật khẩu, RBAC.
+ * Bounded context Identity: đăng ký, đăng nhập (email hoặc số điện thoại + OTP), session, xác minh,
+ * đặt lại mật khẩu, hồ sơ của tôi, RBAC.
  * Đăng ký AuthGuard và RolesGuard toàn cục: mọi route yêu cầu đăng nhập trừ khi có @Public().
  */
 @Module({
@@ -56,7 +65,7 @@ import {
       ],
     }),
   ],
-  controllers: [AuthController, SessionsController, RolesController],
+  controllers: [AuthController, PhoneAuthController, SessionsController, AccountController, RolesController],
   providers: [
     // Thứ tự quan trọng: AuthGuard chạy trước RolesGuard và PermissionsGuard.
     { provide: APP_GUARD, useClass: AuthGuard },
@@ -70,6 +79,14 @@ import {
     { provide: PasswordHasher, useClass: Argon2PasswordHasher },
     { provide: Clock, useClass: SystemClock },
     { provide: EmailSender, useClass: NoopEmailSender },
+    {
+      // SMS_PROVIDER=log chỉ ghi mã ra log (cấm ở production); 'none' từ chối gửi (fail closed).
+      provide: SmsSender,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) =>
+        config.sms.provider === 'log' ? new LoggingSmsSender() : new UnavailableSmsSender(),
+    },
+    { provide: OtpChallengesRepository, useClass: PrismaOtpChallengesRepository },
     { provide: SecurityAuditLog, useClass: LoggerSecurityAuditLog },
     { provide: UsersRepository, useClass: PrismaUsersRepository },
     { provide: SessionsRepository, useClass: PrismaSessionsRepository },
@@ -82,6 +99,9 @@ import {
     SessionService,
     EmailVerificationService,
     PasswordResetService,
+    OtpService,
+    PhoneAuthService,
+    AccountService,
     RefreshCookie,
     UserDirectory,
   ],

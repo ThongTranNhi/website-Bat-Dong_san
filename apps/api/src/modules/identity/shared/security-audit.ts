@@ -10,7 +10,15 @@ export type SecurityEventType =
   | 'EMAIL_VERIFIED'
   | 'PASSWORD_RESET_REQUESTED'
   | 'PASSWORD_RESET_COMPLETED'
-  | 'SESSION_REVOKED';
+  | 'SESSION_REVOKED'
+  | 'OTP_REQUESTED'
+  | 'OTP_VERIFICATION_FAILED'
+  | 'PHONE_VERIFIED'
+  | 'LOGIN_LOCKED'
+  | 'PASSWORD_CHANGED'
+  | 'PHONE_CHANGED'
+  | 'PROFILE_UPDATED'
+  | 'ACCOUNT_DELETION_REQUESTED';
 
 /**
  * Sự kiện bảo mật. Kiểu dữ liệu cố ý không có chỗ cho password, token, hash, header hay cookie.

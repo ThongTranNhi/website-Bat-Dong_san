@@ -2,6 +2,7 @@ import type {
   ListingAggregate,
   ListingContent,
   ListingStatus,
+  MemberListingStatus,
   Page,
   TransactionType,
 } from '../shared/listing-types.js';
@@ -22,7 +23,9 @@ export interface NewRevision {
 }
 
 export interface MemberListingFilter {
-  status?: ListingStatus;
+  /** EXPIRED: tin đã duyệt (PUBLISHED/HIDDEN) có expiresAt ≤ now. */
+  status?: MemberListingStatus;
+  now: Date;
   page: number;
   pageSize: number;
 }
@@ -42,7 +45,7 @@ export abstract class ListingsRepository {
     memberId: string,
     filter: MemberListingFilter,
   ): Promise<Page<ListingAggregate>>;
-  /** Sửa revision chỉ khi nó vẫn còn DRAFT. */
+  /** Sửa revision chỉ khi nó vẫn còn DRAFT (kể cả danh sách ảnh theo thứ tự). */
   abstract updateDraft(
     revisionId: string,
     content: ListingContent,
@@ -59,4 +62,13 @@ export abstract class ListingsRepository {
   }): Promise<boolean>;
   /** Lưu trữ khi chưa lưu trữ và không có revision đang chờ duyệt. */
   abstract archive(listingId: string, now: Date): Promise<boolean>;
+  /** Chuyển trạng thái giữa PUBLISHED và HIDDEN (có điều kiện); false nếu trạng thái đã đổi. */
+  abstract setVisibility(
+    listingId: string,
+    from: 'PUBLISHED' | 'HIDDEN',
+    to: 'PUBLISHED' | 'HIDDEN',
+    now: Date,
+  ): Promise<boolean>;
+  /** Đặt hạn hiển thị mới khi tin vẫn ở trạng thái đã duyệt. */
+  abstract renew(listingId: string, expiresAt: Date, now: Date): Promise<boolean>;
 }

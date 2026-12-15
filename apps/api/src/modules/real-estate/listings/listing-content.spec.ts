@@ -22,6 +22,9 @@ function completeContent(): ListingContent {
     fullAddress: '12 Đường Trần Quốc Thảo',
     ownerName: 'Chủ nhà',
     ownerPhone: '0900000000',
+    latitude: 10.78,
+    longitude: 106.69,
+    mediaIds: ['m1', 'm2', 'm3'],
   };
 }
 
@@ -58,6 +61,8 @@ describe('listing content', () => {
       'area',
       'legalStatus',
       'publicAddress',
+      'location',
+      'photos',
       'fullAddress',
       'ownerName',
       'ownerPhone',
@@ -78,6 +83,20 @@ describe('listing content', () => {
     expect(findMissingFields({ ...completeContent(), title: '   ' })).toEqual([
       'title',
     ]);
+  });
+
+  it('cần vị trí trên bản đồ và tối thiểu 3 ảnh', () => {
+    expect(
+      findMissingFields({
+        ...completeContent(),
+        longitude: null,
+        mediaIds: ['m1', 'm2'],
+      }),
+    ).toEqual(['location', 'photos']);
+    expect(
+      emptyContent({ categoryId: 'c', locationId: 'l', transactionType: 'SALE' })
+        .locationVisibility,
+    ).toBe('APPROXIMATE');
   });
 
   it('áp dụng bản vá: chỉ đổi trường có trong patch, null để xóa giá trị', () => {

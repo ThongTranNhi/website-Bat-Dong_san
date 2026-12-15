@@ -5,7 +5,7 @@ import { UsersRepository } from './users.repository.js';
 export interface UserSummary {
   id: string;
   displayName: string;
-  email: string;
+  email: string | null;
 }
 
 /**

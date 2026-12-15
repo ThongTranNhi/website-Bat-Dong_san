@@ -42,7 +42,49 @@ describe('parseEnv', () => {
           refresh: { ttlMs: 60_000, limit: 30 },
           publicForm: { ttlMs: 600_000, limit: 5 },
         },
+        otp: { ttlMinutes: 5, resendCooldownSeconds: 60, maxPerHour: 5, maxAttempts: 5 },
+        lockout: { maxFailedLogins: 5, lockMinutes: 15 },
+        shortSessionHours: 24,
       },
+      sms: { provider: 'log' },
+      media: {
+        driver: 'local',
+        localDir: join(API_APP_ROOT, '.media'),
+        maxUploadBytes: 10 * 1024 * 1024,
+        maxPerListing: 60,
+        minWidth: 600,
+        minHeight: 400,
+        signedUrlTtlSeconds: 3600,
+      },
+      geocoding: {
+        provider: 'nominatim',
+        baseUrl: 'https://nominatim.openstreetmap.org',
+        userAgent: 'real-estate-platform/1.0 (listing geocoder)',
+      },
+    });
+  });
+
+  it('ảnh tin đăng: production mặc định tắt, cấm local; supabase cần URL và secret key', () => {
+    const production = baseEnv({ NODE_ENV: 'production', CORS_ORIGINS: 'https://example.com' });
+    expect(parseEnv(production).media.driver).toBe('none');
+    expect(captureError({ ...production, MEDIA_STORAGE: 'local' }).problems).toContain(
+      'MEDIA_STORAGE: không được dùng "local" ở production',
+    );
+    expect(captureError(baseEnv({ MEDIA_STORAGE: 'supabase' })).problems).toEqual([
+      'SUPABASE_URL: bắt buộc khi MEDIA_STORAGE=supabase',
+      'SUPABASE_SECRET_KEY: bắt buộc khi MEDIA_STORAGE=supabase',
+    ]);
+    const supabase = parseEnv(
+      baseEnv({
+        MEDIA_STORAGE: 'supabase',
+        SUPABASE_URL: 'https://project.supabase.co/',
+        SUPABASE_SECRET_KEY: 'unit-test-service-key',
+      }),
+    ).media.supabase;
+    expect(supabase).toEqual({
+      url: 'https://project.supabase.co',
+      serviceKey: 'unit-test-service-key',
+      bucket: 'listing-media',
     });
   });
 
@@ -73,6 +115,15 @@ describe('parseEnv', () => {
     expect(error.problems).toContain('SWAGGER_ENABLED: không được bật ở production');
 
     expect(parseEnv(baseEnv({ SWAGGER_ENABLED: 'true' })).swagger.enabled).toBe(true);
+  });
+
+  it('SMS: production mặc định "none" (fail closed) và cấm ghi OTP ra log', () => {
+    const production = { NODE_ENV: 'production', CORS_ORIGINS: 'https://app.example.test' };
+    expect(parseEnv(baseEnv(production)).sms.provider).toBe('none');
+    expect(captureError(baseEnv({ ...production, SMS_PROVIDER: 'log' })).problems).toContain(
+      'SMS_PROVIDER: không được dùng "log" ở production',
+    );
+    expect(parseEnv(baseEnv({ SMS_PROVIDER: 'none' })).sms.provider).toBe('none');
   });
 
   it('từ chối origin CORS có đường dẫn hoặc không phải http(s)', () => {
