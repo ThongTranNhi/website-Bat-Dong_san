@@ -10,6 +10,11 @@ const CACHE_MAX_ENTRIES = 2_000;
 const MAX_QUEUE = 20;
 const REQUEST_TIMEOUT_MS = 8_000;
 const RESULT_LIMIT = 5;
+/**
+ * Khu vực ưu tiên (TP.HCM, nơi nền tảng hoạt động): lon trái, lat trên, lon phải, lat dưới. Không kèm
+ * `bounded=1` nên vẫn tìm được nơi khác, chỉ xếp kết quả trong TP.HCM lên trước.
+ */
+const PREFERRED_VIEWBOX = '106.35,11.17,107.05,10.35';
 
 interface NominatimPlace {
   display_name?: unknown;
@@ -43,14 +48,26 @@ export class NominatimGeocoder extends Geocoder {
     super();
   }
 
+  /**
+   * Thử lần lượt các biến thể của câu truy vấn (xem `searchVariants`), dừng ở biến thể đầu tiên có kết quả.
+   * Mỗi biến thể là một request riêng trong hàng đợi và được cache riêng.
+   */
   async search(query: string): Promise<GeocodeResult[]> {
-    const normalized = query.trim().replace(/\s+/g, ' ').toLowerCase();
+    for (const variant of searchVariants(query)) {
+      const results = await this.searchOnce(variant);
+      if (results.length > 0) return results;
+    }
+    return [];
+  }
+
+  private async searchOnce(normalized: string): Promise<GeocodeResult[]> {
     const params = new URLSearchParams({
       q: normalized,
       format: 'jsonv2',
       countrycodes: 'vn',
       'accept-language': 'vi',
       limit: String(RESULT_LIMIT),
+      viewbox: PREFERRED_VIEWBOX,
     });
     const places = await this.cached(`search:${normalized}`, () =>
       this.fetchJson(`/search?${params.toString()}`),
@@ -146,4 +163,33 @@ function toResult(place: NominatimPlace): GeocodeResult | null {
   )
     return null;
   return { label: place.display_name.slice(0, 300), lat, lng };
+}
+
+/**
+ * Các câu truy vấn sẽ thử, theo thứ tự. Nominatim thường không tìm được địa chỉ Việt Nam gõ đầy đủ vì:
+ * - dữ liệu OSM đặt dấu kiểu cũ ("Tuý") còn người dùng gõ kiểu mới ("Túy"), và ngược lại;
+ * - số nhà/hẻm ("214/29A") hầu như không có trong OSM;
+ * - OSM đã dùng tên đơn vị hành chính sau sáp nhập, không còn "Phường 12", "Quận Bình Thạnh".
+ * Vì vậy sau câu gốc, thử bản bỏ số nhà, bỏ phường/quận đánh số, bỏ chữ "quận/huyện" và bỏ dấu.
+ */
+export function searchVariants(query: string): string[] {
+  const normalized = query.trim().replace(/\s+/g, ' ').toLowerCase();
+  const simplified = removeAccents(normalized)
+    .replace(/,/g, ' ')
+    // Số nhà / hẻm ở đầu: "214/29a", "số 12", "12a-14".
+    .replace(/^\s*(so\s+)?\d+[a-z]?([/-]\d+[a-z]?)*\b/, ' ')
+    .replace(/\b(hem|ngo|ngach|kiet)\s+\d+[a-z]?([/-]\d+[a-z]?)*\b/g, ' ')
+    // Phường/quận đánh số không còn trong OSM; quận/huyện có tên thì giữ tên.
+    .replace(/\b(phuong|p\.?|quan|q\.?)\s*\d+\b/g, ' ')
+    .replace(/\b(quan|huyen|duong)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return [...new Set([normalized, simplified])].filter((variant) => variant.length > 0);
+}
+
+function removeAccents(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/đ/g, 'd');
 }

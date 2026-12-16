@@ -200,6 +200,9 @@ export function LocationPicker({
       </form>
 
       {results && results.length > 0 ? (
+        <p className="text-sm text-slate-600">Chọn một kết quả để đặt ghim, sau đó kéo ghim tới đúng vị trí nhà:</p>
+      ) : null}
+      {results && results.length > 0 ? (
         <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200" aria-label="Kết quả tìm kiếm">
           {results.map((result) => (
             <li key={`${result.lat},${result.lng}`}>
