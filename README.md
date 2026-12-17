@@ -71,7 +71,7 @@ Nghiệp vụ đã thống nhất (Phương án B). Cột bên phải cho biết
 
 | Quy tắc nghiệp vụ | Trong code |
 |---|---|
-| Khách hàng đăng ký và đăng nhập | API + giao diện `apps/web` cho đăng ký / đăng nhập bằng số điện thoại + OTP; chờ áp dụng migration `identity_phone_otp` và chọn nhà cung cấp SMS |
+| Khách hàng đăng ký và đăng nhập | API + giao diện `apps/web` cho đăng ký / đăng nhập bằng số điện thoại + OTP; dữ liệu lưu trên Supabase; chờ chọn nhà cung cấp SMS |
 | Thành viên tự đăng bán bất động sản | API `/me/listings` (tạo, sửa, gửi duyệt, lưu trữ) đã có; chưa có giao diện |
 | Doanh nghiệp kiểm duyệt tin đăng | API `/moderation/revisions` (duyệt có checklist, từ chối, yêu cầu sửa) đã có; chưa có giao diện |
 | Chỉ công khai tin đã được duyệt | Đã thực thi ở backend: API công khai chỉ trả tin `PUBLISHED` có bản đã duyệt |
@@ -114,21 +114,23 @@ Bảng dưới không dùng tỷ lệ phần trăm. Trạng thái dựa trên co
 
 | Phân hệ | Trạng thái | Ghi chú |
 |---|---|---|
-| Website tĩnh (`dist/`) | **Completed** | 9 trang HTML; 5 endpoint API đang được gọi, có dữ liệu tĩnh dự phòng |
+| Website tĩnh (`dist/`) | **Completed** | 9 trang HTML; 5 endpoint API đang được gọi; dữ liệu tĩnh chỉ dùng khi API lỗi hoặc chậm (API trả 0 tin thì hiện 0 tin) |
 | API danh mục công khai | **Completed** | `GET /listings`, `/districts/:district/listings`, `/projects`, `/collections/:collection` |
 | Tiếp nhận lead (`POST /leads`) | **Completed** | Có giới hạn tần suất theo IP |
-| Cơ sở dữ liệu | **In Progress** | 24 bảng, 10 migration; 8 migration đầu đã áp dụng lên Supabase (kiểm tra ngày 2026-12-15), `identity_phone_otp` và `listing_media_location` chưa áp dụng |
+| Cơ sở dữ liệu | **Completed** | 24 bảng, 11 migration, tất cả đã áp dụng lên Supabase; đã đối chiếu schema, constraint, index, RLS và quyền theo role (kiểm tra ngày 2026-12-17) |
 | Xác thực & phân quyền (API) | **In Progress** | Backend và test xong (email + số điện thoại/OTP); email và SMS chưa gửi thật (`SMS_PROVIDER=log` chỉ ghi mã ra log khi phát triển) |
 | Đăng tin & kiểm duyệt (API) | **In Progress** | Backend và test xong; giao diện thành viên ở `apps/web`, giao diện kiểm duyệt (`apps/admin`) chưa có |
 | CRM | **In Progress** | Có tiếp nhận và xem lead; chưa có phân công, pipeline |
-| `apps/web` (Next.js) | **In Progress** | Trang `/dang-ky`, `/dang-nhap`, `/quen-mat-khau`, `/tai-khoan` (gồm `/tai-khoan/dang-tin`, `/tai-khoan/tin-dang`) gọi API thật qua proxy `/api/v1`; website `dist/` chưa liên kết tới |
+| `apps/web` (Next.js) | **In Progress** | Trang `/dang-ky`, `/dang-nhap`, `/quen-mat-khau`, `/tai-khoan` (gồm `/tai-khoan/dang-tin`, `/tai-khoan/tin-dang`) gọi API thật qua proxy `/api/v1`; nút Đăng nhập / Đăng ký trên header website `dist/` đã liên kết tới |
 | Docker + Nginx | **In Progress** | Có cấu hình; chưa chạy thử; Dockerfile chưa có bước build |
 | `apps/admin` (React + Vite) | **Planned** | Mới có `package.json`, `tsconfig.json` |
-| Media storage | **In Progress** | Adapter Supabase Storage (REST, bucket riêng tư), `local` cho phát triển; bucket chưa tạo trên production |
+| Media storage | **Completed** | Supabase Storage, bucket riêng tư `listing-media` (chỉ WebP, ≤ 10 MB), ảnh đọc qua URL ký có hạn; `local` chỉ khi khai báo rõ cho phát triển |
 | Content API (tin tức, wiki) | **Planned** | Module `content/*` còn trống |
 | Organization, Brokerage (nhân sự, hoa hồng, giao dịch) | **Planned** | Module còn trống |
 | CI/CD (GitHub Actions) | **Planned** | Repository chưa có `.github/workflows` |
 | Triển khai production, sao lưu, giám sát | **Planned** | |
+
+> **Chưa sẵn sàng cho production.** Còn lại trước khi triển khai: xoay vòng mật khẩu database và `SUPABASE_SECRET_KEY` đã từng bị lộ; tắt hoặc giới hạn Data API của Supabase; nhà cung cấp SMS và email thật; nén HTTP (gzip/brotli) ở reverse proxy; CI chạy lint, typecheck, test; integration test với PostgreSQL thật; sao lưu và giám sát. Chi tiết: [`.github/SECURITY.md`](.github/SECURITY.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 Trạng thái từng module backend được đọc tự động từ thư mục mã nguồn: [`docs/architecture/system-architecture.svg`](docs/architecture/system-architecture.svg).
 
@@ -145,7 +147,7 @@ Phiên bản lấy từ `package.json` của từng ứng dụng.
 | Backend | NestJS ^12.0 (ESM), Express (`@nestjs/platform-express`) | Completed |
 | Validation | Zod 4.6.7 (Standard Schema, `@Body({ schema })`) | Completed |
 | Database | PostgreSQL trên Supabase (kết nối SSL, RLS bật) | Completed |
-| ORM | Prisma 7.10.1 + `@prisma/adapter-pg` | Completed |
+| ORM | Prisma 7.10.1 + `@prisma/adapter-pg`; truy vấn công khai dùng `relationLoadStrategy: "join"` (preview `relationJoins`) để gộp quan hệ vào một câu SQL | Completed |
 | Authentication | `@nestjs/jwt` 12.0.5 (access token), refresh token dạng opaque trong cookie HttpOnly, `@node-rs/argon2` 2.2.2 | In Progress |
 | Rate limiting | `@nestjs/throttler` 6.8.0 (lưu trong bộ nhớ tiến trình) | Completed |
 | API docs | `@nestjs/swagger` 12.1.3 (tắt ở production) | Completed |
@@ -169,7 +171,7 @@ Phiên bản lấy từ `package.json` của từng ứng dụng.
 
 | Thành phần | Trách nhiệm | Giao tiếp | Trạng thái |
 |---|---|---|---|
-| Public Website (`dist/`) | Hiển thị tin, dự án, trang quận; nhận form tư vấn | `fetch` tới `/api/v1` (timeout 4 giây, lỗi thì giữ dữ liệu tĩnh) | Completed |
+| Public Website (`dist/`) | Hiển thị tin, dự án, trang quận; nhận form tư vấn | `fetch` tới `/api/v1` (timeout 10 giây; API lỗi hoặc chậm thì giữ dữ liệu tĩnh, API trả lời thì chỉ hiện dữ liệu API) | Completed |
 | Member Dashboard (`apps/web`) | Đăng ký, đăng nhập, hồ sơ, bảo mật, đăng và quản lý tin | Gọi `/api/v1/auth`, `/api/v1/auth/phone`, `/api/v1/me`, `/api/v1/me/listings`, `/api/v1/geocoding`; bản đồ Leaflet + ô bản đồ OpenStreetMap | In Progress |
 | Admin Dashboard (`apps/admin`) | Duyệt tin, CRM, nhân sự, hoa hồng | Sẽ gọi `/api/v1/moderation`, `/api/v1/crm` | Planned |
 | Backend API (`apps/api`) | Quyền hạn, trạng thái tin, kiểm duyệt, lọc dữ liệu riêng tư | REST `/api/v1`; Prisma tới PostgreSQL | Completed / In Progress |
@@ -201,7 +203,7 @@ Sơ đồ chi tiết:
 .
 ├── apps/
 │   ├── api/                  Backend NestJS + Prisma (modular monolith)
-│   │   ├── prisma/           schema.prisma và 10 migration SQL
+│   │   ├── prisma/           schema.prisma và 11 migration SQL
 │   │   ├── src/
 │   │   │   ├── common/       Bộ lọc lỗi, request ID, che dữ liệu nhạy cảm trong log
 │   │   │   ├── config/       Đọc và kiểm tra biến môi trường
@@ -246,20 +248,20 @@ Số liệu đối chiếu với [`apps/api/prisma/schema.prisma`](apps/api/pris
 
 | Chỉ số | Giá trị |
 |---|---|
-| Bảng (model) | 22 |
+| Bảng (model) | 24 |
 | Khóa chính | 24: 21 khóa đơn, 3 khóa ghép (`user_roles`, `role_permissions`, `listing_revision_media`) |
 | Khóa ngoại (quan hệ có `fields`) | 33 |
 | Enum | 17 |
-| Migration | 9, từ `identity_auth` đến `identity_phone_otp` (8 đã áp dụng lên Supabase) |
+| Migration | 11, từ `identity_auth` đến `supabase_privilege_hardening` (tất cả đã áp dụng lên Supabase) |
 
 | Nhóm | Bảng |
 |---|---|
-| Định danh & phân quyền | `users`, `profiles`, `sessions`, `email_verification_tokens`, `password_reset_tokens`, `roles`, `user_roles`, `permissions`, `role_permissions` |
-| Bất động sản | `locations`, `categories`, `properties`, `listings`, `listing_revisions`, `moderation_decisions` |
+| Định danh & phân quyền | `users`, `profiles`, `sessions`, `email_verification_tokens`, `password_reset_tokens`, `otp_challenges`, `roles`, `user_roles`, `permissions`, `role_permissions` |
+| Bất động sản | `locations`, `categories`, `properties`, `listings`, `listing_revisions`, `listing_media`, `listing_revision_media`, `moderation_decisions` |
 | Hiển thị website | `advisors`, `projects`, `listing_showcases`, `listing_district_placements` |
 | CRM | `contacts`, `leads` |
 
-Bảo vệ dữ liệu ở tầng database: Row Level Security bật trên cả 24 bảng, và quyền của role `anon` / `authenticated` bị thu hồi, để Data API công khai của Supabase không đọc được bảng.
+Bảo vệ dữ liệu ở tầng database: backend chỉ kết nối Postgres trực tiếp; Row Level Security bật trên cả 24 bảng và `_prisma_migrations`; mọi quyền của `anon`, `authenticated`, `service_role` trên bảng, sequence, function (kể cả default privileges của `postgres`) bị thu hồi, nên Data API của Supabase không đọc, ghi được bảng nào, kể cả với khóa secret (đã kiểm tra 2026-12-17).
 
 ---
 
@@ -344,7 +346,7 @@ pnpm install
 | `EMAIL_VERIFICATION_TTL_MINUTES` / `PASSWORD_RESET_TTL_MINUTES` | Không | `30` | |
 | `AUTH_COOKIE_NAME` | Không | `real_estate_refresh` | |
 | `SMS_PROVIDER` | Không | `log` khi development, `none` khi production | `log` ghi mã OTP ra log server (bị cấm ở production); `none` từ chối gửi OTP (503) cho tới khi có nhà cung cấp SMS |
-| `MEDIA_STORAGE` | Không | `local` khi development, `none` khi production | `supabase`: bucket riêng tư (cần `SUPABASE_URL`, `SUPABASE_SECRET_KEY`); `local`: thư mục `apps/api/.media` (cấm ở production); `none`: từ chối tải ảnh (503) |
+| `MEDIA_STORAGE` | Không | `none` (phải khai báo rõ; không tự chọn kho lưu) | `supabase`: bucket riêng tư (cần `SUPABASE_URL`, `SUPABASE_SECRET_KEY`); `local`: thư mục `apps/api/.media` (cấm ở production); `none`: từ chối tải ảnh (503) |
 | `SUPABASE_URL` / `SUPABASE_SECRET_KEY` | Khi `MEDIA_STORAGE=supabase` | | Secret key chỉ dùng phía server, không bao giờ gửi cho trình duyệt |
 | `SUPABASE_STORAGE_BUCKET` | Không | `listing-media` | Bucket phải để chế độ riêng tư |
 | `MEDIA_LOCAL_DIR` | Không | `.media` | Thư mục lưu ảnh khi `MEDIA_STORAGE=local` |
@@ -362,7 +364,7 @@ pnpm install
 
 ```bash
 cd apps/api
-pnpm exec prisma migrate deploy        # áp dụng 10 migration
+pnpm exec prisma migrate deploy        # áp dụng 11 migration
 pnpm run build                         # cần build trước khi chạy script seed
 
 # Mỗi script chạy thử trước (không ghi), thêm --apply để ghi. Chạy đúng thứ tự:
@@ -408,10 +410,11 @@ Chạy trong `apps/api`:
 | Type checking | `pnpm run typecheck` | Completed |
 | Unit test | `pnpm run test:unit` (các `*.spec.ts` cạnh mã nguồn) | Completed |
 | E2E / contract test | `pnpm run test:e2e` (HTTP thật qua NestJS, port giả lập database; contract test chạy JS của website trong sandbox để đối chiếu dữ liệu) | Completed |
-| Toàn bộ | `pnpm test` (45 file, 285 test tại thời điểm viết) | Completed |
+| Toàn bộ | `pnpm test` (56 file, 381 test tại thời điểm viết) | Completed |
+| Website (`dist/`) | Từ thư mục gốc: `pnpm test:website` (tọa độ bản đồ, quy tắc dữ liệu dự phòng, escape HTML; 15 test) | Completed |
 | Integration test | `pnpm run test:integration` (cần PostgreSQL cục bộ và `TEST_DATABASE_URL`) | In Progress |
 | Production build | `pnpm run build` | Completed |
-| End-to-end trên trình duyệt | Kiểm tra thủ công bằng Chrome headless trong quá trình phát triển; chưa có bộ test tự động | Planned |
+| End-to-end trên trình duyệt | `pnpm test:website:browser`: Chrome headless mở 7 trang có bản đồ × 3 cỡ màn hình, yêu cầu 0 lỗi JS và có ghim (cần website chạy ở :4173); luồng thành viên chưa có test tự động | In Progress |
 | Security testing | Chưa có quét tự động (SAST, dependency audit) | Planned |
 | CI chạy các bước trên | | Planned |
 
@@ -431,10 +434,13 @@ Chính sách đầy đủ và cách báo cáo lỗ hổng: [`.github/SECURITY.md
 | Input validation | Zod cho body, params, query | |
 | Rate limiting | Theo IP: thông tin đăng nhập 10 lần/phút, refresh 30 lần/phút, form công khai 5 lần/10 phút | Lưu bộ đếm dùng chung (Redis) khi chạy nhiều instance |
 | Secret management | Secret chỉ ở `.env` (bị `.gitignore` chặn); kiểm tra độ dài khóa JWT khi khởi động | GitHub Secrets / secret manager khi có CI/CD |
-| Data privacy | API công khai không trả thông tin liên hệ chủ nhà, địa chỉ đầy đủ, tọa độ chính xác; log được che chuỗi kết nối và mật khẩu; sự kiện bảo mật không chứa mật khẩu hay token | |
+| Đăng ký bằng SĐT | Kích hoạt cần cả mã OTP và mật khẩu đang chờ xác minh: người khác đăng ký đè số chưa xác minh không chiếm được tài khoản | |
+| Website XSS | Chuỗi từ API (tin do thành viên nhập) được escape trước khi ghép vào HTML | Content-Security-Policy |
+| OTP | Chỉ lưu HMAC; hết hạn 5 phút; gửi lại sau 60 giây, tối đa 5 mã/giờ/số; 5 lượt nhập giữ nguyên tử trước khi so mã (chặn đoán song song); dùng một lần; production không bao giờ ghi mã ra log | Nhà cung cấp SMS thật |
+| Data privacy | API công khai không trả thông tin liên hệ chủ nhà, địa chỉ đầy đủ, ghi chú nội bộ; vị trí công khai mặc định lệch 150–350 m (HMAC với khóa phía server, không tính ngược từ id tin); log được che chuỗi kết nối và mật khẩu; sự kiện bảo mật không chứa mật khẩu hay token | |
 | File upload security | Ảnh tin đăng: giới hạn 10 MB/1 tệp, nhận diện định dạng từ nội dung (JPG/PNG/WebP), chặn ảnh quá lớn về điểm ảnh, mã hóa lại sang WebP và bỏ toàn bộ metadata (EXIF/GPS), key lưu trữ do server sinh, bucket riêng tư | Quét mã độc tệp tải lên |
 | Audit logging | 18 loại sự kiện bảo mật (đăng ký, đăng nhập thành công / thất bại / bị khóa, OTP, dùng lại refresh token, đăng xuất, đổi / đặt lại mật khẩu, đổi số điện thoại…) ghi dạng JSON qua logger ứng dụng | Nhật ký kiểm toán lưu bất biến trong database (module `platform/audit-logs`) |
-| Database protection | RLS bật trên 24/24 bảng, thu hồi quyền `anon`/`authenticated`; SSL có xác minh CA; lỗi Prisma không lộ ra phản hồi | Sao lưu định kỳ và thử khôi phục |
+| Database protection | RLS bật trên 25/25 bảng (gồm `_prisma_migrations`); thu hồi mọi quyền của `anon`, `authenticated`, `service_role`; SSL có xác minh CA; lỗi Prisma không lộ ra phản hồi | Tắt hoặc giới hạn Data API trong Dashboard; sao lưu định kỳ và thử khôi phục |
 | Transport & headers | CORS theo danh sách origin; Swagger tắt ở production | HTTPS ở Nginx, security headers (CSP, HSTS) |
 
 ---
@@ -505,7 +511,7 @@ Dự án được phát triển với sự hỗ trợ của công cụ AI (Claud
 | | Member Dashboard (`apps/web`), Admin Dashboard (`apps/admin`) | Planned |
 | 3. Backend | Xác thực, đăng tin, kiểm duyệt, lead; API cho website công khai | In Progress |
 | | Media, content, phân công lead, nhân sự, hoa hồng, thông báo | Planned |
-| 4. Testing | 285 test tự động cho API | In Progress |
+| 4. Testing | 381 test tự động cho API, 15 test website, kiểm tra bản đồ trên trình duyệt | In Progress |
 | | Integration test với database thật trong CI, E2E trình duyệt, quét bảo mật | Planned |
 | 5. Deploy | Docker, Nginx, VPS, GitHub Actions, sao lưu, giám sát | Planned |
 
