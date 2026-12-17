@@ -47,7 +47,11 @@ export abstract class UsersRepository {
    */
   abstract replacePendingPhoneMember(userId: string, input: PhoneMemberInput): Promise<boolean>;
   /** Đánh dấu số điện thoại đã xác minh; tài khoản PENDING_VERIFICATION chuyển sang ACTIVE. */
-  abstract markPhoneVerified(userId: string, at: Date): Promise<void>;
+  /**
+   * Kích hoạt tài khoản chờ xác minh số điện thoại, chỉ khi mật khẩu vẫn là `expectedPasswordHash`
+   * (một câu UPDATE có điều kiện). `false` nếu tài khoản không còn chờ xác minh hoặc mật khẩu đã bị đổi.
+   */
+  abstract activatePendingPhoneMember(userId: string, at: Date, expectedPasswordHash: string): Promise<boolean>;
   /** Đăng nhập thành công: ghi thời điểm và xóa bộ đếm sai mật khẩu / khóa. */
   abstract recordLogin(userId: string, at: Date): Promise<void>;
   /**

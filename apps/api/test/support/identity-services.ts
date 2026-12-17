@@ -70,7 +70,7 @@ export const NORMALIZED_PHONE = '+84912345678';
 /** Đăng ký bằng số điện thoại và xác minh OTP; trả token của phiên đầu tiên. */
 export async function registerVerifiedPhoneMember(services: IdentityServices, phone = PHONE, normalized = NORMALIZED_PHONE) {
   await services.phoneAuth.register({ fullName: 'Nguyễn Văn A', phone, password: PASSWORD, email: null }, CLIENT);
-  const tokens = await services.phoneAuth.verifyRegistration(phone, services.sms.lastCodeFor(normalized, 'REGISTER'), CLIENT);
+  const tokens = await services.phoneAuth.verifyRegistration(phone, services.sms.lastCodeFor(normalized, 'REGISTER'), PASSWORD, CLIENT);
   const user = await services.users.findByNormalizedPhone(normalized);
   return { tokens, user: user! };
 }

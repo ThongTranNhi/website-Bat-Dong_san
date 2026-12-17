@@ -194,11 +194,12 @@ export class InMemoryUsersRepository extends UsersRepository {
     return true;
   }
 
-  async markPhoneVerified(userId: string, at: Date): Promise<void> {
+  async activatePendingPhoneMember(userId: string, at: Date, expectedPasswordHash: string): Promise<boolean> {
     const user = this.store.users.get(userId);
-    if (!user) return;
-    user.phoneVerifiedAt = at;
-    if (user.status === 'PENDING_VERIFICATION') user.status = 'ACTIVE';
+    if (!user || user.status !== 'PENDING_VERIFICATION' || user.phoneVerifiedAt) return false;
+    if (user.passwordHash !== expectedPasswordHash) return false;
+    Object.assign(user, { phoneVerifiedAt: at, status: 'ACTIVE' });
+    return true;
   }
 
   async recordLogin(userId: string, at: Date): Promise<void> {
@@ -301,11 +302,17 @@ export class InMemoryOtpChallengesRepository extends OtpChallengesRepository {
     return copy(record);
   }
 
-  async recordFailedAttempt(id: string, maxAttempts: number, now: Date): Promise<void> {
+  async claimAttempt(id: string, maxAttempts: number, now: Date): Promise<boolean> {
     const challenge = this.store.otpChallenges.get(id);
-    if (!challenge) return;
+    if (!challenge || challenge.consumedAt || challenge.invalidatedAt || challenge.expiresAt <= now) return false;
+    if (challenge.attempts >= maxAttempts) return false;
     challenge.attempts += 1;
-    if (challenge.attempts >= maxAttempts && !challenge.invalidatedAt) challenge.invalidatedAt = now;
+    return true;
+  }
+
+  async invalidateIfExhausted(id: string, maxAttempts: number, now: Date): Promise<void> {
+    const challenge = this.store.otpChallenges.get(id);
+    if (challenge && challenge.attempts >= maxAttempts && !challenge.invalidatedAt) challenge.invalidatedAt = now;
   }
 
   async consume(id: string, now: Date): Promise<boolean> {

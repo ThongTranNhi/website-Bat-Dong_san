@@ -95,8 +95,12 @@ export class OtpService {
     const challenge = await this.challenges.findActive(phone, purpose, now);
     if (!challenge) throw new AuthError('OTP_INVALID');
 
+    // Giữ lượt trước khi so mã: request song song không thể thử quá maxAttempts mã cho một lần gửi.
+    const { maxAttempts } = this.config.auth.otp;
+    if (!(await this.challenges.claimAttempt(challenge.id, maxAttempts, now))) throw new AuthError('OTP_INVALID');
+
     if (!this.matches(challenge.codeHash, this.hash(phone, purpose, code))) {
-      await this.challenges.recordFailedAttempt(challenge.id, this.config.auth.otp.maxAttempts, now);
+      await this.challenges.invalidateIfExhausted(challenge.id, maxAttempts, now);
       throw new AuthError('OTP_INVALID');
     }
     if (!challenge.userId || !(await this.challenges.consume(challenge.id, now))) {

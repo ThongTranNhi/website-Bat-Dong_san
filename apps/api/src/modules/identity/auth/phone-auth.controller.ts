@@ -101,13 +101,14 @@ export class PhoneAuthController {
   @ApiOperation({ summary: 'Xác minh OTP đăng ký: kích hoạt tài khoản và đăng nhập' })
   @ApiOkResponse(TOKENS)
   @ApiBadRequestResponse({ ...ERROR, description: 'OTP_INVALID' })
+  @ApiUnauthorizedResponse({ ...ERROR, description: 'AUTH_INVALID_CREDENTIALS: mật khẩu khác mật khẩu đang chờ xác minh (số đã được đăng ký lại)' })
   @ApiTooManyRequestsResponse(RATE_LIMITED)
   async verify(
     @Body({ schema: phoneVerifyBodySchema }) body: PhoneVerifyBody,
     @Req() request: Request,
     @Res({ passthrough: true }) response: unknown,
   ): Promise<AccessTokenResponse> {
-    const tokens = await this.phoneAuth.verifyRegistration(body.phone, body.code, clientContextFrom(request));
+    const tokens = await this.phoneAuth.verifyRegistration(body.phone, body.code, body.password, clientContextFrom(request));
     return this.respondWithTokens(response, tokens);
   }
 

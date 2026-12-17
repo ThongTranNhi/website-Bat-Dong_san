@@ -34,7 +34,7 @@ describe('Identity/Phone + Me (e2e)', () => {
   async function registerAndVerify(phone: string, e164: string) {
     expect((await post('/auth/phone/register', registration(phone))).status).toBe(202);
     const code = testApp.fakes.sms.lastCodeFor(e164, 'REGISTER');
-    const verified = await post('/auth/phone/verify', { phone, code });
+    const verified = await post('/auth/phone/verify', { phone, code, password: PASSWORD });
     expect(verified.status).toBe(200);
     return ((await verified.json()) as { accessToken: string }).accessToken;
   }
@@ -73,9 +73,20 @@ describe('Identity/Phone + Me (e2e)', () => {
       await post('/auth/phone/register', registration('0901000005'));
       const code = testApp.fakes.sms.lastCodeFor('+84901000005', 'REGISTER');
       const wrong = code === '000000' ? '111111' : '000000';
-      const response = await post('/auth/phone/verify', { phone: '0901000005', code: wrong });
+      const response = await post('/auth/phone/verify', { phone: '0901000005', code: wrong, password: PASSWORD });
       expect(response.status).toBe(400);
       expect(await response.json()).toMatchObject({ code: 'OTP_INVALID' });
+    });
+
+    it('xác minh thiếu mật khẩu trả 400; sai mật khẩu đã đăng ký trả 401 và không kích hoạt', async () => {
+      await post('/auth/phone/register', registration('0901000006'));
+      const code = testApp.fakes.sms.lastCodeFor('+84901000006', 'REGISTER');
+      expect((await post('/auth/phone/verify', { phone: '0901000006', code })).status).toBe(400);
+      const wrongPassword = await post('/auth/phone/verify', { phone: '0901000006', code, password: 'mat khau cua nguoi khac 123' });
+      expect(wrongPassword.status).toBe(401);
+      expect(await wrongPassword.json()).toMatchObject({ code: 'AUTH_INVALID_CREDENTIALS' });
+      const login = await post('/auth/phone/login', { phone: '0901000006', password: PASSWORD });
+      expect(await login.json()).toMatchObject({ code: 'AUTH_PHONE_NOT_VERIFIED' });
     });
   });
 

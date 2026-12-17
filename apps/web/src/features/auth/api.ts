@@ -155,8 +155,9 @@ export const phoneAuthApi = {
   }) => apiRequest<OtpIssued>('/auth/phone/register', { method: 'POST', body }),
   sendOtp: (phone: string, purpose: OtpPurpose) =>
     apiRequest<OtpIssued>('/auth/phone/otp', { method: 'POST', body: { phone, purpose } }),
-  verifyRegistration: (phone: string, code: string) =>
-    apiRequest<AccessToken>('/auth/phone/verify', { method: 'POST', body: { phone, code } }),
+  /** Cần mật khẩu vừa đặt khi đăng ký: server chỉ kích hoạt khi mật khẩu khớp (chặn đăng ký đè số chưa xác minh). */
+  verifyRegistration: (phone: string, code: string, password: string) =>
+    apiRequest<AccessToken>('/auth/phone/verify', { method: 'POST', body: { phone, code, password } }),
   login: (phone: string, password: string, rememberMe: boolean) =>
     apiRequest<AccessToken>('/auth/phone/login', { method: 'POST', body: { phone, password, rememberMe } }),
   loginWithOtp: (phone: string, code: string, rememberMe: boolean) =>

@@ -74,7 +74,11 @@ export const phoneOtpRequestBodySchema = z.strictObject({
   purpose: z.enum(OTP_PUBLIC_PURPOSES),
 });
 
-export const phoneVerifyBodySchema = z.strictObject({ phone: phoneField, code: otpCodeField });
+/**
+ * Xác minh đăng ký cần cả mã OTP (chứng minh giữ số) và mật khẩu đã đặt khi đăng ký (chứng minh là người đăng ký):
+ * người khác đăng ký đè số chưa xác minh không thể khiến chủ số kích hoạt tài khoản bằng mật khẩu của họ.
+ */
+export const phoneVerifyBodySchema = z.strictObject({ phone: phoneField, code: otpCodeField, password: loginPasswordField });
 
 export const phoneLoginBodySchema = z.strictObject({
   phone: phoneField,

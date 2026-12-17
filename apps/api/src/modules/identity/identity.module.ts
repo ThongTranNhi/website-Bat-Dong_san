@@ -81,10 +81,13 @@ import {
     { provide: EmailSender, useClass: NoopEmailSender },
     {
       // SMS_PROVIDER=log chỉ ghi mã ra log (cấm ở production); 'none' từ chối gửi (fail closed).
+      // Kiểm tra lại nodeEnv ở đây: dù cấu hình lọt qua bước validate, production không bao giờ ghi OTP ra log.
       provide: SmsSender,
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig) =>
-        config.sms.provider === 'log' ? new LoggingSmsSender() : new UnavailableSmsSender(),
+        config.sms.provider === 'log' && config.nodeEnv !== 'production'
+          ? new LoggingSmsSender()
+          : new UnavailableSmsSender(),
     },
     { provide: OtpChallengesRepository, useClass: PrismaOtpChallengesRepository },
     { provide: SecurityAuditLog, useClass: LoggerSecurityAuditLog },
