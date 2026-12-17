@@ -7,7 +7,9 @@ import {
 import { contentOf } from '../listings/listing-views.js';
 import { buildListingSlug } from '../listings/listing-slug.js';
 import { expiryFrom, planDecision } from '../listings/listing-state.js';
-import { publicMapPin } from '../listings/map-pin.js';
+import { mapPinOffsetKey, publicMapPin } from '../listings/map-pin.js';
+import { APP_CONFIG } from '../../../config/app-config.token.js';
+import type { AppConfig } from '../../../config/env.js';
 import {
   ListingMediaService,
   type MediaView,
@@ -117,7 +119,12 @@ export class ModerationService {
     @Inject(UserDirectory) private readonly users: UserDirectory,
     @Inject(Clock) private readonly clock: Clock,
     @Inject(ListingMediaService) private readonly media: ListingMediaService,
-  ) {}
+    @Inject(APP_CONFIG) config: AppConfig,
+  ) {
+    this.mapPinKey = mapPinOffsetKey(config.auth.jwt.secret);
+  }
+
+  private readonly mapPinKey: Buffer;
 
   async queue(page: number, pageSize: number): Promise<Page<QueueItemView>> {
     const result = await this.moderation.listQueue(page, pageSize);
@@ -267,6 +274,7 @@ export class ModerationService {
                     ? revision.mediaIds.map(publicMediaPath)
                     : null,
                 mapPin: publicMapPin(
+                  this.mapPinKey,
                   listing.id,
                   revision.latitude,
                   revision.longitude,

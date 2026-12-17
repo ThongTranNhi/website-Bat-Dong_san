@@ -90,6 +90,7 @@ export function createRealEstateServices() {
     new UserDirectory(new InMemoryUsersRepository(identity)),
     clock,
     listingMedia,
+    config,
   );
   const publicListings = new PublicListingsService(fakes.publicListings);
 
