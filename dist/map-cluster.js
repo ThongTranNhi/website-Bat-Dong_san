@@ -11,6 +11,10 @@
  * - Mức xem mặc định chỉ ôm khu vực tập trung phần lớn tin; tin ở tỉnh xa vẫn có trên bản đồ, thu nhỏ là thấy.
  *
  * Cần Leaflet; dùng Leaflet.markercluster nếu tải được, nếu không thì hiển thị ghim như trước.
+ *
+ * Bản đồ đang ẩn (kích thước 0, ví dụ trên di động trước khi bấm "Xem bản đồ"): không chạy hiệu ứng bay
+ * hay căn khung (Leaflet chia cho kích thước bản đồ → toạ độ NaN). Chỉ đặt tâm, rồi căn khung khi bản đồ
+ * hiện ra (sự kiện resize sau map.invalidateSize()).
  */
 (function () {
   var CORE_RADIUS_M = 25000; // tin cách tâm khu vực chính quá 25 km (tỉnh khác) không quyết định mức xem mặc định
@@ -40,6 +44,18 @@
     style.id = 'asteria-cluster-style';
     style.textContent = STYLE;
     document.head.appendChild(style);
+  }
+
+  /** Toạ độ dùng được để đặt ghim: số hữu hạn, trong phạm vi. Không nhận chuỗi, null, rỗng. */
+  function isValidLatLng(lat, lng) {
+    return typeof lat === 'number' && typeof lng === 'number' &&
+      isFinite(lat) && isFinite(lng) &&
+      lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+  }
+
+  function isMapVisible(map) {
+    var size = map.getSize();
+    return size.x > 0 && size.y > 0;
   }
 
   function median(values) {
@@ -81,6 +97,7 @@
     var legLayer = L.layerGroup(); // đường mảnh nối ghim xếp tỏa với vị trí thật
     var burstZoom = Infinity; // thu nhỏ dưới mức này thì ghim đã bung chụm lại
     var introTimer = null;
+    var pendingView = null; // khung cần căn khi bản đồ đang ẩn hiện ra
     var zoomCap = maxZoom;
     if (canCluster) injectStyle();
 
@@ -171,6 +188,32 @@
       drawLegs(markers, positions);
     }
 
+    map.on('resize', function () {
+      if (!pendingView || !isMapVisible(map)) return;
+      var view = pendingView;
+      pendingView = null;
+      // Lúc ẩn chưa tính được mức xem theo kích thước thật: tính lại.
+      var zoom = defaultZoom(view.bounds);
+      zoomCap = Math.min(zoom + CLICK_ZOOM_STEPS, ABSOLUTE_MAX_ZOOM);
+      applyView(view.bounds, zoom, view.intro);
+    });
+
+    /** Căn khung cho ghim; hiệu ứng dãn từ cụm nếu intro. Chỉ gọi khi bản đồ có kích thước. */
+    function applyView(bounds, zoom, intro) {
+      if (introTimer) clearTimeout(introTimer);
+      if (intro) {
+        // Bắt đầu ở mức thu nhỏ (ghim đang chụm), rồi bay vào để cụm dãn ra.
+        map.setView(bounds.getCenter(), Math.max(zoom - INTRO_ZOOM_OUT, map.getMinZoom() || 0), { animate: false });
+        introTimer = setTimeout(function () {
+          introTimer = null;
+          if (isMapVisible(map)) map.flyToBounds(bounds, { padding: padding, maxZoom: zoom, duration: 1.2 });
+          else pendingView = { bounds: bounds, zoom: zoom, intro: false };
+        }, 350);
+      } else {
+        map.fitBounds(bounds, { padding: padding, maxZoom: zoom });
+      }
+    }
+
     map.on('zoomend', function () {
       if (map.getZoom() < burstZoom) collapseBurst();
       else relayoutBurst();
@@ -244,6 +287,10 @@
       var markers = cluster.getAllChildMarkers();
       var bounds = cluster.getBounds();
       var center = cluster.getLatLng();
+      if (!isMapVisible(map)) {
+        if (done) done();
+        return;
+      }
       var target = Math.min(map.getBoundsZoom(bounds, false, padding.multiplyBy(2)), zoomCap);
       if (target <= map.getZoom()) {
         burst(markers, center, done);
@@ -258,6 +305,8 @@
 
     function show(markers, showOptions) {
       if (introTimer) clearTimeout(introTimer);
+      introTimer = null;
+      pendingView = null;
       burstLayer.eachLayer(function (marker) { delete marker.__asteriaHome; });
       burstLayer.clearLayers();
       legLayer.clearLayers();
@@ -291,14 +340,13 @@
       }
       layer.addTo(map);
 
-      if (canCluster && showOptions && showOptions.intro) {
-        // Bắt đầu ở mức thu nhỏ (ghim đang chụm), rồi bay vào để cụm dãn ra.
-        map.setView(bounds.getCenter(), Math.max(zoom - INTRO_ZOOM_OUT, map.getMinZoom() || 0), { animate: false });
-        introTimer = setTimeout(function () {
-          map.flyToBounds(bounds, { padding: padding, maxZoom: zoom, duration: 1.2 });
-        }, 350);
+      var intro = !!(canCluster && showOptions && showOptions.intro);
+      if (isMapVisible(map)) {
+        applyView(bounds, zoom, intro);
       } else {
-        map.fitBounds(bounds, { padding: padding, maxZoom: zoom });
+        // Bản đồ đang ẩn: chỉ đặt tâm, căn khung khi bản đồ hiện ra.
+        map.setView(bounds.getCenter(), zoom, { animate: false });
+        pendingView = { bounds: bounds, zoom: zoom, intro: intro };
       }
     }
 
@@ -314,5 +362,7 @@
     return { show: show, reveal: reveal };
   }
 
-  window.AsteriaMapCluster = { create: create };
+  var api = { create: create, isValidLatLng: isValidLatLng };
+  if (typeof window !== 'undefined') window.AsteriaMapCluster = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
