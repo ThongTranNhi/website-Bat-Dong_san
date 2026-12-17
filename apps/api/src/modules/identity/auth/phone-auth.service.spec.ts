@@ -38,6 +38,7 @@ describe('PhoneAuthService', () => {
       const tokens = await services.phoneAuth.verifyRegistration(
         PHONE,
         services.sms.lastCodeFor(NORMALIZED_PHONE, 'REGISTER'),
+        PASSWORD,
         CLIENT,
       );
       expect(tokens.accessToken).toEqual(expect.any(String));
@@ -73,10 +74,55 @@ describe('PhoneAuthService', () => {
 
       expect(services.store.users.size).toBe(1);
       const code = services.sms.lastCodeFor(NORMALIZED_PHONE, 'REGISTER');
-      await services.phoneAuth.verifyRegistration(PHONE, code, CLIENT);
+      await services.phoneAuth.verifyRegistration(PHONE, code, NEW_PASSWORD, CLIENT);
       await expect(
         services.phoneAuth.loginWithPassword({ phone: PHONE, password: NEW_PASSWORD, remember: true }, CLIENT),
       ).resolves.toBeDefined();
+    });
+
+    it('người khác đăng ký đè số chưa xác minh: chủ số nhập mã không kích hoạt tài khoản với mật khẩu của kẻ đè', async () => {
+      const services = createIdentityServices();
+      await services.phoneAuth.register({ fullName: 'Chủ số', phone: PHONE, password: PASSWORD, email: null }, CLIENT);
+      services.clock.advanceMinutes(2);
+      // Kẻ tấn công không giữ số, chỉ biết số điện thoại: đăng ký đè bằng mật khẩu của mình.
+      await services.phoneAuth.register({ fullName: 'Kẻ đè', phone: PHONE, password: NEW_PASSWORD, email: null }, CLIENT);
+      const code = services.sms.lastCodeFor(NORMALIZED_PHONE, 'REGISTER');
+
+      // Chủ số nhập mã nhận được cùng mật khẩu của mình: bị từ chối, tài khoản vẫn chờ xác minh.
+      const error = await services.phoneAuth.verifyRegistration(PHONE, code, PASSWORD, CLIENT).catch((caught: unknown) => caught);
+      expect((error as AuthError).code).toBe('AUTH_INVALID_CREDENTIALS');
+      const pending = await services.users.findByNormalizedPhone(NORMALIZED_PHONE);
+      expect(pending?.status).toBe('PENDING_VERIFICATION');
+      expect(pending?.phoneVerifiedAt).toBeNull();
+      expect(services.audit.types()).toContain('OTP_VERIFICATION_FAILED');
+
+      // Kẻ đè không đăng nhập được (tài khoản chưa xác minh) và không có mã để kích hoạt.
+      const login = await services.phoneAuth
+        .loginWithPassword({ phone: PHONE, password: NEW_PASSWORD, remember: false }, CLIENT)
+        .catch((caught: unknown) => caught);
+      expect((login as AuthError).code).toBe('AUTH_PHONE_NOT_VERIFIED');
+
+      // Chủ số đăng ký lại bằng mật khẩu của mình rồi xác minh: thành công, mật khẩu của kẻ đè mất hiệu lực.
+      services.clock.advanceMinutes(2);
+      await services.phoneAuth.register({ fullName: 'Chủ số', phone: PHONE, password: PASSWORD, email: null }, CLIENT);
+      await services.phoneAuth.verifyRegistration(PHONE, services.sms.lastCodeFor(NORMALIZED_PHONE, 'REGISTER'), PASSWORD, CLIENT);
+      const stolen = await services.phoneAuth
+        .loginWithPassword({ phone: PHONE, password: NEW_PASSWORD, remember: false }, CLIENT)
+        .catch((caught: unknown) => caught);
+      expect((stolen as AuthError).code).toBe('AUTH_INVALID_CREDENTIALS');
+      await expect(
+        services.phoneAuth.loginWithPassword({ phone: PHONE, password: PASSWORD, remember: false }, CLIENT),
+      ).resolves.toBeDefined();
+    });
+
+    it('mật khẩu bị đổi giữa lúc kiểm tra và lúc kích hoạt: không kích hoạt (UPDATE có điều kiện)', async () => {
+      const services = createIdentityServices();
+      await services.phoneAuth.register({ fullName: 'Chủ số', phone: PHONE, password: PASSWORD, email: null }, CLIENT);
+      const user = await services.users.findByNormalizedPhone(NORMALIZED_PHONE);
+      expect(await services.users.activatePendingPhoneMember(user!.id, services.clock.now(), 'hash-khac')).toBe(false);
+      expect((await services.users.findById(user!.id))?.status).toBe('PENDING_VERIFICATION');
+      expect(await services.users.activatePendingPhoneMember(user!.id, services.clock.now(), user!.passwordHash)).toBe(true);
+      expect((await services.users.findById(user!.id))?.status).toBe('ACTIVE');
     });
 
     it('email đã thuộc tài khoản khác bị bỏ qua, không báo lỗi', async () => {

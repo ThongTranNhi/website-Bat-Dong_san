@@ -285,7 +285,8 @@ export function parseEnv(source: Record<string, string | undefined>): AppConfig 
     },
     sms: { provider: env.SMS_PROVIDER ?? (env.NODE_ENV === 'production' ? 'none' : 'log') },
     media: {
-      driver: env.MEDIA_STORAGE ?? (env.NODE_ENV === 'production' ? 'none' : 'local'),
+      // Không tự chọn kho lưu: phải khai báo MEDIA_STORAGE (supabase | local); thiếu thì upload báo 503.
+      driver: env.MEDIA_STORAGE ?? 'none',
       ...(env.MEDIA_STORAGE === 'supabase' && env.SUPABASE_URL && env.SUPABASE_SECRET_KEY
         ? {
             supabase: {

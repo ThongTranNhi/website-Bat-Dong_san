@@ -751,7 +751,7 @@
       html, body { overflow: auto; height: auto; }
       .map-search-layout { flex-direction: column-reverse; height: auto; }
       .srp-panel { width: 100%; min-width: 0; max-width: none; height: auto; border-right: none; }
-      .map-panel { width: 100%; height: 360px; }
+      .map-panel { width: 100%; height: 360px; flex: none; min-width: 0; } /* flex:1 (basis 0) làm bản đồ cao 0px khi xếp cột */
     }
 
     @media (max-width: 600px) {
@@ -817,7 +817,7 @@
       </a>
       <a class="action-text-link" href="/dang-nhap" data-auth-link>Đăng nhập</a>
       <span class="header-auth-sep" aria-hidden="true"></span>
-      <a class="action-text-link" href="index.html#contact">Đăng ký</a>
+      <a class="action-text-link" href="/dang-ky" data-auth-link>Đăng ký</a>
       <a class="header-cta-btn" href="index.html#group-consignment">Đăng tin</a>
       <button class="menu-button" type="button" aria-label="Mở menu" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
@@ -948,10 +948,19 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-  <script src="map-cluster.js?v=10"></script>
+  <script src="map-cluster.js?v=11"></script>
   <script src="catalog-data.js?v=80"></script>
-  <script src="catalog-api.js?v=1"></script>
+  <script src="catalog-api.js?v=3"></script>
   <script>
+    // Tin từ API do thành viên nhập (tiêu đề, mô tả...): escape mọi chuỗi trước khi ghép vào HTML (chống XSS).
+    // Chỉ dùng khi dựng HTML; popup chi tiết dùng textContent nên nhận item gốc.
+    const escapeHtml = (value) => String(value).replace(/[&<>"'`]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' })[ch]);
+    const escItem = (value) => {
+      if (typeof value === 'string') return escapeHtml(value);
+      if (Array.isArray(value)) return value.map(escItem);
+      if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, escItem(v)]));
+      return value;
+    };
     (function () {
       const params = new URLSearchParams(window.location.search);
       const catSlug = params.get('cat');
@@ -1034,7 +1043,11 @@
       function syncMapMarkers(items, intro) {
         if (!map || !markersLayer) return;
         const markers = [];
-        items.forEach(item => {
+        const isValid = window.AsteriaMapCluster ? window.AsteriaMapCluster.isValidLatLng : (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng);
+        const skipped = items.filter(item => !isValid(item.lat, item.lng)).map(item => item.id);
+        // Tin thiếu / sai toạ độ: không đặt ghim (không dùng toạ độ giả); tin vẫn hiện trong danh sách.
+        if (skipped.length) console.warn(`[bản đồ] Bỏ qua ${skipped.length} tin không có toạ độ hợp lệ:`, skipped);
+        items.filter(item => isValid(item.lat, item.lng)).map(escItem).forEach(item => {
           const icon = L.divIcon({
             className: '',
             html: `<div class="bds-map-pin" id="pin-${item.id}">${item.priceDisplay}</div>`,
@@ -1108,7 +1121,7 @@
           return;
         }
 
-        feedEl.innerHTML = filtered.map(item => {
+        feedEl.innerHTML = filtered.map(escItem).map(item => {
           const imgs = item.gallery || [item.photo];
           const isThree = imgs.length === 3;
           const galleryHtml = isThree

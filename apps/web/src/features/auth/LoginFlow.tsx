@@ -126,7 +126,7 @@ export function LoginFlow() {
             submit={(code) =>
               verify.purpose === 'LOGIN'
                 ? phoneAuthApi.loginWithOtp(phone.trim(), code, remember)
-                : phoneAuthApi.verifyRegistration(phone.trim(), code)
+                : phoneAuthApi.verifyRegistration(phone.trim(), code, password)
             }
             onVerified={(token) => finish(token as AccessToken)}
             onChangePhone={() => setVerify(null)}

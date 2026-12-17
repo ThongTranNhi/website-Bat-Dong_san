@@ -127,11 +127,25 @@ export class PhoneAuthService {
     return issued;
   }
 
-  /** Xác minh OTP đăng ký: kích hoạt tài khoản và đăng nhập luôn. */
-  async verifyRegistration(phone: string, code: string, client: ClientContext): Promise<IssuedTokens> {
+  /**
+   * Xác minh OTP đăng ký: kích hoạt tài khoản và đăng nhập luôn.
+   * Cần cả mã (chủ số) lẫn mật khẩu đang lưu (người đăng ký). Thiếu một trong hai thì không kích hoạt: người khác
+   * đăng ký đè số chưa xác minh (đổi mật khẩu) không chiếm được tài khoản khi chủ số nhập mã.
+   */
+  async verifyRegistration(phone: string, code: string, password: string, client: ClientContext): Promise<IssuedTokens> {
+    // Mã được kiểm tra trước để mọi lần đoán đều tính vào giới hạn 5 lượt của mã.
     const userId = await this.verifyOtp('REGISTER', phone, code, client);
+    const pending = await this.users.findById(userId);
+    const passwordHash = pending && this.isPendingPhone(pending) ? pending.passwordHash : null;
+    const passwordMatches = passwordHash
+      ? await this.hasher.verify(passwordHash, password)
+      : (await this.hasher.verifyAgainstDummy(password), false);
+    // Kích hoạt có điều kiện: mật khẩu không bị đổi giữa lúc kiểm tra và lúc kích hoạt (chặn race đăng ký đè).
     const now = this.clock.now();
-    await this.users.markPhoneVerified(userId, now);
+    if (!passwordMatches || !passwordHash || !(await this.users.activatePendingPhoneMember(userId, now, passwordHash))) {
+      await this.audit.record({ type: 'OTP_VERIFICATION_FAILED', userId, reason: 'REGISTER_PASSWORD_MISMATCH', ...client });
+      throw new AuthError('AUTH_INVALID_CREDENTIALS');
+    }
     await this.audit.record({ type: 'PHONE_VERIFIED', userId, ...client });
     return this.startSession(await this.requireActive(userId), client, true);
   }

@@ -4,7 +4,7 @@
  * Trang hiện tin tĩnh ngay; API lỗi, chậm hoặc rỗng thì giữ nguyên tin tĩnh.
  */
 (function () {
-  var TIMEOUT_MS = 4000;
+  var TIMEOUT_MS = 10000; // Database ở xa (vd. máy dev ↔ Supabase Tokyo) có thể cần vài giây cho nhiều trang dữ liệu.
   var PRICE_UNIT = 1e9; // giá trên trang quận tính bằng tỷ
 
   function apiBase() {
@@ -54,7 +54,10 @@
     return a.length === b.length && normalized(a) === normalized(b);
   }
 
-  /** Promise luôn resolve: danh sách tin từ API, hoặc null nếu API lỗi, chậm hoặc rỗng. */
+  /**
+   * Promise luôn resolve: danh sách tin từ API (có thể rỗng), hoặc null nếu API lỗi hoặc chậm.
+   * Danh sách rỗng vẫn là kết quả đúng: không quay về dữ liệu tĩnh, vì tin tĩnh có thể đã bị ẩn / hết hạn / đã bán.
+   */
   function load(district) {
     if (typeof fetch !== 'function') return Promise.resolve(null);
     var controller = typeof AbortController === 'function' ? new AbortController() : null;
@@ -70,7 +73,7 @@
       .then(function (body) {
         clearTimeout(timer);
         var items = (body && body.items) || [];
-        return items.length ? items.map(toItem) : null;
+        return items.map(toItem);
       })
       .catch(function () {
         clearTimeout(timer);

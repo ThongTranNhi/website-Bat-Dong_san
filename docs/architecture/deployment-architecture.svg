@@ -29,7 +29,7 @@
 <text x="864" y="312" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">PostgreSQL production</text>
 <text x="864" y="329" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">prisma migrate deploy (thủ công)</text>
 <text x="864" y="346" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">seed:website-* (chạy thử, rồi --apply)</text>
-<text x="864" y="363" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Kết nối SSL, RLS bật</text>
+<text x="864" y="363" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">SSL, RLS bật, quyền Data API thu hồi</text>
 <rect x="1230" y="266" width="330" height="150" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
 <text x="1244" y="290" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Hosting tĩnh dist/</text>
 <rect x="1437" y="276" width="113" height="18" rx="9" fill="#b45309"/><text x="1493.5" y="288.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>

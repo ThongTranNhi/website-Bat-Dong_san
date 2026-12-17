@@ -174,7 +174,7 @@ export function RegisterFlow() {
           phone={form.phone.trim()}
           purpose="REGISTER"
           resendAfterSeconds={resendAfter}
-          submit={(code) => phoneAuthApi.verifyRegistration(form.phone.trim(), code)}
+          submit={(code) => phoneAuthApi.verifyRegistration(form.phone.trim(), code, form.password)}
           onVerified={async (token) => {
             await session.signIn(token as AccessToken);
             setStep('done');

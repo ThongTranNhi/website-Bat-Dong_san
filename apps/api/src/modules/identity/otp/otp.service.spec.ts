@@ -72,6 +72,33 @@ describe('OtpService', () => {
     expect(await errorCode(otp.verify('LOGIN', PHONE, code))).toBe('OTP_INVALID');
   });
 
+  it('nhiều request song song không thử được quá 5 mã cho một lần gửi', async () => {
+    const { otp, issue, sms, store } = setup();
+    await issue();
+    const code = sms.lastCodeFor(PHONE);
+    const wrong = (offset: number) => ((Number(code) + offset) % 1_000_000).toString().padStart(6, '0');
+    // 20 mã sai cùng lúc, mã đúng gửi sau cùng: mọi request đều đã đọc mã trước khi lần sai nào được ghi.
+    const guesses = [...Array.from({ length: 20 }, (_, index) => wrong(index + 1)), code];
+    const results = await Promise.all(guesses.map((guess) => errorCode(otp.verify('LOGIN', PHONE, guess))));
+
+    expect(results.every((result) => result === 'OTP_INVALID')).toBe(true);
+    const [stored] = [...store.otpChallenges.values()];
+    expect(stored.attempts).toBe(5);
+    expect(stored.invalidatedAt).not.toBeNull();
+    expect(stored.consumedAt).toBeNull();
+  });
+
+  it('nhập đúng ở lượt thứ 5 vẫn được chấp nhận', async () => {
+    const { otp, issue, sms } = setup();
+    await issue();
+    const code = sms.lastCodeFor(PHONE);
+    const wrong = code === '000000' ? '111111' : '000000';
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      expect(await errorCode(otp.verify('LOGIN', PHONE, wrong))).toBe('OTP_INVALID');
+    }
+    expect(await otp.verify('LOGIN', PHONE, code)).toBe(USER_ID);
+  });
+
   it('mã mới làm mã cũ mất hiệu lực', async () => {
     const { otp, issue, sms, clock } = setup();
     await issue();
