@@ -122,6 +122,8 @@ export class PrismaShowcasesQuery extends ShowcasesQuery {
 
   async listCollection(collection: string): Promise<ShowcaseRecord[]> {
     const rows = await this.prisma.listingShowcase.findMany({
+      // Một câu SQL cho tin + revision đã duyệt (Supabase ở xa: tránh mỗi tầng quan hệ một lượt đi về).
+      relationLoadStrategy: 'join',
       where: {
         collection,
         isActive: true,

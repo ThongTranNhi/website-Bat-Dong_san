@@ -90,6 +90,7 @@ export class PrismaProjectsQuery extends ProjectsQuery {
 
   async listActive(): Promise<ProjectRecord[]> {
     const rows = await this.prisma.project.findMany({
+      relationLoadStrategy: 'join',
       where: { isActive: true },
       select: PROJECT_SELECT,
       orderBy: [
@@ -102,6 +103,7 @@ export class PrismaProjectsQuery extends ProjectsQuery {
 
   async findActiveBySlug(slug: string): Promise<ProjectRecord | null> {
     const row = await this.prisma.project.findFirst({
+      relationLoadStrategy: 'join',
       where: { slug, isActive: true },
       select: PROJECT_SELECT,
     });
