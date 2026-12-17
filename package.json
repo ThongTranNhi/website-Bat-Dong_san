@@ -11,7 +11,9 @@
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "test:website": "node --test \"tests/website/*.test.mjs\"",
+    "test:website:browser": "node tests/website/map-browser.mjs"
   },
   "devDependencies": {
     "turbo": "^2.0.0"
