@@ -20,7 +20,7 @@ const DEFAULT_AUTH_RATE_LIMITS = {
 };
 
 /**
- * OTP qua SMS và khóa đăng nhập. Hằng số (không qua biến môi trường) để mọi môi trường cùng chính sách;
+ * OTP (SMS và email) và khóa đăng nhập. Hằng số (không qua biến môi trường) để mọi môi trường cùng chính sách;
  * test có thể ghi đè qua AppConfig.
  */
 const DEFAULT_PHONE_AUTH = {
@@ -28,17 +28,39 @@ const DEFAULT_PHONE_AUTH = {
     ttlMinutes: 5,
     /** Khoảng cách tối thiểu giữa hai lần gửi mã tới cùng một số. */
     resendCooldownSeconds: 60,
-    /** Số mã tối đa gửi tới một số trong 1 giờ. */
+    /** Số mã tối đa gửi tới một số điện thoại / một email trong 1 giờ. */
     maxPerHour: 5,
+    /** Số mã tối đa cho một tài khoản trong 1 giờ (mọi kênh, mọi mục đích). */
+    maxPerUserPerHour: 10,
+    /** Số mã tối đa yêu cầu từ một IP trong 1 giờ (chống spam và tốn phí gửi). */
+    maxPerIpPerHour: 30,
     /** Nhập sai quá số lần này thì mã bị vô hiệu. */
     maxAttempts: 5,
+    /**
+     * Gửi email mã LOGIN / RESET_PASSWORD ở nền, trả lời ngay: thời gian phản hồi và lỗi nhà cung cấp / hết hạn mức
+     * không khác nhau giữa email có và không có tài khoản (chống dò tài khoản). Test đặt `false` để chạy tuần tự.
+     */
+    backgroundEmailForAnonymous: true,
   },
-  lockout: { maxFailedLogins: 5, lockMinutes: 15 },
+  /**
+   * Khóa mật khẩu sau nhiều lần sai. `failureFloorMs`: mọi lần đăng nhập thất bại trả lời sau ít nhất chừng này
+   * mili giây, để thời gian không lộ email / số có tài khoản (sai mật khẩu phải ghi bộ đếm vào database).
+   */
+  lockout: { maxFailedLogins: 5, lockMinutes: 15, failureFloorMs: 600 },
   /** Phiên khi không chọn "Ghi nhớ đăng nhập": cookie hết khi đóng trình duyệt, session tối đa 1 ngày. */
   shortSessionHours: 24,
 };
 
 export type SmsProvider = 'log' | 'none';
+/** `resend`: gửi thật qua Resend; `log`: ghi mã ra log (chỉ development/test); `none`: tắt gửi (fail closed). */
+export type EmailProvider = 'resend' | 'log' | 'none';
+
+/** Mặc định nằm dưới hạn mức gói miễn phí của Resend (100 email/ngày, 3.000 email/tháng), chừa biên an toàn. */
+const DEFAULT_EMAIL_DAILY_LIMIT = 90;
+const DEFAULT_EMAIL_MONTHLY_LIMIT = 2900;
+const DEFAULT_EMAIL_FROM_NAME = 'Asteria Property';
+/** Khóa API Resend có dạng re_xxx; chỉ kiểm tra tiền tố, không bao giờ in giá trị. */
+const RESEND_KEY_PATTERN = /^re_[A-Za-z0-9_]{8,200}$/;
 export type MediaStorageDriver = 'supabase' | 'local' | 'none';
 export type GeocodingProvider = 'nominatim' | 'none';
 
@@ -73,6 +95,12 @@ export interface AppConfig {
   };
   /** Bật `trust proxy` của Express khi API chạy sau Nginx, để lấy đúng IP client. */
   trustProxy: boolean;
+  /**
+   * Chế độ Business Demo (DEMO_MODE=true): đăng ký bằng mật khẩu, dùng được ngay không cần OTP; xác minh email / CCCD
+   * chỉ là quy trình minh họa, bắt buộc hoàn thành trước khi đăng tin. Không bao giờ đánh dấu email / số / danh tính
+   * là đã xác minh thật. Tắt (mặc định): các endpoint minh họa trả 404 và áp dụng xác thực thật.
+   */
+  demoMode: boolean;
   cors: { origins: string[] };
   swagger: { enabled: boolean };
   auth: {
@@ -82,8 +110,16 @@ export interface AppConfig {
     passwordResetTtlMinutes: number;
     cookieName: string;
     rateLimits: { credentials: RateLimit; refresh: RateLimit; publicForm: RateLimit };
-    otp: { ttlMinutes: number; resendCooldownSeconds: number; maxPerHour: number; maxAttempts: number };
-    lockout: { maxFailedLogins: number; lockMinutes: number };
+    otp: {
+      ttlMinutes: number;
+      resendCooldownSeconds: number;
+      maxPerHour: number;
+      maxPerUserPerHour: number;
+      maxPerIpPerHour: number;
+      maxAttempts: number;
+      backgroundEmailForAnonymous: boolean;
+    };
+    lockout: { maxFailedLogins: number; lockMinutes: number; failureFloorMs: number };
     shortSessionHours: number;
   };
   /**
@@ -91,6 +127,19 @@ export interface AppConfig {
    * `none` = chưa có nhà cung cấp, mọi yêu cầu gửi mã bị từ chối (fail closed).
    */
   sms: { provider: SmsProvider };
+  /**
+   * Gửi email (OTP, thông báo bảo mật). Khóa API chỉ nằm ở đây, không bao giờ ghi log.
+   * `dailyLimit` / `monthlyLimit`: số email tối đa server tự cho phép gửi, để không vượt gói miễn phí.
+   */
+  email: {
+    provider: EmailProvider;
+    resend?: { apiKey: string };
+    from: { address: string; name: string };
+    /** Địa chỉ hỗ trợ hiển thị trong email (không bắt buộc). */
+    supportAddress?: string;
+    dailyLimit: number;
+    monthlyLimit: number;
+  };
   /**
    * Lưu ảnh tin đăng. `supabase`: bucket riêng tư của Supabase Storage, đọc qua URL ký;
    * `local`: thư mục trên máy (chỉ development); `none`: tắt tải ảnh (fail closed).
@@ -119,6 +168,10 @@ export function parseDurationSeconds(value: string): number | null {
   return Number(match[1]) * DURATION_UNITS_IN_SECONDS[match[2] as keyof typeof DURATION_UNITS_IN_SECONDS];
 }
 
+/** Biến tùy chọn: chuỗi rỗng (ví dụ KEY="" chép từ .env.example) được coi như không đặt. */
+const optionalText = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (typeof value === 'string' && value.trim() === '' ? undefined : value), schema.optional());
+
 const booleanFlag = z.enum(['true', 'false']).transform((value) => value === 'true');
 
 const envSchema = z.object({
@@ -131,6 +184,7 @@ const envSchema = z.object({
   CORS_ORIGINS: z.string().optional(),
   SWAGGER_ENABLED: booleanFlag.optional(),
   TRUST_PROXY: booleanFlag.default(false),
+  DEMO_MODE: booleanFlag.default(false),
   JWT_ACCESS_SECRET: z.string({ error: 'bắt buộc' }).min(1, 'bắt buộc'),
   JWT_ACCESS_TTL: z
     .string()
@@ -153,6 +207,19 @@ const envSchema = z.object({
     .regex(/^[A-Za-z0-9_-]{1,64}$/, 'chỉ gồm chữ, số, "_" hoặc "-" (tối đa 64 ký tự)')
     .default('real_estate_refresh'),
   SMS_PROVIDER: z.enum(['log', 'none']).optional(),
+  EMAIL_PROVIDER: z.enum(['resend', 'log', 'none']).optional(),
+  RESEND_API_KEY: optionalText(z.string().min(1)),
+  EMAIL_FROM: optionalText(z.string().trim().max(254).pipe(z.email())),
+  EMAIL_FROM_NAME: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^[^<>"\r\n]+$/, 'không chứa ký tự < > " hoặc xuống dòng')
+    .default(DEFAULT_EMAIL_FROM_NAME),
+  EMAIL_SUPPORT_ADDRESS: optionalText(z.string().trim().max(254).pipe(z.email())),
+  EMAIL_DAILY_LIMIT: z.coerce.number().int().min(1).max(1_000_000).default(DEFAULT_EMAIL_DAILY_LIMIT),
+  EMAIL_MONTHLY_LIMIT: z.coerce.number().int().min(1).max(10_000_000).default(DEFAULT_EMAIL_MONTHLY_LIMIT),
   MEDIA_STORAGE: z.enum(['supabase', 'local', 'none']).optional(),
   MEDIA_LOCAL_DIR: z.string().min(1).optional(),
   SUPABASE_URL: z.url({ protocol: /^https?$/ }).optional(),
@@ -220,6 +287,28 @@ function findCrossFieldProblems(env: RawEnv): string[] {
     problems.push('SMS_PROVIDER: không được dùng "log" ở production');
   }
 
+  // Email: giống SMS, "log" ghi mã OTP ra log nên cấm ở production; "resend" cần khóa và địa chỉ gửi.
+  if (isProduction && env.EMAIL_PROVIDER === 'log') {
+    problems.push('EMAIL_PROVIDER: không được dùng "log" ở production');
+  }
+  if (env.EMAIL_PROVIDER === 'resend') {
+    if (!env.RESEND_API_KEY) {
+      problems.push('RESEND_API_KEY: bắt buộc khi EMAIL_PROVIDER=resend');
+    } else if (!RESEND_KEY_PATTERN.test(env.RESEND_API_KEY)) {
+      problems.push('RESEND_API_KEY: sai định dạng (khóa Resend bắt đầu bằng "re_")');
+    } else if (env.RESEND_API_KEY.includes(PLACEHOLDER_MARKER)) {
+      problems.push('RESEND_API_KEY: vẫn là giá trị mẫu');
+    }
+    if (!env.EMAIL_FROM) problems.push('EMAIL_FROM: bắt buộc khi EMAIL_PROVIDER=resend');
+    // Địa chỉ thử nghiệm của Resend chỉ gửi được tới chính chủ tài khoản Resend: không dùng cho người dùng thật.
+    if (isProduction && env.EMAIL_FROM?.toLowerCase().endsWith('@resend.dev')) {
+      problems.push('EMAIL_FROM: production cần domain đã xác minh trên Resend, không dùng @resend.dev');
+    }
+  }
+  if (env.EMAIL_DAILY_LIMIT > env.EMAIL_MONTHLY_LIMIT) {
+    problems.push('EMAIL_DAILY_LIMIT: không được lớn hơn EMAIL_MONTHLY_LIMIT');
+  }
+
   if (isProduction && env.MEDIA_STORAGE === 'local') {
     problems.push('MEDIA_STORAGE: không được dùng "local" ở production');
   }
@@ -263,6 +352,7 @@ export function parseEnv(source: Record<string, string | undefined>): AppConfig 
     nodeEnv: env.NODE_ENV,
     port: env.API_PORT,
     trustProxy: env.TRUST_PROXY,
+    demoMode: env.DEMO_MODE,
     database: {
       url: env.DATABASE_URL,
       sslCaPath: env.DATABASE_SSL_CA_PATH ? resolveFromAppRoot(env.DATABASE_SSL_CA_PATH) : undefined,
@@ -284,6 +374,14 @@ export function parseEnv(source: Record<string, string | undefined>): AppConfig 
       ...DEFAULT_PHONE_AUTH,
     },
     sms: { provider: env.SMS_PROVIDER ?? (env.NODE_ENV === 'production' ? 'none' : 'log') },
+    email: {
+      provider: env.EMAIL_PROVIDER ?? (env.NODE_ENV === 'production' ? 'none' : 'log'),
+      ...(env.EMAIL_PROVIDER === 'resend' && env.RESEND_API_KEY ? { resend: { apiKey: env.RESEND_API_KEY } } : {}),
+      from: { address: env.EMAIL_FROM ?? 'no-reply@localhost', name: env.EMAIL_FROM_NAME },
+      ...(env.EMAIL_SUPPORT_ADDRESS ? { supportAddress: env.EMAIL_SUPPORT_ADDRESS } : {}),
+      dailyLimit: env.EMAIL_DAILY_LIMIT,
+      monthlyLimit: env.EMAIL_MONTHLY_LIMIT,
+    },
     media: {
       // Không tự chọn kho lưu: phải khai báo MEDIA_STORAGE (supabase | local); thiếu thì upload báo 503.
       driver: env.MEDIA_STORAGE ?? 'none',

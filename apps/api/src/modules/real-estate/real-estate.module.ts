@@ -21,7 +21,10 @@ import { IdentityModule } from '../identity/index.js';
 import { CategoriesController } from './categories/categories.controller.js';
 import { CategoriesRepository } from './categories/categories.repository.js';
 import { PrismaCategoriesRepository } from './categories/prisma-categories.repository.js';
+import { AdminListingsController } from './listings/admin-listings.controller.js';
+import { AdminListingsQuery } from './listings/admin-listings.query.js';
 import { ListingsRepository } from './listings/listings.repository.js';
+import { PrismaAdminListingsQuery } from './listings/prisma-admin-listings.query.js';
 import { MemberListingsController } from './listings/member-listings.controller.js';
 import { MemberListingsService } from './listings/member-listings.service.js';
 import { PrismaListingsRepository } from './listings/prisma-listings.repository.js';
@@ -53,6 +56,7 @@ import { PrismaDistrictListingsQuery } from './district-pages/prisma-district-li
 @Module({
   imports: [IdentityModule],
   controllers: [
+    AdminListingsController,
     CategoriesController,
     LocationsController,
     PublicListingsController,
@@ -71,6 +75,7 @@ import { PrismaDistrictListingsQuery } from './district-pages/prisma-district-li
     { provide: ListingsRepository, useClass: PrismaListingsRepository },
     { provide: PublicListingsQuery, useClass: PrismaPublicListingsQuery },
     { provide: ModerationRepository, useClass: PrismaModerationRepository },
+    { provide: AdminListingsQuery, useClass: PrismaAdminListingsQuery },
     { provide: ProjectsQuery, useClass: PrismaProjectsQuery },
     { provide: ShowcasesQuery, useClass: PrismaShowcasesQuery },
     {

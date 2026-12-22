@@ -124,7 +124,10 @@ describe('Identity/Auth (e2e)', () => {
       expect(response.status).toBe(200);
       const body = (await response.json()) as Record<string, unknown>;
       expect(Object.keys(body).sort()).toEqual([
+        'createdAt',
         'deletionRequestedAt',
+        'demoEmailVerifiedAt',
+        'demoIdentityVerifiedAt',
         'displayName',
         'email',
         'emailVerifiedAt',
@@ -132,8 +135,10 @@ describe('Identity/Auth (e2e)', () => {
         'phone',
         'phoneVerifiedAt',
         'role',
+        'status',
       ]);
-      expect(body).toMatchObject({ email: 'me@example.test', role: 'MEMBER', displayName: 'Thành viên' });
+      // Không có hash mật khẩu, bộ đếm khóa, permission hay cờ demoRegisteredAt nội bộ.
+      expect(body).toMatchObject({ email: 'me@example.test', role: 'MEMBER', displayName: 'Thành viên', status: 'ACTIVE' });
     });
 
     it('thiếu JWT trả 401; JWT hỏng trả 401', async () => {

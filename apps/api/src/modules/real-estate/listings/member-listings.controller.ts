@@ -11,7 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { type AuthContext, CurrentAuth, Roles } from '../../identity/index.js';
+import { type AuthContext, CurrentAuth, RequireDemoVerification, Roles } from '../../identity/index.js';
 import type { Page } from '../shared/listing-types.js';
 import { uuidParamSchema } from '../shared/pagination.js';
 import {
@@ -40,7 +40,11 @@ export class MemberListingsController {
   ) {}
 
   @Post()
-  @ApiOperation({ summary: 'Tạo bản nháp (property + listing + revision 1)' })
+  @RequireDemoVerification()
+  @ApiOperation({
+    summary: 'Tạo bản nháp (property + listing + revision 1)',
+    description: 'DEMO_MODE: cần hoàn thành xác minh email + CCCD minh họa (403 DEMO_VERIFICATION_REQUIRED).',
+  })
   create(
     @CurrentAuth() auth: AuthContext,
     @Body({ schema: createListingBodySchema }) body: CreateListingBody,
@@ -85,8 +89,12 @@ export class MemberListingsController {
   }
 
   @Post(':listingId/submit')
+  @RequireDemoVerification()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Gửi revision đang soạn đi kiểm duyệt' })
+  @ApiOperation({
+    summary: 'Gửi revision đang soạn đi kiểm duyệt',
+    description: 'DEMO_MODE: cần hoàn thành xác minh email + CCCD minh họa (403 DEMO_VERIFICATION_REQUIRED).',
+  })
   submit(
     @CurrentAuth() auth: AuthContext,
     @Param('listingId', { schema: uuidParamSchema }) listingId: string,

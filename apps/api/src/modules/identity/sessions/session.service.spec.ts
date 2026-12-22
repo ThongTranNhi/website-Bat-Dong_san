@@ -16,7 +16,7 @@ async function expectAuthError(promise: Promise<unknown>, code: string) {
 
 async function loginMember(services: IdentityServices, email = 'member@example.test') {
   await registerVerifiedMember(services, email);
-  return services.login.login({ email, password: PASSWORD }, CLIENT);
+  return services.login.login({ identifier: email, password: PASSWORD }, CLIENT);
 }
 
 describe('SessionService', () => {
@@ -85,7 +85,7 @@ describe('SessionService', () => {
     it('logout-all thu hồi mọi session của user, không ảnh hưởng user khác', async () => {
       const services = createIdentityServices();
       const firstDevice = await loginMember(services);
-      const secondDevice = await services.login.login({ email: 'member@example.test', password: PASSWORD }, CLIENT);
+      const secondDevice = await services.login.login({ identifier: 'member@example.test', password: PASSWORD }, CLIENT);
       const other = await loginMember(services, 'other@example.test');
       const user = await services.users.findByNormalizedEmail('member@example.test');
 
@@ -102,7 +102,7 @@ describe('SessionService', () => {
     it('liệt kê session đang hoạt động của chính user, đánh dấu session hiện tại, không lộ hash/IP', async () => {
       const services = createIdentityServices();
       const current = await loginMember(services);
-      await services.login.login({ email: 'member@example.test', password: PASSWORD }, CLIENT);
+      await services.login.login({ identifier: 'member@example.test', password: PASSWORD }, CLIENT);
       const user = await services.users.findByNormalizedEmail('member@example.test');
 
       const sessions = await services.sessionService.list(user!.id, current.sessionId);

@@ -18,7 +18,7 @@ async function expectAuthError(promise: Promise<unknown>, code: string) {
 async function setup() {
   const services = createIdentityServices();
   await registerVerifiedMember(services);
-  const login = await services.login.login({ email: 'member@example.test', password: PASSWORD }, CLIENT);
+  const login = await services.login.login({ identifier: 'member@example.test', password: PASSWORD }, CLIENT);
   const authentication = new AuthenticationService(services.accessTokens, services.sessions, services.users, services.clock);
   return { services, login, authentication };
 }
@@ -47,7 +47,7 @@ describe('AuthenticationService', () => {
   it('từ chối token có sid không thuộc về sub', async () => {
     const { services, authentication } = await setup();
     await registerVerifiedMember(services, 'other@example.test');
-    const other = await services.login.login({ email: 'other@example.test', password: PASSWORD }, CLIENT);
+    const other = await services.login.login({ identifier: 'other@example.test', password: PASSWORD }, CLIENT);
     const member = await services.users.findByNormalizedEmail('member@example.test');
 
     const forged = await services.accessTokens.sign({ userId: member!.id, sessionId: other.sessionId, role: 'MEMBER' });

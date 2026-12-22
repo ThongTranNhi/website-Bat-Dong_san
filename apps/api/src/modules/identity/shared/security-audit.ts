@@ -18,7 +18,12 @@ export type SecurityEventType =
   | 'PASSWORD_CHANGED'
   | 'PHONE_CHANGED'
   | 'PROFILE_UPDATED'
-  | 'ACCOUNT_DELETION_REQUESTED';
+  | 'ACCOUNT_DELETION_REQUESTED'
+  /** Business Demo: hoàn thành một bước xác minh MINH HỌA (reason EMAIL | IDENTITY). */
+  | 'DEMO_VERIFICATION_COMPLETED'
+  /** Quản trị khóa tài khoản (userId = tài khoản bị khóa, reason = mã lý do; actorId = người thao tác). */
+  | 'ACCOUNT_SUSPENDED'
+  | 'ACCOUNT_REACTIVATED';
 
 /**
  * Sự kiện bảo mật. Kiểu dữ liệu cố ý không có chỗ cho password, token, hash, header hay cookie.
@@ -31,6 +36,8 @@ export interface SecurityEvent {
   ipAddress?: string | null;
   userAgent?: string | null;
   reason?: string;
+  /** Nhân viên thực hiện thao tác quản trị (khác userId). */
+  actorId?: string;
 }
 
 /** Port ghi audit. Sẽ chuyển sang module platform/audit-logs khi module đó được xây dựng. */

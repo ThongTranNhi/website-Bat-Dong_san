@@ -1,19 +1,18 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { APP_CONFIG } from '../../../config/app-config.token.js';
-import type { AppConfig } from '../../../config/env.js';
 import type { OtpPurpose } from '../otp/otp-challenges.repository.js';
 import { type OtpIssued, OtpService } from '../otp/otp.service.js';
-import { type IssuedTokens, SessionService } from '../sessions/session.service.js';
+import type { IssuedTokens } from '../sessions/session.service.js';
 import type { ClientContext } from '../sessions/session.types.js';
 import { SessionsRepository } from '../sessions/sessions.repository.js';
 import { AuthError } from '../shared/auth-error.js';
-import { addMinutes, Clock } from '../shared/clock.js';
+import { Clock } from '../shared/clock.js';
 import { PasswordHasher } from '../shared/password-hasher.js';
 import { SecurityAuditLog } from '../shared/security-audit.js';
 import { normalizeEmail } from '../users/normalize-email.js';
 import { normalizePhone } from '../users/normalize-phone.js';
 import type { UserAccount } from '../users/user.types.js';
 import { type PhoneMemberInput, UsersRepository } from '../users/users.repository.js';
+import { LoginService } from './login.service.js';
 
 export interface PhoneRegistrationInput {
   fullName: string;
@@ -53,12 +52,11 @@ export class PhoneAuthService {
   constructor(
     @Inject(UsersRepository) private readonly users: UsersRepository,
     @Inject(SessionsRepository) private readonly sessionRecords: SessionsRepository,
-    @Inject(SessionService) private readonly sessions: SessionService,
+    @Inject(LoginService) private readonly passwordLogin: LoginService,
     @Inject(OtpService) private readonly otp: OtpService,
     @Inject(PasswordHasher) private readonly hasher: PasswordHasher,
     @Inject(SecurityAuditLog) private readonly audit: SecurityAuditLog,
     @Inject(Clock) private readonly clock: Clock,
-    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   /**
@@ -113,8 +111,10 @@ export class PhoneAuthService {
   async sendOtp(purpose: PublicOtpPurpose, phone: string, client: ClientContext): Promise<OtpIssued> {
     const normalizedPhone = requirePhone(phone);
     const user = await this.users.findByNormalizedPhone(normalizedPhone);
+    // Đăng nhập / đặt lại mật khẩu qua SMS chỉ cho số ĐÃ xác minh: tài khoản đăng ký bằng email có số liên hệ
+    // chưa xác minh, nên người giữ số đó không được nhận mã để chiếm tài khoản.
     const eligible =
-      user !== null && (purpose === 'REGISTER' ? this.isPendingPhone(user) : user.status === 'ACTIVE');
+      user !== null && (purpose === 'REGISTER' ? this.isPendingPhone(user) : this.canUseSmsCode(user));
 
     const issued = await this.otp.issue({
       purpose,
@@ -150,43 +150,21 @@ export class PhoneAuthService {
     return this.startSession(await this.requireActive(userId), client, true);
   }
 
+  /** Số điện thoại + mật khẩu: cùng chính sách khóa với đăng nhập bằng email (LoginService). */
   async loginWithPassword(input: PhonePasswordLogin, client: ClientContext): Promise<IssuedTokens> {
-    const normalizedPhone = normalizePhone(input.phone);
-    const user = normalizedPhone ? await this.users.findByNormalizedPhone(normalizedPhone) : null;
-    const now = this.clock.now();
-
-    if (!user) {
-      await this.hasher.verifyAgainstDummy(input.password);
-      await this.audit.record({ type: 'LOGIN_FAILED', reason: 'UNKNOWN_PHONE', ...client });
-      throw new AuthError('AUTH_INVALID_CREDENTIALS');
-    }
-    // Đang bị khóa: phản hồi giống sai mật khẩu (không tiết lộ), kể cả khi mật khẩu đúng.
-    if (user.lockedUntil && user.lockedUntil > now) {
-      await this.hasher.verifyAgainstDummy(input.password);
-      await this.audit.record({ type: 'LOGIN_FAILED', userId: user.id, reason: 'LOCKED', ...client });
-      throw new AuthError('AUTH_INVALID_CREDENTIALS');
-    }
-    if (!(await this.hasher.verify(user.passwordHash, input.password))) {
-      const { maxFailedLogins, lockMinutes } = this.config.auth.lockout;
-      const locked = await this.users.recordFailedLogin(user.id, maxFailedLogins, addMinutes(now, lockMinutes));
-      await this.audit.record({ type: locked ? 'LOGIN_LOCKED' : 'LOGIN_FAILED', userId: user.id, reason: 'WRONG_PASSWORD', ...client });
-      throw new AuthError('AUTH_INVALID_CREDENTIALS');
-    }
-    if (user.status === 'PENDING_VERIFICATION') throw new AuthError('AUTH_PHONE_NOT_VERIFIED');
-    if (user.status !== 'ACTIVE') throw new AuthError('AUTH_ACCOUNT_DISABLED');
-
-    return this.startSession(user, client, input.remember);
+    return this.passwordLogin.login({ identifier: input.phone, password: input.password, remember: input.remember }, client);
   }
 
   /** Đăng nhập bằng OTP; vẫn dùng được khi đăng nhập bằng mật khẩu đang bị khóa tạm. */
   async loginWithOtp(input: PhoneOtpLogin, client: ClientContext): Promise<IssuedTokens> {
     const userId = await this.verifyOtp('LOGIN', input.phone, input.code, client);
-    return this.startSession(await this.requireActive(userId), client, input.remember);
+    return this.startSession(await this.requireVerifiedPhone(userId, input.phone), client, input.remember);
   }
 
   /** Đặt lại mật khẩu bằng OTP; thu hồi mọi phiên, không tự đăng nhập. */
   async resetPassword(phone: string, code: string, newPassword: string, client: ClientContext): Promise<void> {
     const userId = await this.verifyOtp('RESET_PASSWORD', phone, code, client);
+    await this.requireVerifiedPhone(userId, phone);
     await this.users.updatePassword(userId, await this.hasher.hash(newPassword));
     await this.sessionRecords.revokeAllForUser(userId, 'PASSWORD_RESET', this.clock.now());
     await this.audit.record({ type: 'PASSWORD_RESET_COMPLETED', userId, ...client });
@@ -208,10 +186,18 @@ export class PhoneAuthService {
   }
 
   private async startSession(user: UserAccount, client: ClientContext, remember: boolean): Promise<IssuedTokens> {
-    const tokens = await this.sessions.issue(user, client, { remember });
-    await this.users.recordLogin(user.id, this.clock.now());
-    await this.audit.record({ type: 'LOGIN_SUCCEEDED', userId: user.id, sessionId: tokens.sessionId, ...client });
-    return tokens;
+    return this.passwordLogin.startSession(user, client, remember);
+  }
+
+  /** Tài khoản của mã phải còn hoạt động, đúng số nhận mã và số đã xác minh. */
+  private async requireVerifiedPhone(userId: string, phone: string): Promise<UserAccount> {
+    const user = await this.requireActive(userId);
+    if (!this.canUseSmsCode(user) || user.normalizedPhone !== requirePhone(phone)) throw new AuthError('OTP_INVALID');
+    return user;
+  }
+
+  private canUseSmsCode(user: UserAccount): boolean {
+    return user.status === 'ACTIVE' && user.normalizedPhone !== null && user.phoneVerifiedAt !== null;
   }
 
   private isPendingPhone(user: UserAccount): boolean {

@@ -7,6 +7,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { CrmModule } from './modules/crm/crm.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { HealthModule } from './modules/platform/health/health.module.js';
+import { ReportsModule } from './modules/platform/reports/reports.module.js';
 import { RealEstateModule } from './modules/real-estate/real-estate.module.js';
 
 // Module gốc: các bounded context trong src/modules/* (identity, real-estate,
@@ -18,7 +19,7 @@ export class AppModule {
     return {
       module: AppModule,
       global: true,
-      imports: [DatabaseModule, HealthModule, IdentityModule, RealEstateModule, CrmModule],
+      imports: [DatabaseModule, HealthModule, IdentityModule, RealEstateModule, CrmModule, ReportsModule],
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: APP_FILTER, useClass: AllExceptionsFilter },

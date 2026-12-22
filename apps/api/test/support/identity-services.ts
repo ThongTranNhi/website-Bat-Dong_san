@@ -1,5 +1,9 @@
 import { JwtService } from '@nestjs/jwt';
+import { EmailAuthService } from '../../src/modules/identity/auth/email-auth.service.js';
 import { LoginService } from '../../src/modules/identity/auth/login.service.js';
+import { EmailQuota } from '../../src/modules/identity/email/email-quota.js';
+import { QuotaGuardedEmailSender } from '../../src/modules/identity/email/quota-guarded-email-sender.js';
+import { SecurityNotifier } from '../../src/modules/identity/email/security-notifier.js';
 import { RegistrationService } from '../../src/modules/identity/auth/registration.service.js';
 import { PhoneAuthService } from '../../src/modules/identity/auth/phone-auth.service.js';
 import { OtpService } from '../../src/modules/identity/otp/otp.service.js';
@@ -13,25 +17,32 @@ import { createTestConfig } from '../test-config.js';
 import { createIdentityFakes } from './identity-fakes.js';
 
 /** Dựng toàn bộ service Identity trên các fake in-memory, không cần Nest hay database. */
-export function createIdentityServices() {
+export function createIdentityServices(configOverrides: Parameters<typeof createTestConfig>[0] = {}) {
   const fakes = createIdentityFakes();
-  const config = createTestConfig();
+  const config = createTestConfig(configOverrides);
   const hasher = new Argon2PasswordHasher();
   const accessTokens = new AccessTokenService(new JwtService(), config.auth.jwt);
 
   const sessions = new SessionService(fakes.sessions, fakes.users, accessTokens, fakes.audit, fakes.clock, config);
-  const otp = new OtpService(fakes.otpChallenges, fakes.sms, fakes.clock, config);
+  // Email đi qua lớp hạn mức như ở runtime; FakeEmailSender ghi lại email thay vì gửi.
+  const emailQuota = new EmailQuota(fakes.emailDeliveries, fakes.clock, config);
+  const emailSender = new QuotaGuardedEmailSender(fakes.email, emailQuota);
+  const notifier = new SecurityNotifier(emailSender, fakes.clock);
+  const otp = new OtpService(fakes.otpChallenges, fakes.sms, emailSender, emailQuota, fakes.clock, config);
+  const login = new LoginService(fakes.users, hasher, sessions, fakes.audit, fakes.clock, config);
   return {
     otp,
-    phoneAuth: new PhoneAuthService(fakes.users, fakes.sessions, sessions, otp, hasher, fakes.audit, fakes.clock, config),
-    account: new AccountService(fakes.users, fakes.sessions, otp, hasher, fakes.audit, fakes.clock),
+    phoneAuth: new PhoneAuthService(fakes.users, fakes.sessions, login, otp, hasher, fakes.audit, fakes.clock),
+    emailAuth: new EmailAuthService(fakes.users, fakes.sessions, login, otp, hasher, notifier, fakes.audit, fakes.clock, config),
+    account: new AccountService(fakes.users, fakes.sessions, otp, hasher, fakes.audit, fakes.clock, notifier, config),
+    emailQuota,
     ...fakes,
     config,
     hasher,
     accessTokens,
     sessionService: sessions,
     registration: new RegistrationService(fakes.users, hasher, fakes.email, fakes.audit, fakes.clock, config),
-    login: new LoginService(fakes.users, hasher, sessions, fakes.audit, fakes.clock),
+    login,
     emailVerification: new EmailVerificationService(
       fakes.users,
       fakes.verificationTokens,

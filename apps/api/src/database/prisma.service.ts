@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Inject, Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { APP_CONFIG } from '../config/app-config.token.js';
 import { buildPgPoolConfig } from '../config/database-url.js';
@@ -13,7 +13,7 @@ import { PrismaClient } from '../generated/prisma/client.js';
  * Không chạy migration ở đây; migration chỉ chạy bằng Prisma CLI.
  */
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleDestroy {
+export class PrismaService extends PrismaClient implements OnApplicationShutdown {
   constructor(@Inject(APP_CONFIG) config: AppConfig) {
     const { url, sslCaPath } = config.database;
     // sslCaPath đã được chuẩn hóa thành đường dẫn tuyệt đối khi kiểm tra biến môi trường.
@@ -21,7 +21,11 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
     super({ adapter: new PrismaPg(buildPgPoolConfig(url, caCertificate)) });
   }
 
-  async onModuleDestroy(): Promise<void> {
+  /**
+   * Đóng kết nối ở bước cuối cùng khi tắt (sau `beforeApplicationShutdown`): việc nền còn dở, như ghi trạng thái mã OTP
+   * sau khi gửi email (OtpService), vẫn dùng được database.
+   */
+  async onApplicationShutdown(): Promise<void> {
     await this.$disconnect();
   }
 }

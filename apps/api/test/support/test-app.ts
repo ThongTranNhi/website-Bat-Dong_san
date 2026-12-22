@@ -7,6 +7,7 @@ import { RolesRepository } from '../../src/modules/identity/roles/roles.reposito
 import { SessionsRepository } from '../../src/modules/identity/sessions/sessions.repository.js';
 import { Clock } from '../../src/modules/identity/shared/clock.js';
 import { EmailSender } from '../../src/modules/identity/shared/email-sender.js';
+import { EmailDeliveriesRepository } from '../../src/modules/identity/email/email-deliveries.repository.js';
 import { SmsSender } from '../../src/modules/identity/shared/sms-sender.js';
 import { OtpChallengesRepository } from '../../src/modules/identity/otp/otp-challenges.repository.js';
 import { SecurityAuditLog } from '../../src/modules/identity/shared/security-audit.js';
@@ -33,6 +34,9 @@ import { InMemoryLeadsRepository } from './crm-fakes.js';
 import { createIdentityFakes } from './identity-fakes.js';
 import { InMemoryProjectsQuery } from './project-fakes.js';
 import { createRealEstateFakes } from './real-estate-fakes.js';
+import { AdminOverviewQuery } from '../../src/modules/platform/reports/admin-overview.query.js';
+import { FakeAdminOverviewQuery } from './report-fakes.js';
+import { AdminListingsQuery } from '../../src/modules/real-estate/listings/admin-listings.query.js';
 import { InMemoryShowcasesQuery } from './showcase-fakes.js';
 import { InMemoryDistrictListingsQuery } from './district-fakes.js';
 
@@ -51,6 +55,7 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
   const config = createTestConfig(configOverrides);
   const fakes = createIdentityFakes();
   const realEstate = createRealEstateFakes(() => fakes.clock.now());
+  const adminOverview = new FakeAdminOverviewQuery();
   const databaseHealth = new FakeDatabaseHealth();
   const leads = new InMemoryLeadsRepository(fakes.clock);
   const projects = new InMemoryProjectsQuery();
@@ -72,6 +77,8 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
     .useValue(fakes.roles)
     .overrideProvider(EmailSender)
     .useValue(fakes.email)
+    .overrideProvider(EmailDeliveriesRepository)
+    .useValue(fakes.emailDeliveries)
     .overrideProvider(SmsSender)
     .useValue(fakes.sms)
     .overrideProvider(OtpChallengesRepository)
@@ -90,6 +97,10 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
     .useValue(realEstate.publicListings)
     .overrideProvider(ModerationRepository)
     .useValue(realEstate.moderation)
+    .overrideProvider(AdminOverviewQuery)
+    .useValue(adminOverview)
+    .overrideProvider(AdminListingsQuery)
+    .useValue(realEstate.adminListings)
     .overrideProvider(MediaRepository)
     .useValue(realEstate.media)
     .overrideProvider(MediaStorage)
@@ -111,7 +122,7 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
   await app.listen(0, '127.0.0.1');
   const baseUrl = (await app.getUrl()).replace('[::1]', '127.0.0.1');
 
-  return { app, baseUrl, config, fakes, realEstate, leads, projects, showcases, districtListings, databaseHealth };
+  return { app, baseUrl, config, fakes, realEstate, adminOverview, leads, projects, showcases, districtListings, databaseHealth };
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;

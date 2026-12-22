@@ -65,7 +65,7 @@ export class InMemoryProjectsQuery extends ProjectsQuery {
             (b.homepageOrder ?? Number.MAX_SAFE_INTEGER) ||
           a.slug.localeCompare(b.slug),
       )
-      .map(InMemoryProjectsQuery.view);
+      .map((project) => InMemoryProjectsQuery.view(project));
   }
 
   async findActiveBySlug(slug: string): Promise<ProjectRecord | null> {

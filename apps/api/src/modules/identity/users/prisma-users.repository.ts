@@ -2,8 +2,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../database/prisma.service.js';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { isRoleCode, PUBLIC_REGISTRATION_ROLE } from '../roles/role-codes.js';
-import type { UserAccount } from './user.types.js';
+import type { DemoVerificationStep, UserAccount, UserStatus } from './user.types.js';
 import {
+  type AdminUserQuery,
+  type EmailAddress,
+  type EmailMemberInput,
   type NewPendingMember,
   type PhoneMemberInput,
   type ProfileChanges,
@@ -34,6 +37,10 @@ function toUserAccount(user: UserWithRelations): UserAccount {
     emailVerifiedAt: user.emailVerifiedAt,
     phoneVerifiedAt: user.phoneVerifiedAt,
     lastLoginAt: user.lastLoginAt,
+    createdAt: user.createdAt,
+    demoRegisteredAt: user.demoRegisteredAt,
+    demoEmailVerifiedAt: user.demoEmailVerifiedAt,
+    demoIdentityVerifiedAt: user.demoIdentityVerifiedAt,
     failedLoginCount: user.failedLoginCount,
     lockedUntil: user.lockedUntil,
     displayName: user.profile?.displayName ?? '',
@@ -45,11 +52,37 @@ function toUserAccount(user: UserWithRelations): UserAccount {
   };
 }
 
+/** Tài khoản còn chờ xác minh, chưa xác minh email lẫn số điện thoại: mới được ghi đè khi đăng ký lại. */
+const PENDING_UNVERIFIED = {
+  status: 'PENDING_VERIFICATION',
+  emailVerifiedAt: null,
+  phoneVerifiedAt: null,
+  deletedAt: null,
+} satisfies Prisma.UserWhereInput;
+
 function isUniqueViolation(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 }
 
 /** Lỗi trùng có liên quan tới cột chứa `fragment` (ví dụ "email", "phone")? */
+/** Đánh dấu "từ chối" để ROLLBACK transaction nhận email; không phải lỗi hệ thống. */
+const CLAIM_REJECTED = Symbol('claim-rejected');
+
+/**
+ * Gỡ `normalizedEmail` khỏi tài khoản KHÁC đang giữ nó ở trạng thái CHƯA xác minh. Chỉ gọi khi người nhận email đã
+ * chứng minh sở hữu (nhập đúng mã gửi tới email). Không gỡ nếu email đã xác minh ở đó, hoặc nếu đó là định danh duy nhất
+ * của tài khoản kia (users_has_identifier_chk). `true` = email đã trống (hoặc vốn trống / đã thuộc chính `exceptUserId`).
+ */
+async function releaseUnverifiedEmail(tx: Prisma.TransactionClient, normalizedEmail: string, exceptUserId: string): Promise<boolean> {
+  const holder = await tx.user.findUnique({ where: { normalizedEmail }, select: { id: true } });
+  if (!holder || holder.id === exceptUserId) return true;
+  const { count } = await tx.user.updateMany({
+    where: { id: holder.id, normalizedEmail, emailVerifiedAt: null, normalizedPhone: { not: null } },
+    data: { email: null, normalizedEmail: null },
+  });
+  return count === 1;
+}
+
 function violatesUnique(error: unknown, fragment: string): boolean {
   if (!isUniqueViolation(error)) return false;
   const target = (error as Prisma.PrismaClientKnownRequestError).meta?.target;
@@ -70,6 +103,41 @@ export class PrismaUsersRepository extends UsersRepository {
       include: USER_INCLUDE,
     });
     return user ? toUserAccount(user) : null;
+  }
+
+  async listForAdmin(query: AdminUserQuery): Promise<{ items: UserAccount[]; total: number }> {
+    const q = query.q?.trim();
+    const digits = q?.replace(/\D/g, '');
+    const where: Prisma.UserWhereInput = {
+      deletedAt: null,
+      ...(query.status ? { status: query.status } : {}),
+      ...(query.role ? { roles: { some: { role: { code: query.role } } } } : {}),
+      ...(q
+        ? {
+            OR: [
+              { normalizedEmail: { contains: q.toLowerCase() } },
+              { profile: { displayName: { contains: q, mode: 'insensitive' } } },
+              ...(digits && digits.length >= 3 ? [{ normalizedPhone: { contains: digits.replace(/^0/, '') } }] : []),
+            ],
+          }
+        : {}),
+    };
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.user.findMany({
+        where,
+        include: USER_INCLUDE,
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+      }),
+      this.prisma.user.count({ where }),
+    ]);
+    return { items: rows.map(toUserAccount), total };
+  }
+
+  async setStatus(userId: string, from: UserStatus, to: UserStatus): Promise<boolean> {
+    const { count } = await this.prisma.user.updateMany({ where: { id: userId, status: from, deletedAt: null }, data: { status: to } });
+    return count === 1;
   }
 
   async findById(id: string): Promise<UserAccount | null> {
@@ -171,6 +239,121 @@ export class PrismaUsersRepository extends UsersRepository {
     return count === 1;
   }
 
+  async createPendingEmailMember(input: EmailMemberInput): Promise<UserAccount | null> {
+    try {
+      const user = await this.prisma.$transaction(async (tx) => {
+        const memberRole = await tx.role.findUniqueOrThrow({ where: { code: PUBLIC_REGISTRATION_ROLE } });
+        return tx.user.create({
+          data: {
+            email: input.email,
+            normalizedEmail: input.normalizedEmail,
+            phone: input.phone,
+            normalizedPhone: input.normalizedPhone,
+            passwordHash: input.passwordHash,
+            status: 'PENDING_VERIFICATION',
+            profile: { create: { displayName: input.displayName } },
+            roles: { create: { roleId: memberRole.id } },
+          },
+          include: USER_INCLUDE,
+        });
+      });
+      return toUserAccount(user);
+    } catch (error) {
+      if (isUniqueViolation(error)) return null;
+      throw error;
+    }
+  }
+
+  async replacePendingMember(userId: string, input: EmailMemberInput): Promise<boolean> {
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const { count } = await tx.user.updateMany({
+          where: { ...PENDING_UNVERIFIED, id: userId },
+          data: {
+            email: input.email,
+            normalizedEmail: input.normalizedEmail,
+            phone: input.phone,
+            normalizedPhone: input.normalizedPhone,
+            passwordHash: input.passwordHash,
+          },
+        });
+        if (count === 0) return false;
+        await tx.profile.update({ where: { userId }, data: { displayName: input.displayName } });
+        return true;
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) return false;
+      throw error;
+    }
+  }
+
+  async activatePendingEmailMember(userId: string, at: Date, expectedPasswordHash: string, claim?: EmailAddress): Promise<boolean> {
+    if (!claim) {
+      const { count } = await this.prisma.user.updateMany({
+        where: { ...PENDING_UNVERIFIED, id: userId, passwordHash: expectedPasswordHash, normalizedEmail: { not: null } },
+        data: { emailVerifiedAt: at, status: 'ACTIVE' },
+      });
+      return count === 1;
+    }
+    return this.inClaimTransaction(async (tx) => {
+      if (!(await releaseUnverifiedEmail(tx, claim.normalizedEmail, userId))) return false;
+      const { count } = await tx.user.updateMany({
+        where: { ...PENDING_UNVERIFIED, id: userId, passwordHash: expectedPasswordHash, normalizedEmail: null },
+        data: { email: claim.email, normalizedEmail: claim.normalizedEmail, emailVerifiedAt: at, status: 'ACTIVE' },
+      });
+      return count === 1;
+    });
+  }
+
+  async claimEmail(userId: string, address: EmailAddress, at: Date): Promise<boolean> {
+    return this.inClaimTransaction(async (tx) => {
+      if (!(await releaseUnverifiedEmail(tx, address.normalizedEmail, userId))) return false;
+      const { count } = await tx.user.updateMany({
+        where: { id: userId, deletedAt: null },
+        data: { email: address.email, normalizedEmail: address.normalizedEmail, emailVerifiedAt: at },
+      });
+      return count === 1;
+    });
+  }
+
+  /**
+   * Chạy `work` trong transaction; `work` trả `false` thì ROLLBACK mọi thay đổi (kể cả email đã gỡ khỏi tài khoản khác).
+   * Trùng unique (hai người cùng nhận một email đồng thời) cũng trả `false`.
+   */
+  private async inClaimTransaction(work: (tx: Prisma.TransactionClient) => Promise<boolean>): Promise<boolean> {
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        if (!(await work(tx))) throw CLAIM_REJECTED;
+      });
+      return true;
+    } catch (error) {
+      if (error === CLAIM_REJECTED || violatesUnique(error, 'email')) return false;
+      throw error;
+    }
+  }
+
+  async activateDemoMember(userId: string, at: Date, expectedPasswordHash: string): Promise<boolean> {
+    const { count } = await this.prisma.user.updateMany({
+      where: { ...PENDING_UNVERIFIED, id: userId, passwordHash: expectedPasswordHash },
+      data: { status: 'ACTIVE', demoRegisteredAt: at },
+    });
+    return count === 1;
+  }
+
+  async completeDemoVerification(userId: string, step: DemoVerificationStep, at: Date): Promise<void> {
+    // Chỉ ghi lần đầu: lặp lại không đổi thời điểm hoàn thành.
+    const field = step === 'EMAIL' ? 'demoEmailVerifiedAt' : 'demoIdentityVerifiedAt';
+    await this.prisma.user.updateMany({ where: { id: userId, deletedAt: null, [field]: null }, data: { [field]: at } });
+  }
+
+  async markEmailVerified(userId: string, normalizedEmail: string, at: Date): Promise<boolean> {
+    const { count } = await this.prisma.user.updateMany({
+      where: { id: userId, normalizedEmail, deletedAt: null },
+      data: { emailVerifiedAt: at },
+    });
+    return count === 1;
+  }
+
   async recordLogin(userId: string, at: Date): Promise<void> {
     await this.prisma.user.update({
       where: { id: userId },
@@ -196,31 +379,19 @@ export class PrismaUsersRepository extends UsersRepository {
   }
 
   async updateProfile(userId: string, changes: ProfileChanges): Promise<ProfileUpdateResult> {
-    try {
-      await this.prisma.$transaction(async (tx) => {
-        if (changes.displayName !== undefined) {
-          await tx.profile.update({ where: { userId }, data: { displayName: changes.displayName } });
-        }
-        if (changes.email !== undefined) {
-          const current = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { normalizedEmail: true } });
-          const next = changes.email;
-          if ((next?.normalizedEmail ?? null) !== current.normalizedEmail) {
-            await tx.user.update({
-              where: { id: userId },
-              data: {
-                email: next?.email ?? null,
-                normalizedEmail: next?.normalizedEmail ?? null,
-                emailVerifiedAt: null,
-              },
-            });
-          }
-        }
-      });
-      return 'UPDATED';
-    } catch (error) {
-      if (violatesUnique(error, 'email')) return 'EMAIL_TAKEN';
-      throw error;
-    }
+    await this.prisma.$transaction(async (tx) => {
+      if (changes.displayName !== undefined) {
+        await tx.profile.update({ where: { userId }, data: { displayName: changes.displayName } });
+      }
+      if (changes.email === null) {
+        // Chỉ gỡ khi còn số đã xác minh (tài khoản ACTIVE phải giữ một định danh đã xác minh: users_verified_when_active_chk).
+        await tx.user.updateMany({
+          where: { id: userId, phoneVerifiedAt: { not: null }, normalizedPhone: { not: null } },
+          data: { email: null, normalizedEmail: null, emailVerifiedAt: null },
+        });
+      }
+    });
+    return 'UPDATED';
   }
 
   async changePhone(userId: string, phone: string, normalizedPhone: string, at: Date): Promise<boolean> {

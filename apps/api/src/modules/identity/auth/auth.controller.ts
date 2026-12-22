@@ -24,6 +24,7 @@ import { CurrentAuth, Public } from './auth.decorators.js';
 import {
   acceptedResponseSchema,
   accessTokenResponseSchema,
+  authOptionsResponseSchema,
   currentUserResponseSchema,
   type EmailBody,
   emailBodySchema,
@@ -37,6 +38,15 @@ import {
   type TokenBody,
   tokenBodySchema,
 } from './auth.schemas.js';
+import { APP_CONFIG } from '../../../config/app-config.token.js';
+import type { AppConfig } from '../../../config/env.js';
+import { emailDeliveryEnabled } from '../email/email-provider.js';
+
+/** Cách xác thực đang bật (GET /auth/options). */
+interface AuthOptions {
+  demoMode: boolean;
+  emailCodeSignIn: boolean;
+}
 import type { AuthContext } from './authentication.service.js';
 import { clientContextFrom } from './client-context.js';
 import { LoginService } from './login.service.js';
@@ -66,6 +76,7 @@ export class AuthController {
     @Inject(EmailVerificationService) private readonly emailVerification: EmailVerificationService,
     @Inject(PasswordResetService) private readonly passwordReset: PasswordResetService,
     @Inject(RefreshCookie) private readonly refreshCookie: RefreshCookie,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   @Public()
@@ -108,20 +119,26 @@ export class AuthController {
   @CredentialsRateLimit()
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Đăng nhập: access token trong JSON, refresh token trong HttpOnly cookie' })
+  @ApiOperation({
+    summary: 'Đăng nhập bằng email hoặc số điện thoại + mật khẩu; sai 5 lần khóa 15 phút',
+    description: 'Access token trong JSON, refresh token trong HttpOnly cookie. Body cũ { email, password } vẫn được nhận.',
+  })
   @ApiOkResponse({
     schema: openApiSchema(accessTokenResponseSchema),
     description: 'Đặt cookie refresh token (HttpOnly, SameSite=Lax, Path=/api/v1/auth)',
   })
   @ApiUnauthorizedResponse({ ...ERROR, description: 'AUTH_INVALID_CREDENTIALS' })
-  @ApiForbiddenResponse({ ...ERROR, description: 'AUTH_EMAIL_NOT_VERIFIED | AUTH_ACCOUNT_DISABLED' })
+  @ApiForbiddenResponse({ ...ERROR, description: 'AUTH_EMAIL_NOT_VERIFIED | AUTH_PHONE_NOT_VERIFIED | AUTH_ACCOUNT_DISABLED' })
   @ApiTooManyRequestsResponse(RATE_LIMITED)
   async login(
     @Body({ schema: loginBodySchema }) body: LoginBody,
     @Req() request: Request,
     @Res({ passthrough: true }) response: unknown,
   ): Promise<AccessTokenResponse> {
-    const tokens = await this.loginService.login(body, clientContextFrom(request));
+    const tokens = await this.loginService.login(
+      { identifier: body.identifier ?? body.email ?? '', password: body.password, remember: body.rememberMe },
+      clientContextFrom(request),
+    );
     return this.respondWithTokens(response, tokens);
   }
 
@@ -192,6 +209,18 @@ export class AuthController {
   @ApiUnauthorizedResponse({ ...ERROR, description: 'AUTH_UNAUTHENTICATED | AUTH_TOKEN_INVALID | AUTH_TOKEN_EXPIRED' })
   me(@CurrentAuth() auth: AuthContext): CurrentUserView {
     return toCurrentUserView(auth.user);
+  }
+
+  @Public()
+  @Get('options')
+  @ApiOperation({ summary: 'Các cách xác thực đang bật (giao diện ẩn luồng không dùng được)' })
+  @ApiOkResponse({ schema: openApiSchema(authOptionsResponseSchema) })
+  options(): AuthOptions {
+    return {
+      demoMode: this.config.demoMode,
+      // Tài khoản Demo không có email đã xác minh, nên mã email (đăng nhập / quên mật khẩu) không dùng được cho họ.
+      emailCodeSignIn: !this.config.demoMode && emailDeliveryEnabled(this.config),
+    };
   }
 
   @Public()

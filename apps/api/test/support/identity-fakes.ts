@@ -8,10 +8,24 @@ import {
   SessionsRepository,
 } from '../../src/modules/identity/sessions/sessions.repository.js';
 import { Clock } from '../../src/modules/identity/shared/clock.js';
-import { type AuthEmail, EmailSender } from '../../src/modules/identity/shared/email-sender.js';
-import { SecurityAuditLog, type SecurityEvent } from '../../src/modules/identity/shared/security-audit.js';
-import type { UserAccount, UserStatus } from '../../src/modules/identity/users/user.types.js';
 import {
+  type DeliverySettlement,
+  EmailDeliveriesRepository,
+  type EmailDeliveryEntry,
+  type QuotaWindow,
+} from '../../src/modules/identity/email/email-deliveries.repository.js';
+import {
+  type AuthEmail,
+  EmailSender,
+  type EmailSendResult,
+  type OtpEmailPurpose,
+} from '../../src/modules/identity/shared/email-sender.js';
+import { SecurityAuditLog, type SecurityEvent } from '../../src/modules/identity/shared/security-audit.js';
+import type { DemoVerificationStep, UserAccount, UserStatus } from '../../src/modules/identity/users/user.types.js';
+import {
+  type AdminUserQuery,
+  type EmailAddress,
+  type EmailMemberInput,
   type NewPendingMember,
   type PhoneMemberInput,
   type ProfileChanges,
@@ -23,6 +37,7 @@ import {
   type OtpChallengeRecord,
   OtpChallengesRepository,
   type OtpPurpose,
+  type OtpTarget,
 } from '../../src/modules/identity/otp/otp-challenges.repository.js';
 import { type AuthSms, SmsSender } from '../../src/modules/identity/shared/sms-sender.js';
 import {
@@ -42,6 +57,27 @@ interface StoredToken extends OneTimeTokenRecord {
 interface StoredOtp extends OtpChallengeRecord {
   consumedAt: Date | null;
   invalidatedAt: Date | null;
+  ipAddress: string | null;
+}
+
+function matchesTarget(challenge: StoredOtp, target: OtpTarget): boolean {
+  return target.channel === 'SMS' ? challenge.phone === target.phone : challenge.email === target.email;
+}
+
+/** Tài khoản chờ xác minh, chưa xác minh email lẫn số (giống điều kiện PENDING_UNVERIFIED của bản Prisma). */
+function isPendingUnverified(user: UserAccount): boolean {
+  return user.status === 'PENDING_VERIFICATION' && !user.emailVerifiedAt && !user.phoneVerifiedAt;
+}
+
+/**
+ * Ràng buộc CHECK của bảng users trên DB thật (users_has_identifier_chk, users_verified_when_active_chk).
+ * Bản fake kiểm tra sau mỗi thay đổi, để test bắt được lỗi mà chỉ DB thật mới báo.
+ */
+function assertUserInvariants(user: UserAccount): void {
+  if (!user.normalizedEmail && !user.normalizedPhone) throw new Error('users_has_identifier_chk');
+  if (user.status === 'ACTIVE' && !user.emailVerifiedAt && !user.phoneVerifiedAt && !user.demoRegisteredAt) {
+    throw new Error('users_verified_when_active_chk');
+  }
 }
 
 /** Giá trị mặc định cho các trường mới của UserAccount. */
@@ -51,6 +87,10 @@ const ACCOUNT_DEFAULTS = {
   phone: null,
   normalizedPhone: null,
   phoneVerifiedAt: null,
+  createdAt: new Date('2026-11-28T00:00:00.000Z'),
+  demoRegisteredAt: null,
+  demoEmailVerifiedAt: null,
+  demoIdentityVerifiedAt: null,
   failedLoginCount: 0,
   lockedUntil: null,
   deletionRequestedAt: null,
@@ -67,6 +107,10 @@ export class FakeClock extends Clock {
 
   advanceMinutes(minutes: number): void {
     this.current = new Date(this.current.getTime() + minutes * 60_000);
+  }
+
+  advanceSeconds(seconds: number): void {
+    this.current = new Date(this.current.getTime() + seconds * 1000);
   }
 
   advanceDays(days: number): void {
@@ -122,6 +166,25 @@ export class InMemoryUsersRepository extends UsersRepository {
   async findById(id: string): Promise<UserAccount | null> {
     const user = this.store.users.get(id);
     return user ? copy(user) : null;
+  }
+
+  async listForAdmin(query: AdminUserQuery): Promise<{ items: UserAccount[]; total: number }> {
+    const q = query.q?.trim().toLowerCase();
+    const matches = [...this.store.users.values()]
+      .filter((user) => !query.status || user.status === query.status)
+      .filter((user) => !query.role || user.roles.includes(query.role))
+      .filter((user) => !q || [user.normalizedEmail ?? '', user.displayName.toLowerCase(), user.normalizedPhone ?? ''].some((value) => value.includes(q)))
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || a.id.localeCompare(b.id));
+    const start = (query.page - 1) * query.pageSize;
+    return { items: matches.slice(start, start + query.pageSize).map(copy), total: matches.length };
+  }
+
+  async setStatus(userId: string, from: UserStatus, to: UserStatus): Promise<boolean> {
+    const user = this.store.users.get(userId);
+    if (!user || user.status !== from) return false;
+    user.status = to;
+    assertUserInvariants(user);
+    return true;
   }
 
   async createPendingMember(input: NewPendingMember): Promise<UserAccount | null> {
@@ -202,6 +265,102 @@ export class InMemoryUsersRepository extends UsersRepository {
     return true;
   }
 
+  async createPendingEmailMember(input: EmailMemberInput): Promise<UserAccount | null> {
+    if (input.normalizedEmail && (await this.findByNormalizedEmail(input.normalizedEmail))) return null;
+    if (input.normalizedPhone && (await this.findByNormalizedPhone(input.normalizedPhone))) return null;
+    const user: UserAccount = {
+      ...ACCOUNT_DEFAULTS,
+      id: randomUUID(),
+      email: input.email,
+      normalizedEmail: input.normalizedEmail,
+      phone: input.phone,
+      normalizedPhone: input.normalizedPhone,
+      passwordHash: input.passwordHash,
+      status: 'PENDING_VERIFICATION',
+      emailVerifiedAt: null,
+      lastLoginAt: null,
+      displayName: input.displayName,
+      roles: ['MEMBER'],
+      permissions: [],
+    };
+    this.store.users.set(user.id, user);
+    return copy(user);
+  }
+
+  async replacePendingMember(userId: string, input: EmailMemberInput): Promise<boolean> {
+    const user = this.store.users.get(userId);
+    if (!user || !isPendingUnverified(user)) return false;
+    const emailOwner = input.normalizedEmail ? await this.findByNormalizedEmail(input.normalizedEmail) : null;
+    const phoneOwner = input.normalizedPhone ? await this.findByNormalizedPhone(input.normalizedPhone) : null;
+    if ((emailOwner && emailOwner.id !== userId) || (phoneOwner && phoneOwner.id !== userId)) return false;
+    Object.assign(user, {
+      email: input.email,
+      normalizedEmail: input.normalizedEmail,
+      phone: input.phone,
+      normalizedPhone: input.normalizedPhone,
+      passwordHash: input.passwordHash,
+      displayName: input.displayName,
+    });
+    return true;
+  }
+
+  async activatePendingEmailMember(userId: string, at: Date, expectedPasswordHash: string, claim?: EmailAddress): Promise<boolean> {
+    const user = this.store.users.get(userId);
+    if (!user || !isPendingUnverified(user) || user.passwordHash !== expectedPasswordHash) return false;
+    if (!claim) {
+      if (!user.normalizedEmail) return false;
+      Object.assign(user, { emailVerifiedAt: at, status: 'ACTIVE' });
+      return true;
+    }
+    if (user.normalizedEmail || !this.canRelease(claim.normalizedEmail, userId)) return false;
+    this.release(claim.normalizedEmail, userId);
+    Object.assign(user, { email: claim.email, normalizedEmail: claim.normalizedEmail, emailVerifiedAt: at, status: 'ACTIVE' });
+    assertUserInvariants(user);
+    return true;
+  }
+
+  async claimEmail(userId: string, address: EmailAddress, at: Date): Promise<boolean> {
+    const user = this.store.users.get(userId);
+    if (!user || !this.canRelease(address.normalizedEmail, userId)) return false;
+    this.release(address.normalizedEmail, userId);
+    Object.assign(user, { email: address.email, normalizedEmail: address.normalizedEmail, emailVerifiedAt: at });
+    assertUserInvariants(user);
+    return true;
+  }
+
+  /** Như releaseUnverifiedEmail của bản Prisma: chỉ gỡ email CHƯA xác minh khỏi tài khoản khác còn số điện thoại. */
+  private canRelease(normalizedEmail: string, exceptUserId: string): boolean {
+    const holder = [...this.store.users.values()].find((candidate) => candidate.normalizedEmail === normalizedEmail);
+    return !holder || holder.id === exceptUserId || (!holder.emailVerifiedAt && holder.normalizedPhone !== null);
+  }
+
+  private release(normalizedEmail: string, exceptUserId: string): void {
+    const holder = [...this.store.users.values()].find((candidate) => candidate.normalizedEmail === normalizedEmail);
+    if (holder && holder.id !== exceptUserId) Object.assign(holder, { email: null, normalizedEmail: null });
+  }
+
+  async activateDemoMember(userId: string, at: Date, expectedPasswordHash: string): Promise<boolean> {
+    const user = this.store.users.get(userId);
+    if (!user || !isPendingUnverified(user) || user.passwordHash !== expectedPasswordHash) return false;
+    Object.assign(user, { status: 'ACTIVE', demoRegisteredAt: at });
+    assertUserInvariants(user);
+    return true;
+  }
+
+  async completeDemoVerification(userId: string, step: DemoVerificationStep, at: Date): Promise<void> {
+    const user = this.store.users.get(userId);
+    if (!user) return;
+    if (step === 'EMAIL') user.demoEmailVerifiedAt ??= at;
+    else user.demoIdentityVerifiedAt ??= at;
+  }
+
+  async markEmailVerified(userId: string, normalizedEmail: string, at: Date): Promise<boolean> {
+    const user = this.store.users.get(userId);
+    if (!user || user.normalizedEmail !== normalizedEmail) return false;
+    user.emailVerifiedAt = at;
+    return true;
+  }
+
   async recordLogin(userId: string, at: Date): Promise<void> {
     const user = this.store.users.get(userId);
     if (user) Object.assign(user, { lastLoginAt: at, failedLoginCount: 0, lockedUntil: null });
@@ -224,18 +383,11 @@ export class InMemoryUsersRepository extends UsersRepository {
   async updateProfile(userId: string, changes: ProfileChanges): Promise<ProfileUpdateResult> {
     const user = this.store.users.get(userId);
     if (!user) return 'UPDATED';
-    if (changes.email) {
-      const owner = await this.findByNormalizedEmail(changes.email.normalizedEmail);
-      if (owner && owner.id !== userId) return 'EMAIL_TAKEN';
-    }
     if (changes.displayName !== undefined) user.displayName = changes.displayName;
-    if (changes.email !== undefined && (changes.email?.normalizedEmail ?? null) !== user.normalizedEmail) {
-      Object.assign(user, {
-        email: changes.email?.email ?? null,
-        normalizedEmail: changes.email?.normalizedEmail ?? null,
-        emailVerifiedAt: null,
-      });
+    if (changes.email === null && user.phoneVerifiedAt && user.normalizedPhone) {
+      Object.assign(user, { email: null, normalizedEmail: null, emailVerifiedAt: null });
     }
+    assertUserInvariants(user);
     return 'UPDATED';
   }
 
@@ -258,17 +410,18 @@ export class InMemoryOtpChallengesRepository extends OtpChallengesRepository {
     super();
   }
 
-  async create(input: NewOtpChallenge): Promise<void> {
+  async create(input: NewOtpChallenge, cooldownSince: Date): Promise<string | null> {
+    // Kiểm tra và ghi không có await xen giữa: nguyên tử như khóa advisory ở Postgres.
     for (const challenge of this.store.otpChallenges.values()) {
-      if (challenge.phone === input.phone && challenge.purpose === input.purpose && !challenge.consumedAt && !challenge.invalidatedAt) {
-        challenge.invalidatedAt = input.now;
-      }
+      const sameTarget = input.target.channel === 'SMS' ? challenge.phone === input.target.phone : challenge.email === input.target.email;
+      if (sameTarget && challenge.createdAt > cooldownSince) return null;
     }
     const id = randomUUID();
     this.store.otpChallenges.set(id, {
       id,
       purpose: input.purpose,
-      phone: input.phone,
+      phone: input.target.channel === 'SMS' ? input.target.phone : null,
+      email: input.target.channel === 'EMAIL' ? input.target.email : null,
       userId: input.userId,
       codeHash: input.codeHash,
       expiresAt: input.expiresAt,
@@ -276,29 +429,69 @@ export class InMemoryOtpChallengesRepository extends OtpChallengesRepository {
       createdAt: input.now,
       consumedAt: null,
       invalidatedAt: null,
+      ipAddress: input.ipAddress,
     });
+    return id;
   }
 
-  async createdSince(phone: string, since: Date): Promise<Date[]> {
+  async supersede(id: string, input: NewOtpChallenge): Promise<void> {
+    for (const challenge of this.store.otpChallenges.values()) {
+      if (
+        challenge.id !== id &&
+        matchesTarget(challenge, input.target) &&
+        challenge.purpose === input.purpose &&
+        challenge.userId === input.userId &&
+        challenge.createdAt < input.now &&
+        !challenge.consumedAt &&
+        !challenge.invalidatedAt
+      ) {
+        challenge.invalidatedAt = input.now;
+      }
+    }
+  }
+
+  async invalidate(id: string, now: Date): Promise<void> {
+    const challenge = this.store.otpChallenges.get(id);
+    if (challenge && !challenge.invalidatedAt) challenge.invalidatedAt = now;
+  }
+
+  async latestUserIdFor(target: OtpTarget, purpose: OtpPurpose, since: Date): Promise<string | null> {
+    const matches = [...this.store.otpChallenges.values()]
+      .filter((c) => matchesTarget(c, target) && c.purpose === purpose && c.userId !== null && c.createdAt >= since)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return matches[0]?.userId ?? null;
+  }
+
+  async countForUserSince(userId: string, since: Date): Promise<number> {
+    return [...this.store.otpChallenges.values()].filter((challenge) => challenge.userId === userId && challenge.createdAt >= since).length;
+  }
+
+  async countForIpSince(ipAddress: string, since: Date): Promise<number> {
+    return [...this.store.otpChallenges.values()].filter((challenge) => challenge.ipAddress === ipAddress && challenge.createdAt >= since)
+      .length;
+  }
+
+  async createdSince(target: OtpTarget, since: Date): Promise<Date[]> {
     return [...this.store.otpChallenges.values()]
-      .filter((challenge) => challenge.phone === phone && challenge.createdAt >= since)
+      .filter((challenge) => matchesTarget(challenge, target) && challenge.createdAt >= since)
       .map((challenge) => challenge.createdAt)
       .sort((a, b) => b.getTime() - a.getTime());
   }
 
-  async findActive(phone: string, purpose: OtpPurpose, now: Date): Promise<OtpChallengeRecord | null> {
+  async findActive(target: OtpTarget, purpose: OtpPurpose, now: Date, userId?: string): Promise<OtpChallengeRecord | null> {
     const active = [...this.store.otpChallenges.values()]
       .filter(
         (challenge) =>
-          challenge.phone === phone &&
+          matchesTarget(challenge, target) &&
           challenge.purpose === purpose &&
+          (userId === undefined || challenge.userId === userId) &&
           !challenge.consumedAt &&
           !challenge.invalidatedAt &&
           challenge.expiresAt > now,
       )
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
     if (!active) return null;
-    const { consumedAt: _consumed, invalidatedAt: _invalidated, ...record } = active;
+    const { consumedAt: _consumed, invalidatedAt: _invalidated, ipAddress: _ip, ...record } = active;
     return copy(record);
   }
 
@@ -504,18 +697,66 @@ export class InMemoryRolesRepository extends RolesRepository {
   }
 }
 
-/** Ghi lại email thay vì gửi; test lấy token rõ từ đây. */
+/**
+ * Ghi lại email thay vì gửi; test lấy token / mã rõ từ đây.
+ * `failWith`: đặt một lỗi để mô phỏng nhà cung cấp gửi thất bại (email không được ghi nhận).
+ */
 export class FakeEmailSender extends EmailSender {
   readonly sent: AuthEmail[] = [];
+  failWith: Error | null = null;
 
-  async send(email: AuthEmail): Promise<void> {
+  async send(email: AuthEmail): Promise<EmailSendResult> {
+    if (this.failWith) throw this.failWith;
     this.sent.push(email);
+    return { status: 'SENT', providerMessageId: `fake-${this.sent.length}` };
+  }
+
+  lastCodeFor(to: string, purpose?: OtpEmailPurpose): string {
+    const email = [...this.sent]
+      .reverse()
+      .find((candidate) => candidate.type === 'OTP' && candidate.to === to && (!purpose || candidate.purpose === purpose));
+    if (!email || email.type !== 'OTP') throw new Error(`No OTP email sent to ${to}`);
+    return email.code;
+  }
+
+  typesSentTo(to: string): string[] {
+    return this.sent.filter((email) => email.to === to).map((email) => (email.type === 'OTP' ? `OTP_${email.purpose}` : email.type));
   }
 
   lastTokenFor(type: 'EMAIL_VERIFICATION' | 'PASSWORD_RESET', to: string): string {
     const email = [...this.sent].reverse().find((candidate) => candidate.type === type && candidate.to === to);
     if (!email || !('token' in email)) throw new Error(`No ${type} email sent`);
     return email.token;
+  }
+}
+
+/** Lưu kết quả gửi email trong bộ nhớ, để test hạn mức ngày / tháng. */
+export class InMemoryEmailDeliveriesRepository extends EmailDeliveriesRepository {
+  readonly entries: (EmailDeliveryEntry & { id?: string })[] = [];
+
+  /** Đồng bộ từ đầu tới cuối (không có await ở giữa) như khóa advisory của bản Prisma. */
+  async reserve(type: string, at: Date, window: QuotaWindow): Promise<string | null> {
+    const sent = (since: Date) => this.entries.filter((entry) => entry.status === 'SENT' && entry.at >= since).length;
+    if (sent(window.dayStart) >= window.dailyLimit || sent(window.monthStart) >= window.monthlyLimit) return null;
+    const id = randomUUID();
+    this.entries.push({ id, type, status: 'SENT', providerMessageId: null, at });
+    return id;
+  }
+
+  async settle(id: string, outcome: DeliverySettlement): Promise<void> {
+    const index = this.entries.findIndex((entry) => entry.id === id);
+    if (index < 0) return;
+    if (outcome.status === 'SKIPPED') this.entries.splice(index, 1);
+    else if (outcome.status === 'SENT') this.entries[index]!.providerMessageId = outcome.providerMessageId;
+    else this.entries[index]!.status = 'FAILED';
+  }
+
+  async countSentSince(since: Date): Promise<number> {
+    return this.entries.filter((entry) => entry.status === 'SENT' && entry.at >= since).length;
+  }
+
+  async record(entry: EmailDeliveryEntry): Promise<void> {
+    this.entries.push({ ...entry });
   }
 }
 
@@ -545,6 +786,7 @@ export function createIdentityFakes() {
     sms: new FakeSmsSender(),
     roles: new InMemoryRolesRepository(),
     email: new FakeEmailSender(),
+    emailDeliveries: new InMemoryEmailDeliveriesRepository(),
     audit: new RecordingAuditLog(),
   };
 }

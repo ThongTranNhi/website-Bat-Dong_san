@@ -6,6 +6,7 @@ export {
   RequirePermissions,
   Roles,
 } from './auth/auth.decorators.js';
+export { RequireDemoVerification } from './auth/demo-verification.guard.js';
 export { PublicFormRateLimit } from './auth/rate-limit.js';
 export type { AuthContext } from './auth/authentication.service.js';
 export { AuthError } from './shared/auth-error.js';

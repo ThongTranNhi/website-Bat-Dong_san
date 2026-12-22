@@ -29,5 +29,9 @@ async function bootstrap() {
   const logger = new Logger('Bootstrap');
   logger.log(`API listening on port ${config.port} (${config.nodeEnv})`);
   if (config.swagger.enabled) logger.log(`Swagger UI at /${SWAGGER_PATH}`);
+  if (config.nodeEnv === 'production' && !config.trustProxy) {
+    // Sau Nginx mà không tin proxy: mọi khách chung IP của Nginx, giới hạn OTP / đăng nhập theo IP thành giới hạn chung.
+    logger.warn('TRUST_PROXY=false ở production: nếu API chạy sau Nginx, hãy bật TRUST_PROXY=true để lấy IP thật của khách');
+  }
 }
 await bootstrap();

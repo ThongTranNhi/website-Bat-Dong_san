@@ -13,5 +13,9 @@ export function toCurrentUserView(user: UserAccount): CurrentUserView {
     emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
     phoneVerifiedAt: user.phoneVerifiedAt?.toISOString() ?? null,
     deletionRequestedAt: user.deletionRequestedAt?.toISOString() ?? null,
+    status: user.status,
+    createdAt: user.createdAt.toISOString(),
+    demoEmailVerifiedAt: user.demoEmailVerifiedAt?.toISOString() ?? null,
+    demoIdentityVerifiedAt: user.demoIdentityVerifiedAt?.toISOString() ?? null,
   };
 }

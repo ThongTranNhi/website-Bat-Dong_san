@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import {
+  type AdminListingFilter,
+  type AdminListingItem,
+  AdminListingsQuery,
+} from '../../src/modules/real-estate/listings/admin-listings.query.js';
+import {
   type CategoryRecord,
   CategoriesRepository,
 } from '../../src/modules/real-estate/categories/categories.repository.js';
@@ -743,6 +748,64 @@ export class InMemoryMediaStorage extends MediaStorage {
   }
 }
 
+export class InMemoryAdminListingsQuery extends AdminListingsQuery {
+  constructor(private readonly store: InMemoryRealEstateStore) {
+    super();
+  }
+
+  async list(
+    filter: AdminListingFilter,
+  ): Promise<{ items: AdminListingItem[]; total: number }> {
+    const q = filter.q?.toLowerCase();
+    const rows = [...this.store.listings.values()]
+      .map((listing) => this.store.aggregate(listing))
+      .filter(({ listing }) => !filter.status || listing.status === filter.status)
+      .filter(
+        ({ listing }) =>
+          !filter.transactionType ||
+          listing.transactionType === filter.transactionType,
+      )
+      .filter(({ listing }) => !filter.memberId || listing.memberId === filter.memberId)
+      .filter(
+        ({ listing }) =>
+          !q ||
+          this.store
+            .revisionsOf(listing.id)
+            .some((revision) => revision.title?.toLowerCase().includes(q)),
+      )
+      .sort(
+        (a, b) =>
+          b.listing.updatedAt.getTime() - a.listing.updatedAt.getTime() ||
+          a.listing.id.localeCompare(b.listing.id),
+      );
+    const start = (filter.page - 1) * filter.pageSize;
+    return {
+      total: rows.length,
+      items: rows.slice(start, start + filter.pageSize).map(({ listing, latestRevision }) => ({
+        id: listing.id,
+        code: null,
+        status: listing.status,
+        transactionType: listing.transactionType,
+        slug: listing.slug,
+        title: latestRevision.title,
+        priceAmount: latestRevision.priceAmount,
+        priceUnit: latestRevision.priceUnit,
+        area: latestRevision.area,
+        member: { id: listing.memberId, displayName: null },
+        revisionNumber: latestRevision.revisionNumber,
+        revisionStatus: latestRevision.status,
+        pendingRevisionId:
+          latestRevision.status === 'SUBMITTED' ? latestRevision.id : null,
+        submittedAt: listing.submittedAt?.toISOString() ?? null,
+        publishedAt: listing.publishedAt?.toISOString() ?? null,
+        expiresAt: listing.expiresAt?.toISOString() ?? null,
+        createdAt: listing.createdAt.toISOString(),
+        updatedAt: listing.updatedAt.toISOString(),
+      })),
+    };
+  }
+}
+
 export function createRealEstateFakes(now?: () => Date) {
   const store = new InMemoryRealEstateStore(now);
   return {
@@ -755,6 +818,7 @@ export function createRealEstateFakes(now?: () => Date) {
     listings: new InMemoryListingsRepository(store),
     publicListings: new InMemoryPublicListingsQuery(store),
     moderation: new InMemoryModerationRepository(store),
+    adminListings: new InMemoryAdminListingsQuery(store),
   };
 }
 

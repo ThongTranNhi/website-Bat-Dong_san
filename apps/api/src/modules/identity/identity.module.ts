@@ -7,14 +7,25 @@ import type { AppConfig } from '../../config/env.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthGuard } from './auth/auth.guard.js';
 import { AuthenticationService } from './auth/authentication.service.js';
+import { EmailAuthController } from './auth/email-auth.controller.js';
+import { EmailAuthService } from './auth/email-auth.service.js';
 import { LoginService } from './auth/login.service.js';
 import { PhoneAuthController } from './auth/phone-auth.controller.js';
 import { PhoneAuthService } from './auth/phone-auth.service.js';
+import { EmailDeliveriesRepository } from './email/email-deliveries.repository.js';
+import { createEmailProvider, EmailProviderCheck } from './email/email-provider.js';
+import { EmailQuota } from './email/email-quota.js';
+import { PrismaEmailDeliveriesRepository } from './email/prisma-email-deliveries.repository.js';
+import { QuotaGuardedEmailSender } from './email/quota-guarded-email-sender.js';
+import { SecurityNotifier } from './email/security-notifier.js';
 import { OtpChallengesRepository } from './otp/otp-challenges.repository.js';
 import { OtpService } from './otp/otp.service.js';
 import { PrismaOtpChallengesRepository } from './otp/prisma-otp-challenges.repository.js';
 import { AccountController } from './profiles/account.controller.js';
 import { AccountService } from './profiles/account.service.js';
+import { AdminUsersController } from './users/admin-users.controller.js';
+import { AdminUsersService } from './users/admin-users.service.js';
+import { DemoVerificationGuard } from './auth/demo-verification.guard.js';
 import { PermissionsGuard } from './auth/permissions.guard.js';
 import { CREDENTIALS_THROTTLER, PUBLIC_FORM_THROTTLER, REFRESH_THROTTLER } from './auth/rate-limit.js';
 import { RefreshCookie } from './auth/refresh-cookie.js';
@@ -29,7 +40,7 @@ import { SessionsController } from './sessions/sessions.controller.js';
 import { SessionsRepository } from './sessions/sessions.repository.js';
 import { AccessTokenService } from './shared/access-token.service.js';
 import { Clock, SystemClock } from './shared/clock.js';
-import { EmailSender, NoopEmailSender } from './shared/email-sender.js';
+import { EmailSender } from './shared/email-sender.js';
 import { Argon2PasswordHasher, PasswordHasher } from './shared/password-hasher.js';
 import { LoggerSecurityAuditLog, SecurityAuditLog } from './shared/security-audit.js';
 import { LoggingSmsSender, SmsSender, UnavailableSmsSender } from './shared/sms-sender.js';
@@ -48,7 +59,7 @@ import {
 } from './verification/prisma-one-time-token.repositories.js';
 
 /**
- * Bounded context Identity: đăng ký, đăng nhập (email hoặc số điện thoại + OTP), session, xác minh,
+ * Bounded context Identity: đăng ký, đăng nhập (email hoặc số điện thoại + mật khẩu; mã OTP qua email hoặc SMS), session, xác minh,
  * đặt lại mật khẩu, hồ sơ của tôi, RBAC.
  * Đăng ký AuthGuard và RolesGuard toàn cục: mọi route yêu cầu đăng nhập trừ khi có @Public().
  */
@@ -65,12 +76,14 @@ import {
       ],
     }),
   ],
-  controllers: [AuthController, PhoneAuthController, SessionsController, AccountController, RolesController],
+  controllers: [AuthController, EmailAuthController, PhoneAuthController, SessionsController, AccountController, RolesController, AdminUsersController],
   providers: [
     // Thứ tự quan trọng: AuthGuard chạy trước RolesGuard và PermissionsGuard.
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_GUARD, useClass: PermissionsGuard },
+    // Business Demo: chặn route @RequireDemoVerification() khi chưa hoàn thành xác minh minh họa (DEMO_MODE).
+    { provide: APP_GUARD, useClass: DemoVerificationGuard },
     {
       provide: AccessTokenService,
       inject: [JwtService, APP_CONFIG],
@@ -78,7 +91,17 @@ import {
     },
     { provide: PasswordHasher, useClass: Argon2PasswordHasher },
     { provide: Clock, useClass: SystemClock },
-    { provide: EmailSender, useClass: NoopEmailSender },
+    { provide: EmailDeliveriesRepository, useClass: PrismaEmailDeliveriesRepository },
+    EmailQuota,
+    {
+      // EMAIL_PROVIDER=resend gửi thật qua Resend; log chỉ ghi mã ra log (cấm ở production); none không gửi.
+      // Mọi email đều đi qua lớp kiểm tra hạn mức ngày / tháng.
+      provide: EmailSender,
+      inject: [APP_CONFIG, EmailQuota],
+      useFactory: (config: AppConfig, quota: EmailQuota) => new QuotaGuardedEmailSender(createEmailProvider(config), quota),
+    },
+    EmailProviderCheck,
+    SecurityNotifier,
     {
       // SMS_PROVIDER=log chỉ ghi mã ra log (cấm ở production); 'none' từ chối gửi (fail closed).
       // Kiểm tra lại nodeEnv ở đây: dù cấu hình lọt qua bước validate, production không bao giờ ghi OTP ra log.
@@ -104,7 +127,9 @@ import {
     PasswordResetService,
     OtpService,
     PhoneAuthService,
+    EmailAuthService,
     AccountService,
+    AdminUsersService,
     RefreshCookie,
     UserDirectory,
   ],

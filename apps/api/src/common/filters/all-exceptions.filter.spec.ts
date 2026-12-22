@@ -104,19 +104,27 @@ describe('AllExceptionsFilter', () => {
     expect(unsafe.body()).not.toHaveProperty('details');
   });
 
-  it('lỗi Prisma: trả 500 chung và chỉ ghi loại + mã lỗi, không ghi host/thông điệp của driver', () => {
+  it('mất kết nối database (Prisma P1001): 503 SERVICE_UNAVAILABLE, chỉ ghi loại + mã lỗi, không ghi host của driver', () => {
     const { filter, host, body } = createHarness();
     filter.catch(new FakePrismaError(), host);
 
     expect(body()).toMatchObject({
-      statusCode: 500,
-      message: 'Internal server error',
+      statusCode: 503,
+      code: 'SERVICE_UNAVAILABLE',
+      message: 'Service temporarily unavailable, please try again shortly',
     });
     expect(JSON.stringify(body())).not.toContain('db.internal.example.test');
     expect(logged).toHaveLength(1);
     expect(logged[0]).toContain('PrismaClientKnownRequestError');
     expect(logged[0]).toContain('P1001');
     expect(logged[0]).not.toContain('db.internal.example.test');
+  });
+
+  it('lỗi Prisma khác (không phải mất kết nối): vẫn 500 chung', () => {
+    const { filter, host, body } = createHarness();
+    const error = Object.assign(new Error('Unique constraint failed'), { name: 'PrismaClientKnownRequestError', code: 'P2002' });
+    filter.catch(error, host);
+    expect(body()).toMatchObject({ statusCode: 500, message: 'Internal server error' });
   });
 
   it('lỗi khác: che connection string trong log', () => {
