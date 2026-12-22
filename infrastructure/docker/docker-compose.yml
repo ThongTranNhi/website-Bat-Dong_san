@@ -11,8 +11,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres123}
       POSTGRES_DB: ${POSTGRES_DB:-realestate_db}
-    ports:
-      - '5432:5432'
+    # Không mở cổng ra máy chủ: chỉ API trong internal_network kết nối được.
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -22,8 +21,7 @@ services:
     image: redis:7-alpine
     container_name: realestate_redis
     restart: unless-stopped
-    ports:
-      - '6379:6379'
+    # Không mở cổng ra máy chủ: chỉ API trong internal_network kết nối được.
     volumes:
       - redis_data:/data
     networks:
