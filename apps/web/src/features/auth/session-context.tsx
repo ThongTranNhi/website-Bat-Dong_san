@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { type AccessToken, ApiError, apiRequest, type CurrentUser } from './api';
+import { isTransientStatus, retryDelayMs } from './session-retry';
 
 type Status = 'loading' | 'authenticated' | 'anonymous';
 
@@ -21,6 +22,10 @@ interface SessionValue {
 const SessionContext = createContext<SessionValue | null>(null);
 
 const EXPIRED_CODES = new Set(['AUTH_TOKEN_EXPIRED', 'AUTH_TOKEN_INVALID', 'AUTH_UNAUTHENTICATED']);
+/** Số lần thử lại /auth/refresh khi gặp lỗi tạm thời (429, mất mạng, 5xx). */
+const MAX_REFRESH_RETRIES = 2;
+/** Khi mở trang mà vẫn lỗi tạm thời: thử khôi phục phiên lại sau khoảng này. */
+const BOOT_RETRY_MS = 5_000;
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<Status>('loading');
@@ -35,17 +40,27 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setStatus('anonymous');
   }, []);
 
+  /**
+   * Làm mới access token. `false` = phiên chắc chắn không còn (401…). Lỗi tạm thời (429, mất mạng, 5xx) được thử lại
+   * vài lần; nếu vẫn lỗi thì ném ApiError đó — người gọi KHÔNG đăng xuất người dùng vì cookie refresh có thể còn hạn.
+   */
   const refresh = useCallback((): Promise<boolean> => {
     // Gộp các lần làm mới đồng thời thành một request: refresh token bị rotate sau mỗi lần dùng.
-    refreshing.current ??= apiRequest<AccessToken>('/auth/refresh', { method: 'POST' })
-      .then((token) => {
-        accessToken.current = token.accessToken;
-        return true;
-      })
-      .catch(() => false)
-      .finally(() => {
-        refreshing.current = null;
-      });
+    refreshing.current ??= (async () => {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const token = await apiRequest<AccessToken>('/auth/refresh', { method: 'POST' });
+          accessToken.current = token.accessToken;
+          return true;
+        } catch (error) {
+          if (!(error instanceof ApiError) || !isTransientStatus(error.status)) return false;
+          if (attempt >= MAX_REFRESH_RETRIES) throw error;
+          await new Promise((resolve) => setTimeout(resolve, retryDelayMs(attempt, error.retryAfterSeconds)));
+        }
+      }
+    })().finally(() => {
+      refreshing.current = null;
+    });
     return refreshing.current;
   }, []);
 
@@ -97,13 +112,27 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    refresh().then(async (ok) => {
-      if (cancelled) return;
-      if (!ok) return clear();
-      await loadUser().catch(() => clear());
-    });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Khôi phục phiên khi mở trang. Lỗi tạm thời: giữ trạng thái "đang tải" và thử lại sau, không đăng xuất.
+    const restore = async () => {
+      try {
+        const ok = await refresh();
+        if (cancelled) return;
+        if (!ok) return clear();
+        await loadUser();
+      } catch (error) {
+        if (cancelled) return;
+        if (error instanceof ApiError && isTransientStatus(error.status)) {
+          timer = setTimeout(() => void restore(), BOOT_RETRY_MS);
+          return;
+        }
+        clear();
+      }
+    };
+    void restore();
     return () => {
       cancelled = true;
+      if (timer) clearTimeout(timer);
     };
   }, [clear, loadUser, refresh]);
 

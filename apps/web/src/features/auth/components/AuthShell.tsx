@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 /**
- * Bố cục trang xác thực: desktop chia 55/45 (ảnh thương hiệu | biểu mẫu), mobile một cột.
+ * Bố cục trang xác thực: desktop chia 55/45 (ảnh thương hiệu | biểu mẫu), mobile một cột với banner nhỏ phía trên.
  * Màu và font theo website đang chạy (navy #0d1927, vàng #c5a880, Playfair Display / Manrope).
  */
 export function AuthShell({
@@ -16,7 +16,16 @@ export function AuthShell({
   footer?: React.ReactNode;
 }) {
   return (
-    <div className="grid min-h-[calc(100vh-5rem)] lg:grid-cols-[55fr_45fr]">
+    <div className="grid min-h-[calc(100vh-5rem)] content-start lg:content-stretch lg:grid-cols-[55fr_45fr]">
+      {/* Mobile / tablet: banner gọn thay cho cột ảnh (ẩn từ lg trở lên). */}
+      <div className="relative overflow-hidden bg-[#0d1927] px-5 py-6 text-white sm:px-10 lg:hidden" aria-hidden="true">
+        <div className="absolute inset-0 bg-[url('/assets/hero-villa.png')] bg-cover bg-center opacity-30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0d1927] via-[#0d1927]/80 to-transparent" />
+        <div className="relative">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#c5a880]">Asteria Property</p>
+          <p className="mt-2 font-serif text-2xl leading-snug">Ký gửi bất động sản, an tâm bảo mật.</p>
+        </div>
+      </div>
       <aside className="hidden bg-[#0d1927] text-white lg:block" aria-hidden="true">
         {/* Dính dưới header (h-20) để phần giới thiệu luôn trong tầm nhìn khi biểu mẫu dài. */}
         <div className="sticky top-20 h-[calc(100vh-5rem)] overflow-hidden">

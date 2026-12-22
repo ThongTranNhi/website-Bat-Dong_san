@@ -20,6 +20,10 @@ const FILTERS: { value: MemberListingStatus | undefined; label: string }[] = [
   { value: 'ARCHIVED', label: 'Lưu trữ' },
 ];
 
+function filterFromParam(value: string | null): MemberListingStatus | undefined {
+  return FILTERS.find((item) => item.value !== undefined && item.value === value)?.value;
+}
+
 type Action = 'submit' | 'hide' | 'unhide' | 'renew' | 'archive';
 
 const CONFIRM: Partial<Record<Action, string>> = {
@@ -39,8 +43,15 @@ const SUCCESS: Record<Action, string> = {
 export function MyListings() {
   const api = useListingsApi();
   const params = useSearchParams();
-  const [filter, setFilter] = useState<MemberListingStatus | undefined>(undefined);
+  // Bộ lọc khởi tạo từ URL (ví dụ menu "Tin nháp" → ?status=DRAFT); chỉ nhận giá trị có trong danh sách lọc.
+  const statusParam = params.get('status');
+  const [filter, setFilter] = useState<MemberListingStatus | undefined>(() => filterFromParam(statusParam));
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setFilter(filterFromParam(statusParam));
+    setPage(1);
+  }, [statusParam]);
   const [data, setData] = useState<Page<MemberListingSummary> | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [status, setStatus] = useState<{ tone: 'error' | 'success'; text: string } | null>(

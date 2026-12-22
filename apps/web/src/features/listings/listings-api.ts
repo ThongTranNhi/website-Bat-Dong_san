@@ -63,6 +63,9 @@ export function useListingsApi() {
         authorized<Page<MemberListingSummary>>(
           `/me/listings?page=${page}&pageSize=10${status ? `&status=${status}` : ''}`,
         ),
+      /** Số tin ở một trạng thái (undefined = tất cả): đọc totalItems của trang đầu, 1 phần tử. */
+      count: async (status: MemberListingStatus | undefined) =>
+        (await authorized<Page<MemberListingSummary>>(`/me/listings?page=1&pageSize=1${status ? `&status=${status}` : ''}`)).totalItems,
       get: (id: string) => authorized<MemberListingDetail>(`/me/listings/${id}`),
       create: (body: ListingPatch & { transactionType: TransactionType; categoryId: string; locationId: string }) =>
         authorized<MemberListingDetail>('/me/listings', { method: 'POST', body }),

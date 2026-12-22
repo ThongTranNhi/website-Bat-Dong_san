@@ -43,6 +43,8 @@ export function LocationPicker({
   const circle = useRef<Circle | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  // Vị trí lúc mở form: chỉ dùng để đặt khung nhìn ban đầu (bản đồ khởi tạo một lần).
+  const initialValue = useRef(value);
   const [ready, setReady] = useState(false);
 
   const [query, setQuery] = useState('');
@@ -55,9 +57,10 @@ export function LocationPicker({
     let cancelled = false;
     void import('leaflet').then((L) => {
       if (cancelled || !container.current || map.current) return;
+      const start = initialValue.current;
       const instance = L.map(container.current, { scrollWheelZoom: false }).setView(
-        value ? [value.lat, value.lng] : DEFAULT_CENTER,
-        value ? 16 : 12,
+        start ? [start.lat, start.lng] : DEFAULT_CENTER,
+        start ? 16 : 12,
       );
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
