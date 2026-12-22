@@ -48,8 +48,8 @@
 <text x="934" y="303" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xem chi tiết dự án</text>
 <text x="934" y="320" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /projects/:slug</text>
 <rect x="1064" y="280" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1182" y="303" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng ký thành viên (email)</text>
-<text x="1182" y="320" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/register</text>
+<text x="1182" y="303" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng ký bằng email + mã OTP</text>
+<text x="1182" y="320" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/email/register · verify</text>
 <rect x="1312" y="280" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
 <text x="1430" y="303" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng ký bằng SĐT + OTP</text>
 <text x="1430" y="320" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/phone/register · verify</text>
@@ -74,54 +74,58 @@
 <path d="M215 432C260 432, 1024 547, 1064 547" fill="none" stroke="#cbd5e1" stroke-width="1"/>
 <path d="M215 432C260 432, 1272 547, 1312 547" fill="none" stroke="#cbd5e1" stroke-width="1"/>
 <path d="M215 432C260 432, 280 613, 320 613" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 432C260 432, 528 613, 568 613" fill="none" stroke="#cbd5e1" stroke-width="1"/>
 <rect x="320" y="388" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="438" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xác minh email</text>
-<text x="438" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/verify-email</text>
+<text x="438" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xác minh email (tài khoản cũ)</text>
+<text x="438" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/email/otp · /me/email/verify</text>
 <rect x="568" y="388" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="686" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng nhập, đăng xuất</text>
-<text x="686" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/login · /logout</text>
+<text x="686" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng nhập bằng mã email</text>
+<text x="686" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/email/login-otp</text>
 <rect x="816" y="388" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="934" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng nhập bằng SĐT</text>
-<text x="934" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">mật khẩu hoặc OTP · khóa 5 lần sai</text>
+<text x="934" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng nhập email/SĐT + mật khẩu</text>
+<text x="934" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/login · khóa 5 lần sai</text>
 <rect x="1064" y="388" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1182" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Quên / đặt lại mật khẩu</text>
-<text x="1182" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/forgot-password</text>
+<text x="1182" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng nhập bằng SĐT</text>
+<text x="1182" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">mật khẩu hoặc OTP · khóa 5 lần sai</text>
 <rect x="1312" y="388" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1430" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Quên mật khẩu qua OTP</text>
-<text x="1430" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/phone/reset-password</text>
+<text x="1430" y="411" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Quên mật khẩu qua mã email</text>
+<text x="1430" y="428" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/email/reset-password</text>
 <rect x="320" y="454" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="438" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Hồ sơ của tôi</text>
-<text x="438" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET · PATCH /me/profile</text>
+<text x="438" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Quên mật khẩu qua OTP</text>
+<text x="438" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /auth/phone/reset-password</text>
 <rect x="568" y="454" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="686" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đổi SĐT, đổi mật khẩu</text>
-<text x="686" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/phone · /me/password</text>
+<text x="686" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Hồ sơ của tôi</text>
+<text x="686" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET · PATCH /me/profile</text>
 <rect x="816" y="454" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="934" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Quản lý phiên đăng nhập</text>
-<text x="934" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET · DELETE /auth/sessions</text>
+<text x="934" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Đổi SĐT, đổi mật khẩu</text>
+<text x="934" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/phone · /me/password</text>
 <rect x="1064" y="454" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1182" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Tạo, sửa tin (revision)</text>
-<text x="1182" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST · PATCH /me/listings</text>
+<text x="1182" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Quản lý phiên đăng nhập</text>
+<text x="1182" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET · DELETE /auth/sessions</text>
 <rect x="1312" y="454" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1430" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Gửi tin đi duyệt</text>
-<text x="1430" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/submit</text>
+<text x="1430" y="477" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Tạo, sửa tin (revision)</text>
+<text x="1430" y="494" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST · PATCH /me/listings</text>
 <rect x="320" y="520" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="438" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Lưu trữ tin</text>
-<text x="438" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/archive</text>
+<text x="438" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Gửi tin đi duyệt</text>
+<text x="438" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/submit</text>
 <rect x="568" y="520" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="686" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Tải ảnh tin đăng (3–20 ảnh)</text>
-<text x="686" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/media</text>
+<text x="686" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Lưu trữ tin</text>
+<text x="686" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/archive</text>
 <rect x="816" y="520" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="934" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Chọn vị trí trên bản đồ</text>
-<text x="934" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /geocoding/search · /reverse</text>
+<text x="934" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Tải ảnh tin đăng (3–20 ảnh)</text>
+<text x="934" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/media</text>
 <rect x="1064" y="520" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1182" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Ẩn / hiện, gia hạn tin</text>
-<text x="1182" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/hide · /renew</text>
-<rect x="1312" y="520" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="1430" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Lưu tin yêu thích</text>
-<text x="1430" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module favorites trống</text>
+<text x="1182" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Chọn vị trí trên bản đồ</text>
+<text x="1182" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /geocoding/search · /reverse</text>
+<rect x="1312" y="520" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1430" y="543" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Ẩn / hiện, gia hạn tin</text>
+<text x="1430" y="560" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">POST /me/listings/:id/hide · /renew</text>
 <rect x="320" y="586" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="438" y="609" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Nhận thông báo kết quả duyệt</text>
-<text x="438" y="626" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module notifications trống</text>
+<text x="438" y="609" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Lưu tin yêu thích</text>
+<text x="438" y="626" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module favorites trống</text>
+<rect x="568" y="586" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="686" y="609" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Nhận thông báo kết quả duyệt</text>
+<text x="686" y="626" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module notifications trống</text>
 <rect x="30" y="676" width="1540" height="181" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
 <g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="110" cy="716" r="9"/><path d="M110 725V748M96 734H124M110 748L99 764M110 748L121 764"/></g>
 <text x="110" y="784" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Nhân viên kiểm duyệt</text>
@@ -155,6 +159,9 @@
 <path d="M215 937C260 937, 1272 920, 1312 920" fill="none" stroke="#cbd5e1" stroke-width="1"/>
 <path d="M215 937C260 937, 280 986, 320 986" fill="none" stroke="#cbd5e1" stroke-width="1"/>
 <path d="M215 937C260 937, 528 986, 568 986" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 937C260 937, 776 986, 816 986" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 937C260 937, 1024 986, 1064 986" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M215 937C260 937, 1272 986, 1312 986" fill="none" stroke="#cbd5e1" stroke-width="1"/>
 <rect x="320" y="893" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
 <text x="438" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xem danh sách role</text>
 <text x="438" y="933" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /identity/roles</text>
@@ -164,18 +171,27 @@
 <rect x="816" y="893" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
 <text x="934" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Phân công lead cho Sales</text>
 <text x="934" y="933" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module crm/assignments trống</text>
-<rect x="1064" y="893" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="1182" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Quản lý người dùng, gán role</text>
-<text x="1182" y="933" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">chưa có API quản trị</text>
-<rect x="1312" y="893" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="1430" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Quản lý phòng ban, nhân sự</text>
-<text x="1430" y="933" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module organization trống</text>
+<rect x="1064" y="893" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1182" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Xem, khóa / mở khóa tài khoản</text>
+<text x="1182" y="933" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /admin/users · …/suspend</text>
+<rect x="1312" y="893" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1430" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Bảng quản lý mọi tin</text>
+<text x="1430" y="933" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /admin/listings</text>
 <rect x="320" y="959" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="438" y="982" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Hoa hồng, giao dịch</text>
-<text x="438" y="999" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module brokerage trống</text>
+<text x="438" y="982" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Gán role cho người dùng</text>
+<text x="438" y="999" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">chưa có API</text>
 <rect x="568" y="959" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="686" y="982" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Nhật ký, báo cáo</text>
-<text x="686" y="999" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">audit-logs, reports trống</text>
+<text x="686" y="982" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Quản lý phòng ban, nhân sự</text>
+<text x="686" y="999" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module organization trống</text>
+<rect x="816" y="959" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="934" y="982" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Hoa hồng, giao dịch</text>
+<text x="934" y="999" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">module brokerage trống</text>
+<rect x="1064" y="959" width="236" height="54" rx="27" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1182" y="982" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">Số liệu tổng quan</text>
+<text x="1182" y="999" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#1d4ed8" text-anchor="middle">GET /admin/overview</text>
+<rect x="1312" y="959" width="236" height="54" rx="27" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="1430" y="982" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#64748b" text-anchor="middle">Nhật ký audit lưu DB</text>
+<text x="1430" y="999" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="10.5" fill="#94a3b8" text-anchor="middle">audit-logs trống (đang ghi log)</text>
 <rect x="30" y="1049" width="1540" height="181" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
 <g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="110" cy="1089" r="9"/><path d="M110 1098V1121M96 1107H124M110 1121L99 1137M110 1121L121 1137"/></g>
 <text x="110" y="1157" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Sales</text>
