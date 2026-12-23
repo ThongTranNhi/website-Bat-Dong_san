@@ -149,3 +149,190 @@ export interface Role {
   description: string | null;
   permissions: string[];
 }
+
+// ------------------------------------------------------------------ CRM
+
+export type LeadStatus = 'NEW' | 'ASSIGNED' | 'CONTACTED' | 'QUALIFIED' | 'VIEWING_SCHEDULED' | 'NEGOTIATING' | 'WON' | 'LOST';
+export type AppointmentStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
+export type DealStatus = 'DEPOSITED' | 'CONTRACT_SIGNED' | 'COMPLETED' | 'CANCELLED';
+
+export interface Person {
+  id: string;
+  displayName: string | null;
+}
+
+export interface ListingRef {
+  id: string;
+  slug: string | null;
+  code: string | null;
+  title: string | null;
+}
+
+export interface LeadSummary {
+  id: string;
+  source: string;
+  status: LeadStatus;
+  contact: { id: string; fullName: string; phone: string; email: string | null };
+  interest: string | null;
+  preferredSchedule: string | null;
+  listing: ListingRef | null;
+  assignee: Person | null;
+  createdAt: string;
+  assignedAt: string | null;
+  lastActivityAt: string | null;
+}
+
+export interface Activity {
+  id: string;
+  type: 'NOTE' | 'CALL' | 'STATUS_CHANGE' | 'ASSIGNMENT' | 'APPOINTMENT' | 'DEAL';
+  body: string | null;
+  fromStatus: LeadStatus | null;
+  toStatus: LeadStatus | null;
+  actor: Person | null;
+  createdAt: string;
+}
+
+export interface Appointment {
+  id: string;
+  leadId: string;
+  contactName: string;
+  listing: ListingRef | null;
+  staff: Person;
+  scheduledAt: string;
+  durationMinutes: number;
+  location: string;
+  status: AppointmentStatus;
+  note: string | null;
+  outcome: string | null;
+  createdAt: string;
+}
+
+export interface Deal {
+  id: string;
+  leadId: string;
+  contactName: string;
+  listing: ListingRef | null;
+  transactionType: TransactionType;
+  status: DealStatus;
+  agreedPrice: number;
+  depositAmount: number | null;
+  commissionAmount: number | null;
+  staff: Person;
+  note: string | null;
+  closedAt: string | null;
+  createdAt: string;
+}
+
+export interface LeadDetail extends LeadSummary {
+  message: string | null;
+  pagePath: string | null;
+  consentVersion: string;
+  consentedAt: string;
+  firstContactedAt: string | null;
+  closedAt: string | null;
+  lostReason: string | null;
+  activities: Activity[];
+  appointments: Appointment[];
+  deals: Deal[];
+}
+
+export interface BoardColumn {
+  status: LeadStatus;
+  total: number;
+  items: LeadSummary[];
+}
+
+export interface StaffMember {
+  id: string;
+  displayName: string;
+  roles: RoleCode[];
+}
+
+export interface CrmStats {
+  since: string;
+  totals: { leads: number; won: number; lost: number; open: number; unassigned: number; overdue: number };
+  byStatus: Record<string, number>;
+  bySource: Record<string, number>;
+  conversionRate: number | null;
+  upcomingAppointments: number;
+  deals: { count: number; completed: number; completedValue: number; commission: number };
+  staff: {
+    staff: Person;
+    assigned: number;
+    open: number;
+    won: number;
+    lost: number;
+    avgFirstResponseHours: number | null;
+    appointmentsCompleted: number;
+    dealsCompletedValue: number;
+  }[];
+}
+
+// ------------------------------------------------------------------ Vận hành nền tảng
+
+export type ArticleStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+
+export interface Article {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  category: string;
+  coverUrl: string | null;
+  status: ArticleStatus;
+  publishedAt: string | null;
+  updatedAt: string;
+  author: Person;
+}
+
+export interface ArticleDetail extends Article {
+  body: string;
+  createdAt: string;
+}
+
+export interface AbuseReport {
+  id: string;
+  listing: ListingRef & { status: string };
+  reason: string;
+  detail: string | null;
+  reporter: Person | null;
+  status: 'OPEN' | 'RESOLVED' | 'DISMISSED';
+  resolutionNote: string | null;
+  handledBy: Person | null;
+  handledAt: string | null;
+  createdAt: string;
+}
+
+export interface SentNotification {
+  id: string;
+  type: string;
+  title: string;
+  body: string | null;
+  link: string | null;
+  readAt: string | null;
+  createdAt: string;
+  recipient: Person;
+  sender: Person | null;
+}
+
+export interface Setting {
+  key: string;
+  label: string;
+  group: string;
+  public: boolean;
+  value: unknown;
+  defaultValue: unknown;
+  isDefault: boolean;
+  updatedAt: string | null;
+  updatedBy: Person | null;
+}
+
+export interface AuditLog {
+  id: string;
+  action: string;
+  targetType: string | null;
+  targetId: string | null;
+  metadata: Record<string, unknown> | null;
+  actor: Person | null;
+  createdAt: string;
+}

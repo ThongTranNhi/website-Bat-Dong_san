@@ -174,3 +174,47 @@ input, select, textarea { font: inherit; padding: 8px 10px; border: 1px solid va
   .tiles { grid-template-columns: minmax(0, 1fr); }
   .status-bars li { grid-template-columns: 100px 1fr 40px; }
 }
+
+/* ---------- CRM, nội dung, vận hành ---------- */
+.dialog-wide { width: min(760px, calc(100vw - 32px)); }
+.field small { font-weight: 400; }
+.field textarea { min-height: 90px; resize: vertical; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.form-grid .span-2 { grid-column: 1 / -1; }
+.tabs { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--surface); }
+.tab { border: 0; background: none; padding: 7px 14px; font: inherit; cursor: pointer; color: var(--muted); }
+.tab + .tab { border-left: 1px solid var(--border); }
+.tab.active { background: var(--info-bg); color: var(--info); font-weight: 600; }
+.toolbar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+.toolbar .filters { margin-bottom: 0; }
+
+.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+.kanban-col { background: #eef1f5; border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 160px; }
+.kanban-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 0.9rem; }
+.kanban-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 10px; color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 4px; }
+.kanban-card:hover { border-color: var(--primary); }
+.kanban-more { font-size: 0.8rem; color: var(--muted); text-align: center; }
+
+.lead-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.actions-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.timeline .meta { color: var(--muted); font-size: 0.8rem; }
+.timeline li.t-STATUS_CHANGE, .timeline li.t-ASSIGNMENT { border-left-color: #b8c0ca; }
+.timeline li.t-CALL { border-left-color: var(--series); }
+.timeline li.t-APPOINTMENT { border-left-color: #a16207; }
+.timeline li.t-DEAL { border-left-color: var(--good); }
+.mini-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.mini-list li { border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
+
+.day-group + .day-group { margin-top: 16px; }
+.day-title { font-weight: 600; margin: 0 0 8px; text-transform: capitalize; }
+.setting-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.setting-row:last-child { border-bottom: 0; }
+.article-body { min-height: 260px; font-family: inherit; }
+
+@media (max-width: 1100px) {
+  .lead-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .setting-row { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,33 +1,44 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ROLE_LABEL } from '../lib/format';
-import { useCurrentUser, useSession } from '../lib/session';
+import { isManager } from '../lib/roles';
+import { isAdmin, useCurrentUser, useSession } from '../lib/session';
+import type { CurrentUser } from '../lib/types';
+
+export type Access = 'staff' | 'manager' | 'admin';
 
 export interface NavItem {
   path: string;
   label: string;
-  /** Chưa có API: trang hiện ghi chú thay vì dữ liệu giả. */
-  planned?: boolean;
+  /** Ai thấy mục này. Chỉ để gọn giao diện; API vẫn kiểm tra permission từng thao tác. */
+  access: Access;
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { path: '/', label: 'Tổng quan' },
-  { path: '/kiem-duyet', label: 'Kiểm duyệt tin' },
-  { path: '/tin-dang', label: 'Quản lý tin đăng' },
-  { path: '/thanh-vien', label: 'Thành viên' },
-  { path: '/lead', label: 'Khách hàng (Lead)' },
-  { path: '/lich-hen', label: 'Lịch hẹn', planned: true },
-  { path: '/giao-dich', label: 'Giao dịch', planned: true },
-  { path: '/nhan-su', label: 'Nhân sự & phân quyền' },
-  { path: '/noi-dung', label: 'Nội dung', planned: true },
-  { path: '/bao-cao-vi-pham', label: 'Báo cáo vi phạm', planned: true },
-  { path: '/thong-bao', label: 'Thông báo', planned: true },
-  { path: '/cai-dat', label: 'Cài đặt', planned: true },
+  { path: '/', label: 'Tổng quan', access: 'admin' },
+  { path: '/kiem-duyet', label: 'Kiểm duyệt tin', access: 'admin' },
+  { path: '/tin-dang', label: 'Quản lý tin đăng', access: 'admin' },
+  { path: '/thanh-vien', label: 'Thành viên', access: 'admin' },
+  { path: '/lead', label: 'Khách hàng (Lead)', access: 'staff' },
+  { path: '/lich-hen', label: 'Lịch hẹn', access: 'staff' },
+  { path: '/giao-dich', label: 'Giao dịch', access: 'staff' },
+  { path: '/hieu-qua-crm', label: 'Hiệu quả CRM', access: 'manager' },
+  { path: '/nhan-su', label: 'Nhân sự & phân quyền', access: 'admin' },
+  { path: '/noi-dung', label: 'Nội dung website', access: 'admin' },
+  { path: '/bao-cao-vi-pham', label: 'Báo cáo vi phạm', access: 'admin' },
+  { path: '/thong-bao', label: 'Thông báo', access: 'admin' },
+  { path: '/cai-dat', label: 'Cài đặt', access: 'admin' },
 ];
+
+export function canAccess(user: CurrentUser, access: Access): boolean {
+  if (access === 'admin') return isAdmin(user);
+  if (access === 'manager') return isManager(user);
+  return true;
+}
 
 function crumbs(pathname: string): { label: string; to?: string }[] {
   const item = NAV_ITEMS.filter((nav) => nav.path !== '/').find((nav) => pathname === nav.path || pathname.startsWith(`${nav.path}/`));
-  if (!item) return [{ label: 'Tổng quan' }];
+  if (!item) return [{ label: pathname === '/' ? 'Tổng quan' : 'Trang' }];
   const trail: { label: string; to?: string }[] = [{ label: 'Tổng quan', to: '/' }, { label: item.label, to: item.path }];
   if (pathname !== item.path) trail.push({ label: 'Chi tiết' });
   delete trail[trail.length - 1].to;
@@ -52,10 +63,9 @@ export function Layout() {
           </span>
         </div>
         <nav aria-label="Quản trị">
-          {NAV_ITEMS.map((item) => (
+          {NAV_ITEMS.filter((item) => canAccess(user, item.access)).map((item) => (
             <NavLink key={item.path} to={item.path} end={item.path === '/'} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')} onClick={() => setMenuOpen(false)}>
               <span>{item.label}</span>
-              {item.planned ? <span className="nav-tag">Sắp có</span> : null}
             </NavLink>
           ))}
         </nav>
