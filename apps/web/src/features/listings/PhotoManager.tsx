@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { errorMessage, type ListingsApi } from './listings-api';
+import { prepareImageForUpload } from './prepare-upload';
 import type { MediaView } from './types';
 
 export const MIN_PHOTOS = 3;
@@ -61,11 +62,7 @@ export function PhotoManager({
       key: `${Date.now()}-${index}-${file.name}`,
       name: file.name,
       progress: 0,
-      error: !ACCEPTED.includes(file.type)
-        ? 'Chỉ nhận ảnh JPG, PNG hoặc WebP.'
-        : file.size > MAX_BYTES
-          ? 'Ảnh vượt quá 10 MB.'
-          : null,
+      error: !ACCEPTED.includes(file.type) ? 'Chỉ nhận ảnh JPG, PNG hoặc WebP.' : null,
     }));
     setUploads((current) => [...current.filter((item) => item.error || item.progress < 100), ...items]);
     setBusy(true);
@@ -74,7 +71,13 @@ export function PhotoManager({
       const item = items[index];
       if (item.error) continue;
       try {
-        const media = await api.upload(listingId, file, (progress) => patchUpload(item.key, { progress }));
+        // Ảnh lớn được thu nhỏ trên máy người dùng trước (xem prepare-upload.ts); giới hạn 10 MB áp cho ảnh sẽ gửi đi.
+        const prepared = await prepareImageForUpload(file);
+        if (prepared.size > MAX_BYTES) {
+          patchUpload(item.key, { error: 'Ảnh vượt quá 10 MB.' });
+          continue;
+        }
+        const media = await api.upload(listingId, prepared, (progress) => patchUpload(item.key, { progress }));
         patchUpload(item.key, { progress: 100 });
         const { pool: currentPool, selected: currentSelected } = latest.current;
         if (!currentPool.some((existing) => existing.id === media.id)) {
