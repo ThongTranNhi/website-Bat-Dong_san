@@ -96,7 +96,7 @@
 <text x="520" y="734" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">analysis.html, category.html, index.html, news.html, phu-my-hung.html, quan-1.html, thao-dien.html, thu-thiem.html, wiki.html</text>
 <path d="M72 742V755h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="88" y="760" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">*-api.js</text>
-<text x="520" y="760" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">catalog-api.js, district-api.js, projects-api.js (gọi backend; chỉ khi API lỗi/chậm mới giữ dữ liệu tĩnh)</text>
+<text x="520" y="760" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">catalog-api.js, district-api.js, news-api.js, projects-api.js (gọi backend; chỉ khi API lỗi/chậm mới giữ dữ liệu tĩnh)</text>
 <rect x="24" y="769" width="1452" height="26" fill="#f8fafc"/>
 <path d="M72 768V781h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="88" y="786" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">*-data.js</text>
@@ -117,7 +117,7 @@
 <text x="520" y="890" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Triển khai</text>
 <path d="M72 898V911h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="88" y="916" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">docker/</text>
-<text x="520" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">docker-compose.yml, admin.Dockerfile, api.Dockerfile, web.Dockerfile</text>
+<text x="520" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">docker-compose.yml, api.Dockerfile, edge.Dockerfile, web.Dockerfile</text>
 <rect x="24" y="925" width="1452" height="26" fill="#f8fafc"/>
 <path d="M72 924V937h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="88" y="942" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">nginx/</text>

@@ -87,23 +87,23 @@ Nghiệp vụ đã thống nhất (Phương án B). Cột bên phải cho biết
 |---|---|---|
 | **Public Website** | 9 trang: trang chủ, danh mục, 4 trang quận, tin tức, wiki, phân tích; bản đồ có gom nhóm điểm | Completed |
 | | Dữ liệu tin, dự án, tin Độc quyền, trang quận lấy từ API; lỗi thì giữ dữ liệu tĩnh | Completed |
-| | Tin tức, wiki, phân tích (đang là dữ liệu tĩnh, chưa có API) | In Progress |
+| | Tin tức: bài viết do doanh nghiệp xuất bản lấy từ `GET /content/articles` (escape HTML, giữ dữ liệu tĩnh khi API lỗi); wiki, phân tích vẫn là dữ liệu tĩnh | In Progress |
 | **Business Demo** (`DEMO_MODE=true`) | Đăng ký 1 bước không OTP (dùng được ngay, không đánh dấu email / số đã xác minh); đăng nhập bằng email + mật khẩu; ẩn đăng nhập bằng mã và quên mật khẩu qua email; trung tâm xác minh `/tai-khoan/xac-minh` với 2 bước **minh họa** (email, CCCD — không gửi email, không thu giấy tờ); backend chặn tạo / gửi tin khi chưa đủ 2 bước | In Progress |
 | **Authentication** | Đăng ký 2 bước bằng email + mã OTP email; đăng nhập bằng email hoặc số điện thoại + mật khẩu, hoặc bằng mã email; khóa sau 5 lần sai, ghi nhớ đăng nhập, làm mới token, đăng xuất, quên mật khẩu bằng mã email, quản lý phiên | In Progress |
 | | Gửi email thật qua Resend (code xong, migration đã áp dụng; cần khóa API và domain đã xác minh) | In Progress |
 | | OTP qua SMS (giữ kiến trúc, chưa có nhà cung cấp; production tắt) | Planned |
 | **Member Dashboard** | `apps/web`: header có menu tài khoản; tổng quan (số tin theo trạng thái, tiến độ xác minh), hồ sơ (họ tên, ngày tạo, trạng thái; đổi email / số qua mã khi có nhà cung cấp), xác minh tài khoản (Demo), bảo mật (đổi mật khẩu, phiên, yêu cầu xóa tài khoản), đăng tin 5 bước, "Tin đăng của tôi", "Tin nháp". Ảnh đại diện tải lên và xác minh CCCD thật là giai đoạn sau | In Progress |
-| **Admin Dashboard** | Giao diện duyệt tin, CRM, nhân sự (`apps/admin`, chưa có mã nguồn) | Planned |
+| **Admin Dashboard** | `apps/admin` (React + Vite, `/admin/`): tổng quan, duyệt tin, lead (danh sách + Kanban), chi tiết lead, lịch hẹn, giao dịch, thống kê CRM, nội dung website (bài viết), báo cáo vi phạm, thông báo, cài đặt, nhân sự & phân quyền (tạo tài khoản nhân viên, đổi role, nhật ký kiểm toán). Menu theo quyền: Sales thấy lead được giao, Trưởng nhóm thấy toàn bộ CRM, Admin thấy vận hành | In Progress |
 | **Property & Listing Management** | Tin đăng có revision: nháp → gửi duyệt → công khai → ẩn / hiện → hết hạn sau 30 ngày, gia hạn → lưu trữ | In Progress |
 | | Ảnh tin đăng (3–20 ảnh, JPG/PNG/WebP ≤ 10 MB, chuyển WebP, bỏ EXIF/GPS, bucket riêng tư + URL ký) | In Progress |
 | | Vị trí trên bản đồ (tìm địa chỉ qua OpenStreetMap Nominatim, bấm/kéo ghim, vị trí hiện tại; hiển thị chính xác hoặc gần đúng ~300 m) | In Progress |
 | | Video tin đăng | Planned |
 | **Moderation** | Hàng chờ, xem bản chờ duyệt, duyệt với checklist, từ chối, yêu cầu sửa; chặn tự duyệt tin của mình | In Progress |
-| **CRM** | Tiếp nhận lead từ website | Completed |
-| | Xem danh sách lead | In Progress |
-| | Phân công Sales, pipeline, hoạt động chăm sóc, lịch hẹn | Planned |
+| **CRM** | Tiếp nhận lead từ website (khách liên hệ doanh nghiệp, không bao giờ liên hệ chủ nhà) | Completed |
+| | Phân công / nhận Sales, pipeline 8 trạng thái có kiểm tra chuyển trạng thái, lịch sử chăm sóc, ghi chú tư vấn, lịch hẹn xem nhà và kết quả, giao dịch (đặt cọc → ký → hoàn tất / hủy, hoa hồng), thống kê theo trạng thái / nguồn / nhân viên | In Progress (code + test xong; migration chờ duyệt) |
 | **RBAC** | 5 role (MEMBER, EMPLOYEE, TEAM_LEAD, ADMIN, SUPER_ADMIN), quyền theo role, guard ở backend | In Progress |
-| | Giao diện / API quản lý người dùng và gán role | Planned |
+| | Tạo tài khoản nhân viên, đổi role (chỉ gán role thấp hơn mình; thu hồi phiên ngay; ghi nhật ký kiểm toán) | In Progress (migration chờ duyệt) |
+| **Vận hành nền tảng** | Báo cáo vi phạm tin đăng (API công khai có chống spam), thông báo trong ứng dụng (admin + trang "Thông báo" của thành viên; tự gửi khi tin được duyệt / từ chối / yêu cầu sửa), cài đặt hệ thống, nhật ký kiểm toán trong database | In Progress (migration chờ duyệt) |
 | **Security** | Xem [13. Security Policy](#13-security-policy) | In Progress |
 
 Chi tiết từng chức năng theo đối tượng sử dụng: [`docs/architecture/use-case.svg`](docs/architecture/use-case.svg).
@@ -121,18 +121,18 @@ Bảng dưới không dùng tỷ lệ phần trăm. Trạng thái dựa trên co
 | Tiếp nhận lead (`POST /leads`) | **Completed** | Có giới hạn tần suất theo IP |
 | Cơ sở dữ liệu | **In Progress** | 25 bảng, 13 migration, cả 13 đã áp dụng lên Supabase (`identity_email_otp` ngày 2026-12-18, sau khi sao lưu và chạy thử trong transaction); `identity_demo_verification` (3 cột nullable cho Business Demo) áp dụng ngày 2026-12-23; schema khớp database; RLS bật 26/26 bảng (gồm `_prisma_migrations`), Data API bị chặn mọi thao tác. Chưa có sao lưu định kỳ |
 | Xác thực & phân quyền (API) | **In Progress** | Backend, test và kiểm thử trực tiếp trên Supabase xong (email OTP là kênh chính; luồng SMS giữ nguyên); **chưa thử gửi email thật** (chờ khóa Resend và domain gửi) |
-| Đăng tin & kiểm duyệt (API) | **In Progress** | Backend và test xong; giao diện thành viên ở `apps/web`, giao diện kiểm duyệt (`apps/admin`) chưa có |
-| CRM | **In Progress** | Có tiếp nhận và xem lead; chưa có phân công, pipeline |
+| Đăng tin & kiểm duyệt | **In Progress** | Backend, giao diện thành viên (`apps/web`) và giao diện kiểm duyệt (`apps/admin`) xong; duyệt / từ chối gửi thông báo cho thành viên và ghi nhật ký kiểm toán |
+| CRM | **In Progress** | Pipeline, phân công, chăm sóc, lịch hẹn, giao dịch, thống kê: code + test xong. Migration `20261224090000_crm_pipeline`, `20261224100000_platform_operations` đã chạy thử trên Supabase trong transaction rồi ROLLBACK (đạt), **chưa áp dụng** — chờ chủ dự án duyệt |
 | `apps/web` (Next.js) | **In Progress** | Trang `/dang-ky`, `/dang-nhap`, `/quen-mat-khau`, `/tai-khoan` (gồm `/tai-khoan/dang-tin`, `/tai-khoan/tin-dang`) gọi API thật qua proxy `/api/v1`; nút Đăng nhập / Đăng ký trên header website `dist/` đã liên kết tới |
-| Docker + Nginx | **In Progress** | Có cấu hình; chưa chạy thử; Dockerfile chưa có bước build |
-| `apps/admin` (React + Vite) | **Planned** | Mới có `package.json`, `tsconfig.json` |
+| Docker + Nginx + Cloudflare Tunnel | **In Progress** | Dockerfile nhiều tầng cho api / web / edge (Nginx phục vụ `dist/` + admin), Compose có giới hạn tài nguyên, chạy không root, file hệ thống chỉ đọc; script deploy / rollback / backup / restore. Build image chạy trong CI; chưa triển khai lên VPS |
+| `apps/admin` (React + Vite) | **In Progress** | 15 trang quản trị gọi API thật; lint + typecheck + build đạt |
 | Media storage | **Completed** | Supabase Storage, bucket riêng tư `listing-media` (chỉ WebP, ≤ 10 MB), ảnh đọc qua URL ký có hạn; `local` chỉ khi khai báo rõ cho phát triển |
-| Content API (tin tức, wiki) | **Planned** | Module `content/*` còn trống |
+| Content API (tin tức) | **In Progress** | `content/articles`: bài viết nháp → xuất bản → lưu trữ; trang tin tức `dist/news.html` hiển thị bài đã xuất bản |
 | Organization, Brokerage (nhân sự, hoa hồng, giao dịch) | **Planned** | Module còn trống |
-| CI/CD (GitHub Actions) | **Planned** | Repository chưa có `.github/workflows` |
-| Triển khai production, sao lưu, giám sát | **Planned** | |
+| CI (GitHub Actions) | **In Progress** | `.github/workflows/ci.yml`: quét secret (gitleaks), lint, typecheck, test, build, `pnpm audit` (chặn mức high), build Docker + `nginx -t`. Không có bước deploy tự động |
+| Triển khai production, sao lưu, giám sát | **Planned** | Script sẵn sàng (`infrastructure/scripts`); chờ duyệt cấu hình VPS, Cloudflare Tunnel và xoay vòng credential |
 
-> **Chưa sẵn sàng cho production.** Còn lại trước khi triển khai: xoay vòng mật khẩu database và `SUPABASE_SECRET_KEY` đã từng bị lộ; tắt hoặc giới hạn Data API của Supabase; nhà cung cấp SMS và email thật; nén HTTP (gzip/brotli) ở reverse proxy; CI chạy lint, typecheck, test; integration test với PostgreSQL thật; sao lưu và giám sát. Chi tiết: [`.github/SECURITY.md`](.github/SECURITY.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+> **Chưa triển khai production.** Còn lại trước khi triển khai: xoay vòng mật khẩu database và `SUPABASE_SECRET_KEY` đã từng bị lộ; áp dụng 2 migration CRM / vận hành (sau sao lưu); cấu hình VPS và Cloudflare Tunnel; tắt hoặc giới hạn Data API của Supabase; Content-Security-Policy; nhà cung cấp SMS và email thật (Business Demo không cần). Chi tiết: [`.github/SECURITY.md`](.github/SECURITY.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 Trạng thái từng module backend được đọc tự động từ thư mục mã nguồn: [`docs/architecture/system-architecture.svg`](docs/architecture/system-architecture.svg).
 
@@ -277,7 +277,7 @@ Bảo vệ dữ liệu ở tầng database: backend chỉ kết nối Postgres t
 | Authorization | `@Public()` cho route công khai; `@Roles(...)` theo role; `@RequirePermissions(...)` theo quyền của role |
 | Request ID | Header `x-request-id` (nhận từ client nếu hợp lệ, luôn trả về trong phản hồi) |
 | Swagger | `/api/docs` khi `SWAGGER_ENABLED=true`; mặc định bật ở development, tắt ở production; Nginx chặn đường dẫn này |
-| Danh sách đầy đủ | 69 endpoint, sinh từ controller: [`docs/architecture/api-endpoints.svg`](docs/architecture/api-endpoints.svg) |
+| Danh sách đầy đủ | 110 endpoint, sinh từ controller: [`docs/architecture/api-endpoints.svg`](docs/architecture/api-endpoints.svg) |
 
 **Nhóm API**
 
@@ -295,8 +295,12 @@ Bảo vệ dữ liệu ở tầng database: backend chỉ kết nối Postgres t
 | Tìm địa chỉ | `GET /geocoding/search?q=`, `/geocoding/reverse?lat=&lng=` (proxy Nominatim, 1 request/giây, cache 24 giờ) | Role `MEMBER` |
 | Ảnh công khai | `GET /media/:mediaId?size=large\|thumb` (302 tới URL ký, chỉ khi tin đang hiển thị) | Công khai |
 | Kiểm duyệt | `GET /moderation/revisions`, `GET …/:revisionId`; `POST …/approve`, `…/reject`, `…/request-changes` | Quyền `real_estate.listings.moderate` |
-| CRM | `GET /crm/leads` | Quyền `crm.leads.read` |
-| Quản trị | `GET /identity/roles` | Role `ADMIN`, `SUPER_ADMIN` |
+| Lead / CRM | `GET /crm/leads` (Sales chỉ thấy lead được giao), `GET /crm/board` (Kanban), `POST /crm/leads`, `GET /crm/leads/:leadId`, `POST …/assign`, `…/status`, `…/activities` (ghi chú, cuộc gọi…), `…/appointments`, `…/deals`; `GET /crm/appointments`, `PATCH /crm/appointments/:appointmentId` (kết quả lịch hẹn); `GET /crm/deals`, `PATCH /crm/deals/:dealId`; `GET /crm/stats`, `GET /crm/staff` | Quyền `crm.leads.work` / `crm.leads.read` / `crm.leads.manage` / `crm.reports.read` |
+| Nội dung | `GET /content/articles`, `/content/articles/:slug` (công khai); `GET`, `POST /admin/articles`, `GET`, `PATCH /admin/articles/:id`, `POST …/status` | Công khai / quyền `content.articles.manage` |
+| Báo cáo vi phạm | `POST /listings/:slug/reports` (công khai, giới hạn tần suất, luôn 202); `GET /admin/abuse-reports`, `POST /admin/abuse-reports/:id/resolve` | Công khai / quyền `platform.abuse_reports.manage` |
+| Thông báo | `GET /me/notifications`, `POST /me/notifications/read`; `GET`, `POST /admin/notifications` | Cần đăng nhập / quyền `platform.notifications.send` |
+| Cài đặt, kiểm toán | `GET /settings/public`; `GET /admin/settings`, `PUT`, `DELETE /admin/settings/:key`; `GET /admin/audit-logs`; `GET /admin/overview` | Công khai / quyền `platform.settings.manage`, `platform.audit_logs.read` |
+| Quản trị người dùng | `GET /identity/roles`; `GET /admin/users`, `/admin/users/:userId`; `POST /admin/users/staff`, `…/:userId/role`, `…/:userId/suspend`, `…/:userId/reactivate` | Quyền `identity.users.manage` + `identity.roles.assign` |
 | Hệ thống | `GET /health/live`, `/health/ready` | Công khai |
 
 **Định dạng phản hồi**
@@ -430,15 +434,16 @@ Chạy trong `apps/api`:
 | Type checking | `pnpm run typecheck` | Completed |
 | Unit test | `pnpm run test:unit` (các `*.spec.ts` cạnh mã nguồn) | Completed |
 | E2E / contract test | `pnpm run test:e2e` (HTTP thật qua NestJS, port giả lập database; contract test chạy JS của website trong sandbox để đối chiếu dữ liệu) | Completed |
-| Toàn bộ | `pnpm test` (61 file, 468 test ngày 2026-12-20) | Completed |
-| Web (`apps/web`) | `pnpm lint` (ESLint 8 + `eslint-config-next` 14.2.35), `pnpm typecheck`, `pnpm test` (`node --test`, kiểm tra form), `pnpm build` | Completed |
+| Toàn bộ | `pnpm test` (68 file, 519 test ngày 2026-12-24) | Completed |
+| Web (`apps/web`) | `pnpm lint` (ESLint 8 + `eslint-config-next` 15.5), `pnpm typecheck`, `pnpm test` (`node --test`, kiểm tra form), `pnpm build` (Next.js 15.5, React 19) | Completed |
+| Admin (`apps/admin`) | `pnpm lint` (oxlint), `pnpm build` (`tsc` + Vite) | Completed |
 | Kiểm thử trực tiếp trên Supabase | Script ngoài repo chạy với API thật: đăng ký, đăng nhập, mã email, quên mật khẩu, đổi email, chống dò tài khoản, mã dùng một lần dưới tải đồng thời, hạn mức email đồng thời, mất kết nối database (ngày 2026-12-18; email ở chế độ `log`, chưa gửi thật) | In Progress |
-| Website (`dist/`) | Từ thư mục gốc: `pnpm test:website` (tọa độ bản đồ, quy tắc dữ liệu dự phòng, escape HTML; 15 test) | Completed |
+| Website (`dist/`) | Từ thư mục gốc: `pnpm test:website` (tọa độ bản đồ, quy tắc dữ liệu dự phòng, escape HTML, tin tức từ API; 17 test) | Completed |
 | Integration test | `pnpm run test:integration` (cần PostgreSQL cục bộ và `TEST_DATABASE_URL`) | In Progress |
 | Production build | `pnpm run build` | Completed |
 | End-to-end trên trình duyệt | `pnpm test:website:browser`: Chrome headless mở 7 trang có bản đồ × 3 cỡ màn hình, yêu cầu 0 lỗi JS và có ghim (cần website chạy ở :4173); luồng thành viên chưa có test tự động | In Progress |
-| Security testing | Chưa có quét tự động (SAST, dependency audit) | Planned |
-| CI chạy các bước trên | | Planned |
+| Security testing | `pnpm audit --prod` (0 lỗ hổng ngày 2026-12-24), quét secret bằng gitleaks trong CI | In Progress |
+| CI chạy các bước trên | `.github/workflows/ci.yml` | Completed |
 
 > Khi đang chạy `pnpm run dev`, chạy test với `--maxWorkers=4` để tránh test `trust-proxy` bị quá thời gian.
 
@@ -490,22 +495,35 @@ Chi tiết: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
   <img src="docs/architecture/deployment-architecture.svg" alt="Kiến trúc triển khai" width="100%">
 </p>
 
+Kiến trúc cố định: **Cloudflare (gói Free) → Cloudflare Tunnel → VPS hiện có (Docker Compose) → Supabase (gói Free)**. VPS không mở cổng 80/443 ra Internet; `cloudflared` kết nối ra ngoài tới Cloudflare.
+
+```
+Trình duyệt ─HTTPS─▶ Cloudflare ─Tunnel─▶ cloudflared ─▶ edge (Nginx :8080)
+                                                         ├─ /            → dist/ (website tĩnh), còn lại → web:3000 (Next.js)
+                                                         ├─ /admin/      → admin (SPA tĩnh)
+                                                         └─ /api/        → api:4000 (NestJS) ─SSL verify-full─▶ Supabase Postgres + Storage
+```
+
 | Hạng mục | Hiện trạng | Trạng thái |
 |---|---|---|
-| Database migration | `prisma migrate deploy` chạy thủ công, có duyệt; migration luôn chạy trước khi bật API mới | Completed |
-| Health check | `GET /api/v1/health/live` (tiến trình), `GET /api/v1/health/ready` (có kiểm tra database) | Completed |
-| Docker | `infrastructure/docker/docker-compose.yml`: nginx, web, api, admin, postgres, redis; chỉ Nginx mở cổng 80/443 ra máy chủ (postgres, redis, api chỉ trong mạng nội bộ); chưa chạy thử | In Progress |
-| Nginx | `/` → web:3000, `/api/` → api:4000, chặn `/api/docs` | In Progress |
-| VPS | | Planned |
-| GitHub Actions | | Planned |
-| Staging environment | | Planned |
-| Production environment | | Planned |
-| Database backup | | Planned |
-| Rollback strategy | Dự kiến: migration có kế hoạch tương thích ngược; giữ ảnh Docker bản trước để quay lại | Planned |
+| Docker | `infrastructure/docker/`: `api.Dockerfile` (target `runtime` và `migrate`), `web.Dockerfile` (Next standalone), `edge.Dockerfile` (Nginx không root + `dist/` + admin). Image không chứa `.env`, chứng chỉ hay secret (CI kiểm tra) | In Progress |
+| Compose | `docker-compose.yml`: `api`, `web`, `edge` (chỉ `127.0.0.1:8080`), `cloudflared`, `migrate` (profile riêng); `read_only`, `cap_drop: ALL`, `no-new-privileges`, giới hạn RAM, xoay vòng log | In Progress |
+| Nginx | Health `/healthz`, chặn dotfile và `/api/docs`, IP thật từ `CF-Connecting-IP`, security headers, log JSON không có query string | In Progress |
+| Biến môi trường | `infrastructure/env/*.example` (chỉ tên biến); file thật đặt ở `/etc/asteria/` trên VPS, quyền 600, không bao giờ vào Git hay image | In Progress |
+| Health check | `GET /api/v1/health/live`, `/health/ready` (có kiểm tra database); HEALTHCHECK trong image | Completed |
+| Database migration | `docker compose --profile migrate run --rm migrate` (`prisma migrate deploy`), chạy thủ công sau khi sao lưu và được duyệt | Completed |
+| Deploy / Rollback | `infrastructure/scripts/deploy.sh` (gắn tag image theo commit, chờ healthy, tự quay lại bản trước nếu lỗi), `rollback.sh` | In Progress |
+| Backup / Restore | `backup.sh` (`pg_dump` qua SSL verify-full, `chmod 600`, SHA-256, giữ 14 ngày, không bao giờ lên GitHub), `restore.sh` (cần `RESTORE_CONFIRM=yes-restore`, một transaction) | In Progress |
+| GitHub Actions | CI (secret scan, lint, typecheck, test, build, audit, Docker build); không có deploy tự động | In Progress |
+| VPS, Cloudflare Tunnel | Chờ chủ dự án duyệt cấu hình | Planned |
+| Production environment | Chưa triển khai | Planned |
 
 ```bash
-# Chạy từ thư mục gốc (chưa được xác minh)
-docker compose -f infrastructure/docker/docker-compose.yml up -d
+# Trên VPS (sau khi được duyệt), từ thư mục mã nguồn:
+sudo install -d -m 700 /etc/asteria                      # đặt api.env, compose.env, supabase-ca.crt (quyền 600)
+infrastructure/scripts/backup.sh                         # sao lưu trước mọi migration
+docker compose -f infrastructure/docker/docker-compose.yml --env-file /etc/asteria/compose.env --profile migrate run --rm migrate
+infrastructure/scripts/deploy.sh                         # build, khởi động, kiểm tra health, tự rollback nếu lỗi
 ```
 
 ---
