@@ -18,6 +18,7 @@ import {
   canonicalAdvisorCode,
   type WebsiteProperty,
 } from './website-projects.js';
+import { decodeHtmlEntities, htmlToText } from './html-text.js';
 
 /**
  * Băng chuyền "Giỏ hàng độc quyền Asteria" trên trang chủ và cách ánh xạ sang tin đã duyệt +
@@ -49,18 +50,8 @@ export interface WebsiteShowcaseCard {
   agentName: string;
 }
 
-const decodeHtml = (value: string): string =>
-  value
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
-
-const textOf = (html: string): string =>
-  decodeHtml(html.replace(/<[^>]+>/g, ''))
-    .replace(/\s+/g, ' ')
-    .trim();
+const decodeHtml = decodeHtmlEntities;
+const textOf = htmlToText;
 
 function match(
   block: string,

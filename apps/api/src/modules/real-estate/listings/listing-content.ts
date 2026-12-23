@@ -45,13 +45,30 @@ export function emptyContent(input: {
 /** Trường thành viên được sửa (priceUnit suy ra từ loại giao dịch nên không có ở đây). */
 export type ListingContentPatch = Partial<Omit<ListingContent, 'priceUnit'>>;
 
+/**
+ * Danh sách cố định các trường thành viên được sửa. Bản vá chỉ được đọc theo danh sách này (không theo khóa của
+ * object đầu vào), nên khóa lạ như `__proto__` hay `constructor` không bao giờ được ghi, kể cả khi lớp validate bị bỏ qua.
+ */
+export const CONTENT_PATCH_KEYS = [
+  'title', 'description', 'priceAmount', 'isNegotiable', 'categoryId', 'locationId', 'publicAddress',
+  'area', 'bedrooms', 'bathrooms', 'floors', 'frontage', 'direction', 'legalStatus', 'mediaIds',
+  'locationVisibility', 'fullAddress', 'latitude', 'longitude', 'ownerName', 'ownerPhone', 'viewingNote',
+  'noteForStaff',
+] as const satisfies readonly (keyof ListingContentPatch)[];
+
+// Biên dịch lỗi nếu ListingContent thêm trường mà danh sách trên chưa có.
+type MissingPatchKey = Exclude<keyof ListingContentPatch, (typeof CONTENT_PATCH_KEYS)[number]>;
+type AssertTrue<T extends true> = T;
+export type AllPatchKeysListed = AssertTrue<[MissingPatchKey] extends [never] ? true : false>;
+
 /** Áp dụng bản vá: chỉ đổi trường có mặt trong patch; `null` xóa giá trị. */
 export function applyContentPatch(
   current: ListingContent,
   patch: ListingContentPatch,
 ): ListingContent {
   const next: ListingContent = { ...current };
-  for (const key of Object.keys(patch) as (keyof ListingContentPatch)[]) {
+  for (const key of CONTENT_PATCH_KEYS) {
+    if (!Object.hasOwn(patch, key)) continue;
     const value = patch[key];
     if (value !== undefined) Object.assign(next, { [key]: value });
   }
