@@ -1019,17 +1019,23 @@
       const catalog = window.ASTERIA_CATALOG;
       if (!catalog) return;
 
-      const activeConfig = catSlug ? catalog.bySlug[catSlug] : null;
+      // Chỉ nhận slug là thuộc tính riêng của danh mục (không nhận __proto__, constructor…).
+      const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+      const activeConfig = catSlug && hasOwn(catalog.bySlug, catSlug) ? catalog.bySlug[catSlug] : null;
       const activeGroup = activeConfig ? activeConfig.group : (groupSlug || 'ban');
       const groupNames = { ban: 'Nhà đất bán', thue: 'Nhà đất cho thuê', 'du-an': 'Dự án' };
-      const gLabel = (activeConfig && activeConfig.groupLabel) || groupNames[activeGroup] || 'Danh mục bất động sản';
+      const gLabel = (activeConfig && activeConfig.groupLabel) || (hasOwn(groupNames, activeGroup) ? groupNames[activeGroup] : '') || 'Danh mục bất động sản';
       const groupConfigs = catalog.configs.filter(c => c.group === activeGroup);
 
       let baseItems = [];
       if (activeConfig) {
         baseItems = activeConfig.items.slice();
         document.title = `${activeConfig.title} — Asteria Property`;
-        document.getElementById('bc-group').innerHTML = `<a href="category.html?group=${activeGroup}">${activeConfig.groupLabel}</a>`;
+        // Dựng bằng DOM (textContent), không ghép chuỗi HTML từ giá trị có thể đến từ URL.
+        const groupLink = document.createElement('a');
+        groupLink.href = `category.html?group=${encodeURIComponent(activeGroup)}`;
+        groupLink.textContent = activeConfig.groupLabel;
+        document.getElementById('bc-group').replaceChildren(groupLink);
         document.getElementById('bc-title').textContent = activeConfig.title;
         document.getElementById('bds-page-title').textContent = `Bảng Giá ${activeConfig.title} T11/2026`;
       } else {
@@ -1044,13 +1050,16 @@
       // Populate Category Select Pill
       const catSelect = document.getElementById('cat-category-select');
       if (catSelect) {
-        catSelect.innerHTML = `<option value="">Phân loại: ${gLabel} (Tất cả)</option>` +
-          groupConfigs.map(c => `<option value="${c.slug}" ${activeConfig && activeConfig.slug === c.slug ? 'selected' : ''}>${c.title}</option>`).join('');
+        const isActive = (c) => Boolean(activeConfig && activeConfig.slug === c.slug);
+        catSelect.replaceChildren(
+          new Option(`Phân loại: ${gLabel} (Tất cả)`, ''),
+          ...groupConfigs.map(c => new Option(c.title, c.slug, isActive(c), isActive(c)))
+        );
         catSelect.addEventListener('change', (e) => {
           if (e.target.value) {
-            window.location.href = `category.html?cat=${e.target.value}`;
+            window.location.href = `category.html?cat=${encodeURIComponent(e.target.value)}`;
           } else {
-            window.location.href = `category.html?group=${activeGroup}`;
+            window.location.href = `category.html?group=${encodeURIComponent(activeGroup)}`;
           }
         });
       }
