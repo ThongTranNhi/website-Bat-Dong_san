@@ -1,0 +1,11 @@
+# Cấu hình gitleaks cho CI: dùng bộ luật mặc định, chỉ bỏ qua tệp sinh tự động (hash trong lockfile, sơ đồ SVG).
+# Không thêm ngoại lệ cho mã nguồn hay file cấu hình: secret thật phải được gỡ, không được "allowlist".
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Tệp sinh tự động"
+paths = [
+  '''pnpm-lock\.yaml$''',
+  '''docs/architecture/.*\.svg$''',
+]

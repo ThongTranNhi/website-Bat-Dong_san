@@ -1,0 +1,5 @@
+# Script chạy trên VPS Linux / trong container: luôn dùng LF.
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.Dockerfile text eol=lf
+nginx.conf text eol=lf

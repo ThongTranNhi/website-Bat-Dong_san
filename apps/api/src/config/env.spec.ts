@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { API_APP_ROOT } from './app-paths.js';
 import { EnvValidationError, parseEnv } from './env.js';
 
-const SECRET = 'S3cretPassw0rd';
+const SECRET = 'S3cretPassw0rd'; // gitleaks:allow — mật khẩu giả cho test che chuỗi kết nối
 const SUPABASE_URL = `postgresql://prisma:${SECRET}@pooler.example.test:5432/postgres?sslmode=require`;
 const JWT_SECRET = 'unit-test-jwt-secret-with-more-than-32-bytes';
 

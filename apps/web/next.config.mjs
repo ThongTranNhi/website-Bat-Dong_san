@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 /**
  * Định tuyến cùng một domain:
  * - /api/v1/* → NestJS (Nginx làm việc này trên server thật; Next chuyển tiếp khi phát triển) để cookie refresh
@@ -12,6 +14,10 @@ const STATIC_SITE_ORIGIN = process.env.STATIC_SITE_ORIGIN;
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Image Docker: NEXT_OUTPUT=standalone tạo server Node tối giản (.next/standalone). Máy phát triển giữ mặc định.
+  ...(process.env.NEXT_OUTPUT === 'standalone'
+    ? { output: 'standalone', outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)) }
+    : {}),
   async rewrites() {
     return {
       beforeFiles: [],

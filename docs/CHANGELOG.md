@@ -2,6 +2,35 @@
 
 Lịch sử thay đổi của dự án, lập từ lịch sử Git. Định dạng theo [Keep a Changelog](https://keepachangelog.com/); dự án chưa gắn số phiên bản phát hành, nên các mục được nhóm theo nhánh và ngày.
 
+## [Chưa phát hành] — nhánh `chore/deployment` (2026-12-24)
+
+Tách từ `feature/crm-pipeline`. Chưa triển khai: cấu hình VPS, Cloudflare Tunnel và deploy production chờ chủ dự án duyệt.
+
+### Thêm
+- Docker: `api.Dockerfile` (target `runtime` và `migrate`), `web.Dockerfile` (Next.js standalone), `edge.Dockerfile` (Nginx không root phục vụ `dist/` và admin); `.dockerignore` loại `.env`, chứng chỉ, khóa, bản sao lưu.
+- `docker-compose.yml`: `api`, `web`, `edge` (chỉ `127.0.0.1:8080`), `cloudflared` (Cloudflare Tunnel bằng token), `migrate` (profile riêng). `read_only`, `cap_drop: ALL`, `no-new-privileges`, giới hạn RAM, xoay vòng log.
+- Nginx: `/healthz`, IP thật từ `CF-Connecting-IP` (chỉ tin mạng riêng), security headers, log JSON không có query string, chặn dotfile và `/api/docs`.
+- `infrastructure/scripts`: `deploy.sh` (tag image theo commit, chờ healthy, tự rollback), `rollback.sh`, `backup.sh` (`pg_dump` SSL verify-full, quyền 600, SHA-256, giữ 14 ngày), `restore.sh` (cần xác nhận rõ, một transaction).
+- `infrastructure/env/*.example`: chỉ tên biến, không có giá trị secret.
+- GitHub Actions `ci.yml` (`permissions: contents: read`, không deploy): gitleaks, lint, typecheck, test, build, `pnpm audit --prod` (chặn mức high), build Docker, `nginx -t`, kiểm tra image không chứa secret, `docker compose config`.
+
+### Bảo mật
+- Next.js 14.2.35 → 15.5.31 (lỗ hổng mức critical), React 19.2; react-router-dom 6 → 7.18 (admin); ép phiên bản đã vá cho `postcss`, `effect`, `mysql2` (phụ thuộc gián tiếp). `pnpm audit --prod`: 36 lỗ hổng (3 critical) → 0.
+
+## [Chưa phát hành] — nhánh `feature/crm-pipeline` (2026-12-24)
+
+Tách từ `main` (`eed7062`). Hai migration mới **chưa áp dụng** lên Supabase: đã chạy thử trong transaction rồi ROLLBACK trên database thật (áp dụng được, RLS bật trên 8 bảng mới, không cấp quyền cho `anon` / `authenticated` / `service_role`, mọi ràng buộc CHECK chặn dữ liệu sai, số hàng dữ liệu cũ không đổi).
+
+### Thêm
+- Migration `20261224090000_crm_pipeline`: cột phân công / trạng thái cho `leads` (đều nullable), bảng `lead_activities`, `appointments`, `deals`; quyền `crm.leads.work` (Sales), `crm.leads.manage`, `crm.reports.read` (Trưởng nhóm, Admin).
+- Migration `20261224100000_platform_operations`: bảng `articles`, `abuse_reports`, `notifications`, `app_settings`, `audit_logs`; quyền nội dung, vận hành, kiểm toán cho Admin; Admin được gán role (`identity.roles.assign`).
+- CRM: phân công Sales, Kanban, chuyển trạng thái có kiểm tra, lịch sử chăm sóc, ghi chú tư vấn, lịch hẹn xem nhà và kết quả, giao dịch (đặt cọc, hoa hồng ≤ giá thỏa thuận), thống kê. Sales chỉ thấy lead được giao.
+- Nội dung website: bài viết nháp → xuất bản → lưu trữ; trang tin tức `dist/news.html` hiển thị bài đã xuất bản (escape HTML, giữ dữ liệu tĩnh khi API lỗi).
+- Báo cáo vi phạm tin đăng (API công khai, giới hạn tần suất, honeypot, chống gửi trùng), thông báo trong ứng dụng (thành viên nhận thông báo khi tin được duyệt / từ chối / yêu cầu sửa), cài đặt hệ thống, nhật ký kiểm toán trong database.
+- Nhân sự: tạo tài khoản nhân viên, đổi role (chỉ gán role thấp hơn mình, khóa hàng khi đổi, thu hồi phiên, ghi kiểm toán).
+- `apps/admin`: các trang Lead (danh sách + Kanban), chi tiết lead, Lịch hẹn, Giao dịch, Thống kê CRM, Bài viết, Báo cáo vi phạm, Thông báo, Cài đặt, Nhân sự & phân quyền; menu theo quyền. Bỏ các trang "Chưa triển khai".
+- `apps/web`: trang `/tai-khoan/thong-bao`.
+
 ## [Chưa phát hành] — nhánh `feature/demo-auth-verification`
 
 Business Demo (MVP trình diễn nghiệp vụ). Migration `20261220090000_identity_demo_verification` (thêm 3 cột nullable vào `users`, nới ràng buộc `users_verified_when_active_chk` để nhận tài khoản Demo) **đã áp dụng** lên Supabase ngày 2026-12-23 bằng `prisma migrate deploy` (chủ dự án duyệt), sau khi sao lưu logic 26 bảng (3.244 hàng, đối chiếu khớp với database ngay trước khi áp dụng) và chạy thử trong transaction rồi ROLLBACK. Sau khi áp dụng: 3 tài khoản cũ giữ nguyên mọi cột, RLS 26/26, không có quyền cho `anon` / `authenticated` / `service_role`.

@@ -1120,76 +1120,68 @@ function renderApi({ endpoints }) {
 // ---------------------------------------------------------------------------------------------
 
 function renderDeployment() {
-  if (existsSync(join(ROOT, '.github/workflows'))) {
-    throw new Error('Đã có .github/workflows: cập nhật sơ đồ triển khai (CI/CD không còn là dự kiến)');
-  }
   const compose = readFileSync(join(ROOT, 'infrastructure/docker/docker-compose.yml'), 'utf8');
-  for (const service of ['nginx', 'web', 'api', 'admin', 'postgres', 'redis']) {
+  for (const service of ['api', 'web', 'edge', 'cloudflared', 'migrate']) {
     if (!new RegExp(`^  ${service}:`, 'm').test(compose)) throw new Error(`docker-compose.yml không còn service ${service}`);
   }
-  const apiDockerfile = readFileSync(join(ROOT, 'infrastructure/docker/api.Dockerfile'), 'utf8');
-  const apiBuilds = /\bbuild\b/.test(apiDockerfile.split(/\r?\n/).filter((l) => l.startsWith('RUN')).join('\n'));
+  const ci = readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8');
+  if (/deploy/i.test(ci.replace(/#.*$/gm, '').replace(/name:.*$/gm, ''))) {
+    throw new Error('ci.yml có bước deploy: cập nhật sơ đồ triển khai');
+  }
+  const scripts = ['deploy', 'rollback', 'backup', 'restore'].filter((n) => existsSync(join(ROOT, `infrastructure/scripts/${n}.sh`)));
 
   const p = [
-    header('Kiến trúc triển khai · Asteria Property', 'Hiện tại chạy thủ công từ máy phát triển; cấu hình Docker + Nginx có sẵn nhưng chưa chạy thử; CI/CD, VPS và sao lưu là dự kiến (repo chưa có .github/workflows).'),
+    header('Kiến trúc triển khai · Asteria Property', 'Cloudflare Free → Cloudflare Tunnel → VPS hiện có (Docker Compose) → Supabase Free. Cấu hình và CI có trong repo; VPS, Tunnel và deploy production chờ chủ dự án duyệt.'),
     legend(40, 98),
   ];
   let y = 210;
-  p.push(section(y, 'Hiện tại', 'Mọi bước migrate, seed, commit, push đều chạy tay và cần người phụ trách duyệt.'));
-  y += 56;
-  p.push(
-    sbox(40, y, 360, 150, 'Máy phát triển', ['pnpm + turbo, Node 22', { text: 'API dev: pnpm run dev → :4000', mono: true }, { text: 'node tools/preview-server.mjs → :4173', mono: true }, 'typecheck · oxlint · vitest chạy tay'], 'done'),
-    sbox(460, y, 330, 150, 'GitHub', ['Repo + nhánh feature/fix/chore', 'Pull Request tạo thủ công', 'Chưa có GitHub Actions'], 'done'),
-    sbox(850, y, 330, 150, 'Supabase', ['PostgreSQL production', 'prisma migrate deploy (thủ công)', 'seed:website-* (chạy thử, rồi --apply)', 'SSL, RLS bật, quyền Data API thu hồi'], 'done'),
-    sbox(1230, y, 330, 150, 'Hosting tĩnh dist/', [{ text: '.openai/hosting.json → dist', mono: true }, 'Cấu hình có trong repo;', 'chưa xác minh đang chạy ở đâu'], 'wip'),
-    sarrow([[400, y + 50], [460, y + 50]], 'done', 'git push', [403, y + 42]),
-    sarrow([[220, y + 150], [220, y + 185], [1015, y + 185], [1015, y + 154]], 'done', 'prisma migrate deploy + seed (thủ công, có duyệt)', [440, y + 179]),
-  );
-
-  y += 240;
-  p.push(section(y, 'Docker + Nginx (infrastructure/)', 'docker compose -f infrastructure/docker/docker-compose.yml up -d · mạng internal_network · chưa chạy thử', 'wip'));
+  p.push(section(y, 'Đường đi của request (infrastructure/docker/docker-compose.yml)', 'VPS không mở cổng 80/443; cloudflared kết nối ra Cloudflare. Chỉ edge lắng nghe, và chỉ trên 127.0.0.1:8080.', 'wip'));
   y += 56;
   const yc = y;
   p.push(
-    `<rect x="30" y="${yc - 10}" width="1540" height="290" rx="12" fill="#ffffff" stroke="${STATUS.wip.stroke}" stroke-width="1.4"${STATUS.wip.dash}/>`,
-    sbox(50, yc + 40, 240, 120, 'Người dùng', ['Trình duyệt', 'HTTP :80 (chưa có HTTPS)'], 'plan', { pillBelow: true }),
-    sbox(350, yc + 20, 280, 170, 'nginx:alpine', [{ text: 'cổng 80', mono: true }, { text: '/          → web:3000', mono: true }, { text: '/api/      → api:4000', mono: true }, { text: '/api/docs  → 404', mono: true }, 'admin chưa được định tuyến'], 'wip', { pillBelow: true }),
-    sbox(700, yc + 5, 300, 110, 'web · Next.js :3000', ['web.Dockerfile chưa có bước build', 'ứng dụng mới có khung'], 'wip', { pillBelow: true }),
-    sbox(700, yc + 135, 300, 110, 'api · NestJS :4000', [apiBuilds ? 'api.Dockerfile có bước build' : 'api.Dockerfile chưa có bước build', 'TRUST_PROXY, SWAGGER_ENABLED=false'], 'wip', { pillBelow: true }),
-    sbox(1060, yc + 5, 240, 110, 'admin', ['admin.Dockerfile (nginx tĩnh)', 'chưa có mã nguồn'], 'plan', { pillBelow: true }),
-    sbox(1060, yc + 135, 240, 110, 'postgres:16-alpine', ['volume postgres_data', 'thay Supabase khi tự host'], 'wip', { pillBelow: true }),
-    sbox(1340, yc + 135, 210, 110, 'redis:7-alpine', ['volume redis_data', 'API chưa dùng'], 'plan', { pillBelow: true }),
-    sarrow([[290, yc + 100], [350, yc + 100]], 'plan'),
-    sarrow([[630, yc + 70], [700, yc + 60]], 'wip'),
-    sarrow([[630, yc + 140], [700, yc + 190]], 'wip'),
-    sarrow([[1000, yc + 190], [1060, yc + 190]], 'wip'),
-    sarrow([[850, yc + 245], [850, yc + 268], [1445, yc + 268], [1445, yc + 249]], 'plan', 'api → redis: dự kiến', [1250, yc + 262]),
+    `<rect x="420" y="${yc - 10}" width="1150" height="300" rx="12" fill="#ffffff" stroke="${STATUS.wip.stroke}" stroke-width="1.4"${STATUS.wip.dash}/>`,
+    sbox(40, yc + 20, 160, 110, 'Người dùng', ['Trình duyệt', 'HTTPS'], 'done', { pillBelow: true }),
+    sbox(240, yc + 20, 160, 110, 'Cloudflare', ['DNS, TLS, WAF', 'gói Free'], 'plan', { pillBelow: true }),
+    sbox(440, yc + 20, 220, 120, 'cloudflared', [{ text: 'TUNNEL_TOKEN (env)', mono: true }, 'kết nối ra ngoài', '→ http://edge:8080'], 'wip', { pillBelow: true }),
+    sbox(700, yc + 5, 300, 170, 'edge · Nginx :8080', [{ text: '/        → dist/ | web', mono: true }, { text: '/admin/  → SPA tĩnh', mono: true }, { text: '/api/    → api:4000', mono: true }, { text: '/api/docs → 404', mono: true }, 'không root, read-only'], 'wip', { pillBelow: true }),
+    sbox(1060, yc + 5, 240, 110, 'web · Next.js :3000', ['standalone, không root', 'đăng nhập, tài khoản'], 'wip', { pillBelow: true }),
+    sbox(1060, yc + 145, 240, 110, 'api · NestJS :4000', ['HEALTHCHECK /health/live', 'TRUST_PROXY, read-only'], 'wip', { pillBelow: true }),
+    sbox(1340, yc + 145, 210, 110, 'Supabase', ['Postgres 17 (SSL verify-full)', 'Storage listing-media'], 'done', { pillBelow: true }),
+    sbox(1340, yc + 5, 210, 110, 'migrate', ['profile riêng, chạy tay', 'prisma migrate deploy'], 'wip', { pillBelow: true }),
+    sarrow([[200, yc + 75], [240, yc + 75]], 'plan'),
+    sarrow([[400, yc + 75], [440, yc + 75]], 'plan'),
+    sarrow([[660, yc + 80], [700, yc + 80]], 'wip'),
+    sarrow([[1000, yc + 60], [1060, yc + 60]], 'wip'),
+    sarrow([[1000, yc + 140], [1060, yc + 200]], 'wip'),
+    sarrow([[1300, yc + 200], [1340, yc + 200]], 'done'),
+    sarrow([[1445, yc + 115], [1445, yc + 145]], 'wip'),
   );
 
-  y += 320;
-  p.push(section(y, 'Dự kiến: CI/CD, VPS, sao lưu', 'Chưa có trong repo. Thứ tự giữ đúng quy tắc hiện tại: migration chạy trước API mới; deploy production chỉ khi được duyệt.', 'plan'));
+  y += 330;
+  p.push(section(y, 'CI (.github/workflows/ci.yml) và vận hành (infrastructure/scripts)', 'CI chỉ kiểm tra, không deploy. Migration, deploy production và cấu hình VPS / Tunnel cần chủ dự án duyệt từng lần.', 'wip'));
   y += 56;
   const pipeline = [
-    ['GitHub Actions · CI', ['khi mở PR / push', 'install → lint → typecheck', '→ test → build']],
-    ['Build ảnh Docker', ['api, web, admin', 'đẩy lên registry']],
-    ['prisma migrate deploy', ['chạy trước khi bật API mới', '(cần duyệt cho production)']],
-    ['VPS: docker compose up', ['kéo ảnh mới', 'Nginx + HTTPS']],
-    ['Kiểm tra sau deploy', [{ text: 'GET /api/v1/health/live', mono: true }, { text: 'GET /api/v1/health/ready', mono: true }]],
+    ['Secret scan', ['gitleaks (--redact)', 'chặn khi có secret']],
+    ['Kiểm tra code', ['lint, typecheck, test, build', 'api · web · admin · website']],
+    ['pnpm audit --prod', ['chặn mức high trở lên']],
+    ['Docker build', ['api, web, edge', 'nginx -t, image không có secret']],
+    ['Deploy (thủ công)', ['deploy.sh trên VPS', 'chỉ khi được duyệt']],
   ];
   pipeline.forEach(([title, lines], i) => {
     const x = 40 + i * 306;
-    p.push(sbox(x, y, 276, 120, title, lines, 'plan'));
-    if (i < pipeline.length - 1) p.push(sarrow([[x + 276, y + 60], [x + 306, y + 60]], 'plan'));
+    p.push(sbox(x, y, 276, 110, title, lines, i === 4 ? 'plan' : 'wip'));
+    if (i < pipeline.length - 1) p.push(sarrow([[x + 276, y + 55], [x + 306, y + 55]], i === 3 ? 'plan' : 'wip'));
   });
-  y += 150;
+  y += 140;
+  const has = (n) => scripts.includes(n) ? 'wip' : 'plan';
   const extras = [
-    ['VPS', ['chỉ mở cổng 80/443', 'tường lửa, cập nhật bảo mật']],
-    ['Secrets', ['GitHub Secrets / biến môi trường máy chủ', 'không commit .env']],
-    ['Sao lưu dữ liệu', ['sao lưu PostgreSQL định kỳ ra nơi khác', 'thử khôi phục định kỳ']],
-    ['Giám sát', ['gọi /health/live, /health/ready', 'cảnh báo khi lỗi']],
+    ['deploy.sh', ['tag image theo commit', 'chờ healthy, tự rollback'], has('deploy')],
+    ['rollback.sh', ['quay lại image trước'], has('rollback')],
+    ['backup.sh / restore.sh', ['pg_dump SSL, chmod 600, SHA-256', 'giữ 14 ngày, không lên GitHub'], has('backup')],
+    ['Secrets', ['/etc/asteria/*.env (600) trên VPS', 'không có trong Git hay image'], 'wip'],
   ];
-  extras.forEach(([title, lines], i) => {
-    p.push(sbox(40 + i * 385, y, 365, 100, title, lines, 'plan'));
+  extras.forEach(([title, lines, st], i) => {
+    p.push(sbox(40 + i * 385, y, 365, 100, title, lines, st));
   });
   return svgDoc(1600, y + 140, p.join('\n'), 'Kiến trúc triển khai Asteria Property');
 }
@@ -1206,7 +1198,7 @@ const DIAGRAMS = [
   { id: 'listing', file: 'listing-sequence.svg', title: 'Đăng tin → duyệt → công khai', source: 'real-estate/listings, real-estate/moderation' },
   { id: 'api', file: 'api-endpoints.svg', title: 'API', source: 'sinh hoàn toàn từ *.controller.ts' },
   { id: 'database', file: 'database-erd.svg', title: 'Sơ đồ CSDL', source: 'sinh hoàn toàn từ prisma/schema.prisma' },
-  { id: 'deploy', file: 'deployment-architecture.svg', title: 'Triển khai', source: 'infrastructure/, .openai/hosting.json, .github (chưa có)' },
+  { id: 'deploy', file: 'deployment-architecture.svg', title: 'Triển khai', source: 'infrastructure/, .github/workflows' },
   { id: 'folders', file: 'folder-structure.svg', title: 'Cấu trúc thư mục', source: 'ổ đĩa (mọi đường dẫn được kiểm tra)' },
 ];
 
