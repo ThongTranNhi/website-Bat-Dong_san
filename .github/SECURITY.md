@@ -44,7 +44,7 @@ Dự án chưa phát hành phiên bản chính thức. Chỉ nhánh `main` đư�
 | Secret | Chỉ ở `.env` trên máy và `/etc/asteria/*.env` (quyền 600) trên VPS; `.dockerignore` loại `.env`, chứng chỉ, khóa; CI quét secret bằng gitleaks và kiểm tra image không chứa `.env` / khóa; kiểm tra độ dài khóa JWT khi khởi động | GitHub Secrets nếu sau này có deploy tự động |
 | Tải file | Ảnh tin đăng: kiểm tra định dạng thật, ≤ 10 MB, chuyển WebP, bỏ EXIF/GPS; bucket Supabase riêng tư, URL ký 1 giờ; ảnh tin chưa duyệt không công khai; Storage lỗi → 503, không tạo bản ghi mồ côi | Quét mã độc |
 | Vận chuyển | CORS theo danh sách origin; Swagger tắt ở production và bị Nginx chặn; HTTPS do Cloudflare đảm nhận, VPS không mở cổng 80/443 (Cloudflare Tunnel); Nginx gửi HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`; API ↔ Supabase dùng SSL `verify-full` | Content-Security-Policy |
-| Kiểm thử bảo mật | Test tự động cho các luật xác thực, phân quyền, che dữ liệu; CI: gitleaks, `pnpm audit --prod` (chặn mức high; 0 lỗ hổng ngày 2026-12-24) | SAST; ghim GitHub Actions theo SHA |
+| Kiểm thử bảo mật | Test tự động cho các luật xác thực, phân quyền, che dữ liệu; CI: gitleaks, `pnpm audit --prod` (chặn mức high; 0 lỗ hổng ngày 2026-12-24); GitHub Actions ghim theo commit SHA | SAST |
 
 ## Trạng thái credential (cập nhật 2026-12-24)
 
