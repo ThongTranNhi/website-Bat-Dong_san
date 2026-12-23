@@ -12,6 +12,7 @@ Hoàn thiện ba chức năng nghiệp vụ còn thiếu theo phê duyệt của
 - Content-Security-Policy ở chế độ Report-Only: Website (`apps/web/csp.mjs`, `CSP_MODE=report-only|enforce|off`), Admin (`apps/admin/vercel.json`). Kiểm tra bằng Chrome headless trên bản build production: 10 trang, 21 trường hợp bản đồ, 0 vi phạm, 0 lỗi JavaScript.
 - API: `POST /api/v1/security/csp-report` nhận báo cáo CSP (`application/csp-report`, `application/reports+json`, tối đa 16 KB), ghi log cảnh báo đã bỏ query string; không lưu database.
 - Smoke test sau deploy kiểm tra header CSP và `/settings/public` (phát hiện migration chưa áp dụng).
+- `apps/api/scripts/db-release.mjs` (chỉ đọc, không cần Docker): `precheck` trạng thái database trước migration, `backup` toàn bộ bảng trong một snapshot (JSON + md5, ra `~/asteria-backups`), `postcheck` sau migration (dữ liệu cũ giữ nguyên, RLS, quyền).
 
 ## [Chưa phát hành] — nhánh `chore/deployment`: chuyển sang Vercel + Render (2026-12-24)
 
