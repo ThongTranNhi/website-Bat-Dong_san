@@ -4,6 +4,11 @@ import { describe, it } from 'node:test';
 import { buildCsp, CSP_REPORT_PATH, cspHeader, cspMode } from '../csp.mjs';
 
 const directive = (policy: string, name: string) => policy.split('; ').find((part) => part.startsWith(`${name} `)) ?? '';
+/** Danh sách nguồn của một chỉ thị, so khớp CHÍNH XÁC từng nguồn (không so khớp một phần chuỗi). */
+const sources = (policy: string, name: string) => directive(policy, name).split(' ').slice(1);
+// So khớp đúng nguyên một nguồn (không so chuỗi con): `https://unpkg.com.evil.test` không được tính là unpkg.
+const hasSource = (policy: string, name: string, expected: string) =>
+  sources(policy, name).some((source) => source === expected);
 
 describe('CSP', () => {
   it('mặc định Report-Only; enforce / off theo CSP_MODE; giá trị lạ làm build dừng', () => {
@@ -28,16 +33,20 @@ describe('CSP', () => {
 
   it('cho phép Leaflet (unpkg), Google Fonts, ảnh https (Supabase, ô bản đồ) và ảnh xem trước blob:', () => {
     const policy = buildCsp();
-    assert.match(directive(policy, 'script-src'), /https:\/\/unpkg\.com/);
-    assert.match(directive(policy, 'style-src'), /https:\/\/fonts\.googleapis\.com/);
-    assert.match(directive(policy, 'font-src'), /https:\/\/fonts\.gstatic\.com/);
+    assert.ok(hasSource(policy, 'script-src', 'https://unpkg.com'));
+    assert.ok(hasSource(policy, 'style-src', 'https://fonts.googleapis.com'));
+    assert.ok(hasSource(policy, 'font-src', 'https://fonts.gstatic.com'));
+    // Không có nguồn script đại diện (wildcard / mọi https) nào lọt vào chính sách.
+    for (const name of ['script-src', 'connect-src', 'default-src']) {
+      assert.deepEqual(sources(policy, name).filter((source) => ['*', 'https:', 'http:', 'data:'].includes(source)), [], name);
+    }
     assert.equal(directive(policy, 'img-src'), "img-src 'self' data: blob: https:");
     assert.ok(!policy.includes('upgrade-insecure-requests'));
   });
 
   it('máy phát triển: cho eval (Next dev) và API ở cổng 4000', () => {
     const policy = buildCsp({ dev: true });
-    assert.match(directive(policy, 'script-src'), /'unsafe-eval'/);
-    assert.match(directive(policy, 'connect-src'), /http:\/\/127\.0\.0\.1:4000/);
+    assert.ok(hasSource(policy, 'script-src', "'unsafe-eval'"));
+    assert.ok(hasSource(policy, 'connect-src', 'http://127.0.0.1:4000'));
   });
 });
