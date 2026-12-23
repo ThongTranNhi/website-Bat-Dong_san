@@ -73,7 +73,23 @@ export function passwordStrength(value: string): number {
 }
 
 /** Đường dẫn chuyển tiếp sau đăng nhập: chỉ chấp nhận đường dẫn nội bộ (chống open redirect). */
+const SAME_ORIGIN_BASE = 'https://asteria.invalid';
+// Ký tự điều khiển (trình duyệt bỏ TAB / xuống dòng khi phân tích URL: "/\t/evil.com" thành "//evil.com") và dấu \.
+const UNSAFE_PATH_CHARS = /[\u0000-\u001f\u007f\\]/;
+
+/**
+ * Đích chuyển hướng sau đăng nhập: chỉ đường dẫn trong cùng website. Phân tích bằng URL như trình duyệt rồi bắt buộc
+ * cùng origin, nên "//evil.com", "/\\evil.com", "/\t/evil.com", "https://evil.com" đều về fallback.
+ */
 export function safeNextPath(value: string | null | undefined, fallback = '/tai-khoan'): string {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return fallback;
-  return value;
+  if (!value || !value.startsWith('/') || value.startsWith('//') || UNSAFE_PATH_CHARS.test(value)) return fallback;
+  try {
+    const url = new URL(value, SAME_ORIGIN_BASE);
+    if (url.origin !== SAME_ORIGIN_BASE) return fallback;
+    const path = `${url.pathname}${url.search}${url.hash}`;
+    // Chuẩn hóa "/./..//x" cho ra "//x": kiểm tra lại kết quả, không chỉ đầu vào.
+    return path.startsWith('//') || UNSAFE_PATH_CHARS.test(path) ? fallback : path;
+  } catch {
+    return fallback;
+  }
 }
