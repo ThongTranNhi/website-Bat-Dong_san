@@ -1,6 +1,6 @@
 /**
  * Client gọi API. Access token chỉ nằm trong bộ nhớ; refresh token là cookie HttpOnly (Path=/api/v1/auth)
- * nên admin phải cùng origin với API (dev: proxy của Vite; production: Nginx).
+ * nên admin phải cùng origin với API (dev: proxy của Vite; Vercel: rewrite /api/v1 tới Render).
  */
 export const API_BASE = '/api/v1';
 
@@ -49,6 +49,7 @@ const MESSAGES: Record<string, string> = {
   NO_RECIPIENTS: 'Không có người nhận phù hợp.',
   AUTH_RATE_LIMITED: 'Thao tác quá nhanh. Vui lòng thử lại sau ít giây.',
   RATE_LIMITED: 'Thao tác quá nhanh. Vui lòng thử lại sau ít giây.',
+  PREVIEW_READ_ONLY: 'Bản Preview chỉ đọc: không ghi vào dữ liệu thật. Hãy thao tác trên trang Admin chính thức.',
 };
 
 const NETWORK_MESSAGE = 'Không kết nối được máy chủ. Kiểm tra mạng hoặc API.';
@@ -67,10 +68,23 @@ async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, code, (code && MESSAGES[code]) || fallback, details, retryAfter);
 }
 
+/**
+ * Bản Preview (nhánh tính năng, PR) dùng chung API và database production: chỉ cho đọc và đăng nhập / làm mới phiên /
+ * đăng xuất. Chặn ở trình duyệt để tránh ghi nhầm; quyền truy cập Preview do Vercel Deployment Protection giới hạn.
+ */
+const PREVIEW_WRITABLE_PATHS = new Set(['/auth/login', '/auth/refresh', '/auth/logout']);
+
+export function blockedInReadOnlyPreview(method: string, path: string, readOnly: boolean = __PREVIEW_READ_ONLY__): boolean {
+  if (!readOnly) return false;
+  const pathname = path.split('?')[0];
+  return !['GET', 'HEAD'].includes(method.toUpperCase()) && !PREVIEW_WRITABLE_PATHS.has(pathname);
+}
+
 export async function rawRequest<T>(
   path: string,
   init: { method?: string; body?: unknown; accessToken?: string | null } = {},
 ): Promise<T> {
+  if (blockedInReadOnlyPreview(init.method ?? 'GET', path)) throw new ApiError(403, 'PREVIEW_READ_ONLY', MESSAGES.PREVIEW_READ_ONLY);
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, {

@@ -41,3 +41,25 @@ export function proxiedRequestHeaders(incoming: Headers, secret: string, clientI
   }
   return headers;
 }
+
+/**
+ * Bản Preview của Vercel (nhánh tính năng, PR) dùng chung API và database production. Mặc định Preview chỉ đọc: mọi
+ * request ghi bị chặn ở đây, trừ đăng nhập / làm mới phiên / đăng xuất để xem được trang thành viên và Admin.
+ * Chủ dự án có thể mở ghi cho một Preview cụ thể bằng biến PREVIEW_ALLOW_WRITES=true (môi trường Preview trên Vercel).
+ */
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const PREVIEW_WRITABLE_PATHS = new Set(['/api/v1/auth/login', '/api/v1/auth/refresh', '/api/v1/auth/logout']);
+
+export function isPreviewReadOnly(env: Record<string, string | undefined>): boolean {
+  return env.VERCEL_ENV === 'preview' && env.PREVIEW_ALLOW_WRITES !== 'true';
+}
+
+export function blockedInReadOnlyPreview(method: string, pathname: string): boolean {
+  return !SAFE_METHODS.has(method.toUpperCase()) && !PREVIEW_WRITABLE_PATHS.has(pathname.replace(/\/+$/, ''));
+}
+
+export const PREVIEW_READ_ONLY_BODY = {
+  statusCode: 403,
+  error: 'Forbidden',
+  message: 'Bản Preview chỉ đọc: không ghi vào dữ liệu thật. Hãy thao tác trên website chính thức.',
+};

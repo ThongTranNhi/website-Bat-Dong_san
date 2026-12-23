@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  blockedInReadOnlyPreview,
   CLIENT_IP_HEADER,
+  isPreviewReadOnly,
   platformClientIp,
   PROXY_SECRET_HEADER,
   proxiedRequestHeaders,
@@ -42,5 +44,26 @@ describe('proxiedRequestHeaders', () => {
     const headers = proxiedRequestHeaders(new Headers({ [CLIENT_IP_HEADER]: '1.2.3.4' }), SECRET, '198.51.100.7');
     assert.equal(headers.get(PROXY_SECRET_HEADER), SECRET);
     assert.equal(headers.get(CLIENT_IP_HEADER), '198.51.100.7');
+  });
+});
+
+describe('Preview chỉ đọc', () => {
+  it('chỉ bật trên Preview của Vercel, tắt được bằng PREVIEW_ALLOW_WRITES=true', () => {
+    assert.equal(isPreviewReadOnly({ VERCEL_ENV: 'preview' }), true);
+    assert.equal(isPreviewReadOnly({ VERCEL_ENV: 'preview', PREVIEW_ALLOW_WRITES: 'true' }), false);
+    assert.equal(isPreviewReadOnly({ VERCEL_ENV: 'production' }), false);
+    assert.equal(isPreviewReadOnly({}), false);
+  });
+
+  it('chặn request ghi, cho phép đọc và đăng nhập / làm mới phiên / đăng xuất', () => {
+    assert.equal(blockedInReadOnlyPreview('GET', '/api/v1/listings'), false);
+    assert.equal(blockedInReadOnlyPreview('head', '/api/v1/listings'), false);
+    assert.equal(blockedInReadOnlyPreview('POST', '/api/v1/auth/login'), false);
+    assert.equal(blockedInReadOnlyPreview('POST', '/api/v1/auth/refresh/'), false);
+    assert.equal(blockedInReadOnlyPreview('POST', '/api/v1/auth/logout'), false);
+    assert.equal(blockedInReadOnlyPreview('POST', '/api/v1/auth/register'), true);
+    assert.equal(blockedInReadOnlyPreview('POST', '/api/v1/leads'), true);
+    assert.equal(blockedInReadOnlyPreview('PATCH', '/api/v1/me/listings/abc'), true);
+    assert.equal(blockedInReadOnlyPreview('DELETE', '/api/v1/me/favorites/abc'), true);
   });
 });

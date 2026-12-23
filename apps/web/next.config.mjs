@@ -15,6 +15,11 @@ import { fileURLToPath } from 'node:url';
 const API_ORIGIN = process.env.API_ORIGIN ?? 'http://127.0.0.1:4000';
 const ADMIN_ORIGIN = process.env.ADMIN_ORIGIN;
 const STATIC_SITE_ORIGIN = process.env.STATIC_SITE_ORIGIN;
+// Bản Preview của Vercel chỉ đọc (xem src/lib/edge-proxy.ts): không chuyển tiếp đường dẫn tải ảnh, vốn không đi qua middleware.
+const PREVIEW_READ_ONLY = process.env.VERCEL_ENV === 'preview' && process.env.PREVIEW_ALLOW_WRITES !== 'true';
+const API_REWRITE = PREVIEW_READ_ONLY
+  ? { source: '/api/v1/:path((?!me/listings/[^/]+/media).*)', destination: `${API_ORIGIN}/api/v1/:path` }
+  : { source: '/api/v1/:path*', destination: `${API_ORIGIN}/api/v1/:path*` };
 const STATIC_SITE_EMBEDDED = existsSync(fileURLToPath(new URL('./public/index.html', import.meta.url)));
 
 const SECURITY_HEADERS = [
@@ -41,7 +46,7 @@ const nextConfig = {
       : [];
     return {
       beforeFiles: [],
-      afterFiles: [{ source: '/api/v1/:path*', destination: `${API_ORIGIN}/api/v1/:path*` }, ...admin],
+      afterFiles: [API_REWRITE, ...admin],
       // Chỉ áp dụng khi không có trang / tệp Next nào khớp. Đường dẫn khác rơi về trang 404 của Next.
       fallback: STATIC_SITE_EMBEDDED
         ? [{ source: '/', destination: '/index.html' }]
