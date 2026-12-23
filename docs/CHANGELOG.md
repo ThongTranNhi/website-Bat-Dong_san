@@ -15,11 +15,8 @@ Hoàn thiện ba chức năng nghiệp vụ còn thiếu theo phê duyệt của
 - `apps/api/scripts/db-release.mjs` (chỉ đọc, không cần Docker): `precheck` trạng thái database trước migration, `backup` toàn bộ bảng trong một snapshot (JSON + md5, ra `~/asteria-backups`), `postcheck` sau migration (dữ liệu cũ giữ nguyên, RLS, quyền).
 
 ### Bảo mật (rà soát Code Scanning PR #11)
-- Website tĩnh: sửa DOM XSS ở trang danh mục (`?cat=` / `?group=` không còn ghép vào HTML; tra cứu cấu hình bằng `hasOwnProperty`, breadcrumb và danh sách chọn dựng bằng DOM) và ở thông báo form tư vấn (`textContent`). Giao diện không đổi.
-- Web: `safeNextPath` chặn open redirect qua ký tự điều khiển (TAB, xuống dòng), dấu `\` và đường dẫn bị chuẩn hóa thành `//host`.
-- API: lưu ảnh cục bộ kiểm tra khóa nằm trong thư mục gốc (chống path traversal); `applyContentPatch` chỉ chép các trường trong danh sách cho phép (chống prototype pollution); hàm lọc HTML khi nhập dữ liệu website dùng chung (`html-text.ts`), bỏ thẻ lặp đến khi ổn định và giải mã `&amp;` một lần.
-- `embed-static-site.mjs`: ghi tệp bằng cờ `wx` (không có khoảng hở kiểm tra – ghi), bỏ qua symlink.
-- CodeQL quét cả `dist/` ở gốc (trước đây bị `**/dist/**` loại trừ); ruleset `main` thêm luật `code_scanning` chặn merge khi còn cảnh báo High / Critical.
+- Các bản sửa chung đã đưa vào `chore/deployment` (xem mục bên dưới); nhánh này nhận lại qua merge.
+- Chỉ có ở nhánh này: test CSP so khớp nguyên từng nguồn (thay regex / chuỗi con); ruleset `main` thêm luật `code_scanning` chặn merge khi còn cảnh báo CodeQL High / Critical; `app.js?v=68` (nội dung khác bản `v=67` của `chore/deployment`).
 
 ## [Chưa phát hành] — nhánh `chore/deployment`: chuyển sang Vercel + Render (2026-12-24)
 
@@ -33,6 +30,13 @@ Chủ dự án chốt kiến trúc triển khai: Website và Admin trên Vercel,
 - API: đọc cổng từ `PORT` khi không có `API_PORT`; `Cache-Control: no-store` mặc định; tắt `X-Powered-By`; `sharp` một luồng, không cache (512 MB RAM).
 - Web: ảnh lớn được thu nhỏ trên trình duyệt (cạnh dài 2560 px, ~3.5 MB) trước khi tải lên.
 - GitHub Actions: CI tách job API (unit, e2e) / web (build như Vercel) / admin / website / audit / gitleaks; `codeql.yml` (SAST); `smoke.yml` + `tools/smoke-test.mjs` sau mỗi deployment Vercel. Bản Preview của Vercel chỉ đọc: middleware website và client Admin chặn request ghi (trừ đăng nhập / làm mới phiên / đăng xuất), mở bằng `PREVIEW_ALLOW_WRITES=true`; CodeQL chạy cả khi push nhánh tính năng.
+
+### Bảo mật (rà soát Code Scanning PR #11 / #12)
+- Website tĩnh: sửa DOM XSS ở trang danh mục (`?cat=` / `?group=` không còn ghép vào HTML; tra cứu cấu hình bằng `hasOwnProperty`, breadcrumb và danh sách chọn dựng bằng DOM) và ở thông báo form tư vấn (`textContent`). Giao diện không đổi.
+- Web: `safeNextPath` chặn open redirect qua ký tự điều khiển (TAB, xuống dòng), dấu `\` và đường dẫn bị chuẩn hóa thành `//host`.
+- API: lưu ảnh cục bộ kiểm tra khóa nằm trong thư mục gốc (chống path traversal); `applyContentPatch` chỉ chép các trường trong danh sách cho phép (chống prototype pollution); hàm lọc HTML khi nhập dữ liệu website dùng chung (`html-text.ts`), bỏ thẻ lặp đến khi ổn định và giải mã `&amp;` một lần.
+- `embed-static-site.mjs`: ghi tệp bằng cờ `wx` (không có khoảng hở kiểm tra – ghi), bỏ qua symlink.
+- CodeQL quét cả `dist/` ở gốc (trước đây bị `**/dist/**` loại trừ); luật chặn merge theo Code Scanning nằm trong ruleset của PR #11.
 
 ### Gỡ bỏ
 - Cấu hình VPS: Dockerfile, `docker-compose.yml`, Nginx, Cloudflare Tunnel, `deploy.sh`, `rollback.sh`, `.dockerignore` (còn trong lịch sử Git, commit `70fa893`). `backup.sh` / `restore.sh` giữ lại, chạy từ máy chủ dự án.
