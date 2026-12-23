@@ -5,6 +5,7 @@ import type {
 } from '../projects/projects.query.js';
 import { PROJECT_BADGE_KINDS } from '../projects/projects.query.js';
 import { advisorCode, type SeedAdvisor } from './website-catalog.js';
+import { decodeHtmlEntities, htmlToText } from './html-text.js';
 
 /**
  * Dự án đang hiển thị trên trang chủ website và cách ánh xạ sang bảng projects. Hàm thuần, không
@@ -102,18 +103,8 @@ export function loadWebsiteProperties(
   return JSON.parse(JSON.stringify(value)) as Record<string, WebsiteProperty>;
 }
 
-const decodeHtml = (value: string): string =>
-  value
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
-
-const textOf = (html: string): string =>
-  decodeHtml(html.replace(/<[^>]+>/g, ''))
-    .replace(/\s+/g, ' ')
-    .trim();
+const decodeHtml = decodeHtmlEntities;
+const textOf = htmlToText;
 
 function match(
   block: string,

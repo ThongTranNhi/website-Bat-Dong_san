@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, resolve, sep } from 'node:path';
 import { MEDIA_KEY_PATTERN, MediaStorage } from './media-storage.js';
 
 /** Đường dẫn công khai của route phục vụ ảnh local (xem MediaController). */
@@ -67,8 +67,15 @@ export class LocalMediaStorage extends MediaStorage {
       .digest('base64url');
   }
 
+  /**
+   * Đường dẫn tệp của một key: key phải đúng mẫu do server sinh, và đường dẫn đã chuẩn hóa phải nằm trong rootDir
+   * (hai lớp chặn path traversal độc lập).
+   */
   private pathOf(key: string): string {
     if (!MEDIA_KEY_PATTERN.test(key)) throw new Error('Invalid media key');
-    return join(this.rootDir, ...key.split('/'));
+    const root = resolve(this.rootDir);
+    const path = resolve(root, ...key.split('/'));
+    if (!path.startsWith(root + sep)) throw new Error('Invalid media key');
+    return path;
   }
 }

@@ -1,5 +1,6 @@
 import type { ListingContent } from '../shared/listing-types.js';
 import {
+  CONTENT_PATCH_KEYS,
   applyContentPatch,
   emptyContent,
   findMissingFields,
@@ -111,5 +112,29 @@ describe('listing content', () => {
       frontage: null,
       description: 'Mô tả đầy đủ',
     });
+  });
+});
+
+describe('applyContentPatch — chống ghi thuộc tính tùy ý (bảo mật)', () => {
+  const base = () => emptyContent({ categoryId: 'c', locationId: 'l', transactionType: 'SALE' });
+
+  it('khóa lạ, __proto__, constructor không được ghi và không làm bẩn prototype', () => {
+    const patch = JSON.parse('{"title":"Căn hộ","__proto__":{"polluted":true},"constructor":{"prototype":{"x":1}},"isAdmin":true}');
+    const next = applyContentPatch(base(), patch);
+    expect(next.title).toBe('Căn hộ');
+    expect(Object.hasOwn(next, 'isAdmin')).toBe(false);
+    expect(Object.hasOwn(next, '__proto__')).toBe(false);
+    expect(Object.getPrototypeOf(next)).toBe(Object.prototype);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(Object.keys(next).sort()).toEqual(Object.keys(base()).sort());
+  });
+
+  it('priceUnit suy ra từ loại giao dịch, không sửa được qua bản vá', () => {
+    const next = applyContentPatch(base(), { priceUnit: 'PER_MONTH' } as never);
+    expect(next.priceUnit).toBe('TOTAL');
+  });
+
+  it('danh sách trường sửa được = mọi trường nội dung trừ priceUnit', () => {
+    expect([...CONTENT_PATCH_KEYS].sort()).toEqual(Object.keys(base()).filter((key) => key !== 'priceUnit').sort());
   });
 });
