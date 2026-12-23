@@ -14,6 +14,13 @@ Hoàn thiện ba chức năng nghiệp vụ còn thiếu theo phê duyệt của
 - Smoke test sau deploy kiểm tra header CSP và `/settings/public` (phát hiện migration chưa áp dụng).
 - `apps/api/scripts/db-release.mjs` (chỉ đọc, không cần Docker): `precheck` trạng thái database trước migration, `backup` toàn bộ bảng trong một snapshot (JSON + md5, ra `~/asteria-backups`), `postcheck` sau migration (dữ liệu cũ giữ nguyên, RLS, quyền).
 
+### Bảo mật (rà soát Code Scanning PR #11)
+- Website tĩnh: sửa DOM XSS ở trang danh mục (`?cat=` / `?group=` không còn ghép vào HTML; tra cứu cấu hình bằng `hasOwnProperty`, breadcrumb và danh sách chọn dựng bằng DOM) và ở thông báo form tư vấn (`textContent`). Giao diện không đổi.
+- Web: `safeNextPath` chặn open redirect qua ký tự điều khiển (TAB, xuống dòng), dấu `\` và đường dẫn bị chuẩn hóa thành `//host`.
+- API: lưu ảnh cục bộ kiểm tra khóa nằm trong thư mục gốc (chống path traversal); `applyContentPatch` chỉ chép các trường trong danh sách cho phép (chống prototype pollution); hàm lọc HTML khi nhập dữ liệu website dùng chung (`html-text.ts`), bỏ thẻ lặp đến khi ổn định và giải mã `&amp;` một lần.
+- `embed-static-site.mjs`: ghi tệp bằng cờ `wx` (không có khoảng hở kiểm tra – ghi), bỏ qua symlink.
+- CodeQL quét cả `dist/` ở gốc (trước đây bị `**/dist/**` loại trừ); ruleset `main` thêm luật `code_scanning` chặn merge khi còn cảnh báo High / Critical.
+
 ## [Chưa phát hành] — nhánh `chore/deployment`: chuyển sang Vercel + Render (2026-12-24)
 
 Chủ dự án chốt kiến trúc triển khai: Website và Admin trên Vercel, API NestJS trên Render Free, Supabase Free cho PostgreSQL và Storage; VPS không dùng cho Asteria. Chưa tạo project / service thật, chưa deploy.

@@ -35,7 +35,10 @@ jobs:
           config: |
             paths-ignore:
               - '**/node_modules/**'
-              - '**/dist/**'
+              # Chỉ bỏ thư mục build của app / package. dist/ ở gốc là MÃ NGUỒN website tĩnh đang chạy: phải được quét.
+              - 'apps/*/dist/**'
+              - 'packages/*/dist/**'
+              - 'apps/web/.next/**'
               - 'apps/api/src/generated/**'
               - 'docs/**'
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
