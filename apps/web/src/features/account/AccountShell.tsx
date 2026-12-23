@@ -29,6 +29,7 @@ const MENU: MenuItem[] = [
     label: 'Tin nháp',
     isActive: (pathname, status) => pathname === '/tai-khoan/tin-dang' && status === 'DRAFT',
   },
+  { href: '/tai-khoan/thong-bao', label: 'Thông báo' },
   { href: '/tai-khoan/bao-mat', label: 'Bảo mật' },
 ];
 
