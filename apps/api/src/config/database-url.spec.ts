@@ -2,7 +2,7 @@ import { buildPgPoolConfig, findDatabaseUrlProblem } from './database-url.js';
 
 const STRICT = { allowInsecureLocalhost: false };
 const DEV = { allowInsecureLocalhost: true };
-const SECRET = 'S3cretPassw0rd';
+const SECRET = 'S3cretPassw0rd'; // gitleaks:allow — mật khẩu giả cho test che chuỗi kết nối
 
 describe('findDatabaseUrlProblem', () => {
   it('chấp nhận URL Supabase có sslmode=require', () => {
