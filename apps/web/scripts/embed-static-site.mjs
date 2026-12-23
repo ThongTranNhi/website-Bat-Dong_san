@@ -3,7 +3,7 @@
 //
 // Chỉ chạy trên Vercel (VERCEL=1) hoặc khi gọi với --force (CI kiểm tra), để không làm bẩn thư mục `public/` trên máy
 // phát triển. Tệp đã có trong `public/` với nội dung khác → dừng build thay vì ghi đè.
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,22 +26,30 @@ let identical = 0;
 const conflicts = [];
 
 function walk(directory) {
-  for (const name of readdirSync(directory)) {
+  // withFileTypes: loại tệp lấy từ chính lần đọc thư mục, không stat lại đường dẫn rồi mới dùng (tránh check-then-use).
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const { name } = entry;
     if (SKIP.has(name) || name.startsWith('.')) continue;
     const source = join(directory, name);
     const target = join(TARGET, relative(SOURCE, source));
-    if (statSync(source).isDirectory()) {
+    // Liên kết tượng trưng có thể trỏ ra ngoài dist/: không chép.
+    if (entry.isSymbolicLink() || !(entry.isDirectory() || entry.isFile())) continue;
+    if (entry.isDirectory()) {
       walk(source);
       continue;
     }
-    if (existsSync(target)) {
-      if (readFileSync(target).equals(readFileSync(source))) identical += 1;
-      else conflicts.push(relative(SOURCE, source));
-      continue;
-    }
     mkdirSync(dirname(target), { recursive: true });
-    copyFileSync(source, target);
-    copied += 1;
+    // Đọc nguồn đúng một lần; ghi với cờ 'wx': tạo mới hoặc thất bại, không bao giờ ghi đè (không có khoảng hở
+    // giữa kiểm tra và ghi).
+    const content = readFileSync(source);
+    try {
+      writeFileSync(target, content, { flag: 'wx' });
+      copied += 1;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      if (readFileSync(target).equals(content)) identical += 1;
+      else conflicts.push(relative(SOURCE, source));
+    }
   }
 }
 
