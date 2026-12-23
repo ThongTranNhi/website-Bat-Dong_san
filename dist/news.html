@@ -1057,6 +1057,7 @@
 
   <!-- SCRIPT -->
   <script src="news-data.js"></script>
+  <script src="news-api.js?v=1"></script>
   <script>
     (function() {
       const articles = window.ASTERIA_NEWS_DATA || [];
@@ -1170,12 +1171,14 @@
 
       // Open Modal
       function openModal(article) {
-        document.getElementById('modal-category-badge').textContent = article.category.toUpperCase();
-        document.getElementById('modal-article-title').textContent = article.title;
+        // Bài từ API đã được escape để chèn HTML; textContent dùng bản chữ gốc.
+        const plain = article._plain || article;
+        document.getElementById('modal-category-badge').textContent = plain.category.toUpperCase();
+        document.getElementById('modal-article-title').textContent = plain.title;
         document.getElementById('modal-article-time').textContent = article.publishedAt;
         document.getElementById('modal-article-readtime').textContent = article.readTime;
         document.getElementById('modal-article-views').textContent = (article.views || 1850).toLocaleString('vi-VN') + ' lượt xem';
-        document.getElementById('modal-article-sapo').textContent = article.summary;
+        document.getElementById('modal-article-sapo').textContent = plain.summary;
         
         const mainImg = document.getElementById('modal-article-image');
         mainImg.src = article.image;
@@ -1188,6 +1191,8 @@
 
         const origLink = document.getElementById('modal-original-link');
         origLink.href = article.sourceUrl || 'https://www.24h.com.vn/bat-dong-san-c792.html';
+        // Bài do doanh nghiệp tự đăng không có nguồn ngoài.
+        document.querySelector('.news-modal-source-banner').style.display = article._plain ? 'none' : '';
 
         modal.classList.add('open');
         document.body.style.overflow = 'hidden';
@@ -1218,6 +1223,21 @@
       if (readId) {
         const target = articles.find(a => a.id === readId);
         if (target) openModal(target);
+      }
+
+      // Bài viết từ API (nếu có) được thêm lên đầu rồi vẽ lại; lỗi thì giữ dữ liệu tĩnh.
+      if (window.ASTERIA_NEWS_READY) {
+        window.ASTERIA_NEWS_READY.then(function (added) {
+          if (!added) return;
+          renderHero();
+          renderStream();
+          renderTrending();
+          attachCardClicks();
+          if (readId && !modal.classList.contains('open')) {
+            const target = articles.find(a => a.id === readId);
+            if (target) openModal(target);
+          }
+        });
       }
     })();
   </script>
