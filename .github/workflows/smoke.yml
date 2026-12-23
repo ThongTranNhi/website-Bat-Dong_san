@@ -1,0 +1,44 @@
+# Smoke test sau deploy. Vercel báo trạng thái deployment cho GitHub (deployment_status); khi một deployment thành
+# công, workflow kiểm tra URL đó bằng tools/smoke-test.mjs. Chạy tay: Actions → Smoke test → Run workflow.
+# Không đăng nhập, không gửi dữ liệu.
+name: Smoke test
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'URL cần kiểm tra (ví dụ https://asteria.vercel.app)'
+        required: true
+      kind:
+        description: 'web | admin | auto'
+        required: false
+        default: auto
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Smoke test (${{ github.event.deployment.environment || 'thủ công' }})
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.14.0'
+      - name: Kiểm tra deployment
+        env:
+          # Bỏ qua Deployment Protection của bản Preview (Vercel → Settings → Deployment Protection → Protection Bypass
+          # for Automation). Không có secret này thì bản Preview được bảo vệ sẽ trả 401.
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          TARGET_URL: ${{ inputs.url || github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+          ENVIRONMENT: ${{ github.event.deployment.environment || '' }}
+          KIND: ${{ inputs.kind || 'auto' }}
+        run: |
+          kind="$KIND"
+          # Deployment của project Admin: tên môi trường Vercel có chứa tên project.
+          case "$ENVIRONMENT" in *admin*) kind=admin ;; esac
+          node tools/smoke-test.mjs "$TARGET_URL" "$kind"
