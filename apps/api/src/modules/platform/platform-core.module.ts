@@ -10,6 +10,7 @@ import { AppSettings, SettingsStore } from './settings/app-settings.js';
 import { PrismaSettingsStore } from './settings/prisma-settings.store.js';
 import { AdminSettingsController, PublicSettingsController } from './settings/settings.controller.js';
 import { SettingsService } from './settings/settings.service.js';
+import { CspReportController } from './security/csp-report.controller.js';
 
 /**
  * Dịch vụ nền tảng dùng chung: nhật ký kiểm toán (AuditTrail), thông báo trong ứng dụng (Notifier), cài đặt vận hành (AppSettings).
@@ -24,6 +25,7 @@ import { SettingsService } from './settings/settings.service.js';
     AdminNotificationsController,
     PublicSettingsController,
     AdminSettingsController,
+    CspReportController,
   ],
   providers: [
     { provide: AuditTrail, useClass: PrismaAuditTrail },
