@@ -30,7 +30,14 @@ import { ShowcasesQuery } from '../../src/modules/real-estate/showcases/showcase
 import { DistrictListingsQuery } from '../../src/modules/real-estate/district-pages/district-listings.query.js';
 import { LeadsRepository } from '../../src/modules/crm/leads/leads.repository.js';
 import { createTestConfig } from '../test-config.js';
-import { InMemoryLeadsRepository } from './crm-fakes.js';
+import { InMemoryCrmPipelineRepository, InMemoryLeadsRepository } from './crm-fakes.js';
+import { createPlatformFakes } from './platform-fakes.js';
+import { CrmPipelineRepository } from '../../src/modules/crm/pipeline/pipeline.repository.js';
+import { AuditTrail } from '../../src/modules/platform/audit-logs/audit-trail.js';
+import { Notifier } from '../../src/modules/platform/notifications/notifier.js';
+import { ArticlesRepository } from '../../src/modules/content/articles/articles.repository.js';
+import { AbuseReportsRepository } from '../../src/modules/platform/abuse-reports/abuse-reports.repository.js';
+import { SettingsStore } from '../../src/modules/platform/settings/app-settings.js';
 import { createIdentityFakes } from './identity-fakes.js';
 import { InMemoryProjectsQuery } from './project-fakes.js';
 import { createRealEstateFakes } from './real-estate-fakes.js';
@@ -58,6 +65,8 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
   const adminOverview = new FakeAdminOverviewQuery();
   const databaseHealth = new FakeDatabaseHealth();
   const leads = new InMemoryLeadsRepository(fakes.clock);
+  const crm = new InMemoryCrmPipelineRepository(leads, (userId) => fakes.store.users.get(userId)?.displayName ?? null);
+  const platform = createPlatformFakes();
   const projects = new InMemoryProjectsQuery();
   const showcases = new InMemoryShowcasesQuery();
   const districtListings = new InMemoryDistrictListingsQuery();
@@ -115,6 +124,18 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
     .useValue(districtListings)
     .overrideProvider(LeadsRepository)
     .useValue(leads)
+    .overrideProvider(CrmPipelineRepository)
+    .useValue(crm)
+    .overrideProvider(AuditTrail)
+    .useValue(platform.audit)
+    .overrideProvider(Notifier)
+    .useValue(platform.notifier)
+    .overrideProvider(SettingsStore)
+    .useValue(platform.settings)
+    .overrideProvider(ArticlesRepository)
+    .useValue(platform.articles)
+    .overrideProvider(AbuseReportsRepository)
+    .useValue(platform.abuseReports)
     .compile();
 
   const app: INestApplication = moduleRef.createNestApplication({ logger: false });
@@ -122,7 +143,7 @@ export async function createTestApp(configOverrides: Partial<AppConfig> = {}) {
   await app.listen(0, '127.0.0.1');
   const baseUrl = (await app.getUrl()).replace('[::1]', '127.0.0.1');
 
-  return { app, baseUrl, config, fakes, realEstate, adminOverview, leads, projects, showcases, districtListings, databaseHealth };
+  return { app, baseUrl, config, fakes, realEstate, adminOverview, leads, crm, platform, projects, showcases, districtListings, databaseHealth };
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;

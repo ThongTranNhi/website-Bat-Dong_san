@@ -7,6 +7,9 @@ import { DatabaseModule } from './database/database.module.js';
 import { CrmModule } from './modules/crm/crm.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { HealthModule } from './modules/platform/health/health.module.js';
+import { ContentModule } from './modules/content/content.module.js';
+import { AbuseReportsModule } from './modules/platform/abuse-reports/abuse-reports.module.js';
+import { PlatformCoreModule } from './modules/platform/platform-core.module.js';
 import { ReportsModule } from './modules/platform/reports/reports.module.js';
 import { RealEstateModule } from './modules/real-estate/real-estate.module.js';
 
@@ -19,7 +22,7 @@ export class AppModule {
     return {
       module: AppModule,
       global: true,
-      imports: [DatabaseModule, HealthModule, IdentityModule, RealEstateModule, CrmModule, ReportsModule],
+      imports: [DatabaseModule, HealthModule, PlatformCoreModule, IdentityModule, RealEstateModule, CrmModule, ReportsModule, ContentModule, AbuseReportsModule],
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: APP_FILTER, useClass: AllExceptionsFilter },

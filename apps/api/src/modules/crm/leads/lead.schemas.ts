@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import { normalizeVietnamesePhone } from './phone.js';
 
-export const LEAD_SOURCES = ['CONSULTATION', 'VIEWING_REQUEST', 'PRICE_LIST'] as const;
+/** Nguồn khách gửi qua form công khai. */
+export const PUBLIC_LEAD_SOURCES = ['CONSULTATION', 'VIEWING_REQUEST', 'PRICE_LIST'] as const;
+/** Mọi nguồn, gồm MANUAL (nhân viên nhập tay, không nhận từ form công khai). */
+export const LEAD_SOURCES = [...PUBLIC_LEAD_SOURCES, 'MANUAL'] as const;
 export type LeadSource = (typeof LEAD_SOURCES)[number];
 
 export const LEAD_STATUSES = [
@@ -17,7 +20,7 @@ export const LEAD_STATUSES = [
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
 /** Chuỗi rỗng hoặc chỉ có khoảng trắng được coi như không gửi. */
-function optionalText(max: number) {
+export function optionalText(max: number) {
   return z
     .string()
     .trim()
@@ -26,7 +29,7 @@ function optionalText(max: number) {
     .transform((value) => (value ? value : undefined));
 }
 
-const phoneField = z
+export const phoneField = z
   .string()
   .max(30)
   .transform((value, context) => {
@@ -38,7 +41,7 @@ const phoneField = z
     return phone;
   });
 
-const emailField = z
+export const emailField = z
   .string()
   .trim()
   .max(254)
@@ -62,7 +65,7 @@ const pagePathField = z
  * `website` là honeypot: người thật không thấy ô này nên luôn để trống.
  */
 export const createLeadBodySchema = z.strictObject({
-  source: z.enum(LEAD_SOURCES),
+  source: z.enum(PUBLIC_LEAD_SOURCES),
   fullName: z.string().trim().min(1).max(100),
   phone: phoneField,
   email: emailField,

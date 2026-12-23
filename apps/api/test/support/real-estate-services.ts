@@ -1,4 +1,5 @@
 import { UserDirectory } from '../../src/modules/identity/users/user-directory.js';
+import { InMemoryAuditTrail, InMemoryNotifier } from './platform-fakes.js';
 import type { CreateListingInput } from '../../src/modules/real-estate/listings/member-listings.service.js';
 import { MemberListingsService } from '../../src/modules/real-estate/listings/member-listings.service.js';
 import { PublicListingsService } from '../../src/modules/real-estate/listings/public-listings.service.js';
@@ -85,17 +86,23 @@ export function createRealEstateServices() {
     clock,
     listingMedia,
   );
+  const notifier = new InMemoryNotifier();
+  const audit = new InMemoryAuditTrail();
   const moderation = new ModerationService(
     fakes.moderation,
     new UserDirectory(new InMemoryUsersRepository(identity)),
     clock,
     listingMedia,
     config,
+    notifier,
+    audit,
   );
   const publicListings = new PublicListingsService(fakes.publicListings);
 
   return {
     ...fakes,
+    notifier,
+    audit,
     identity,
     clock,
     users: { member, otherMember, moderator },

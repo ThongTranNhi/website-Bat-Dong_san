@@ -27,6 +27,7 @@ import {
   type EmailAddress,
   type EmailMemberInput,
   type NewPendingMember,
+  type NewStaffAccount,
   type PhoneMemberInput,
   type ProfileChanges,
   type ProfileUpdateResult,
@@ -184,6 +185,39 @@ export class InMemoryUsersRepository extends UsersRepository {
     if (!user || user.status !== from) return false;
     user.status = to;
     assertUserInvariants(user);
+    return true;
+  }
+
+  async createStaffAccount(input: NewStaffAccount): Promise<UserAccount | null> {
+    const taken = [...this.store.users.values()].some(
+      (user) => user.normalizedEmail === input.normalizedEmail || (input.normalizedPhone !== null && user.normalizedPhone === input.normalizedPhone),
+    );
+    if (taken) return null;
+    const user: UserAccount = {
+      ...ACCOUNT_DEFAULTS,
+      id: randomUUID(),
+      email: input.email,
+      normalizedEmail: input.normalizedEmail,
+      phone: input.phone,
+      normalizedPhone: input.normalizedPhone,
+      passwordHash: input.passwordHash,
+      status: 'ACTIVE',
+      emailVerifiedAt: input.at,
+      lastLoginAt: null,
+      displayName: input.displayName,
+      roles: [input.role],
+      permissions: [],
+      createdAt: input.at,
+    };
+    assertUserInvariants(user);
+    this.store.users.set(user.id, user);
+    return copy(user);
+  }
+
+  async replaceRoles(userId: string, expected: readonly RoleCode[], next: RoleCode): Promise<boolean> {
+    const user = this.store.users.get(userId);
+    if (!user || [...user.roles].sort().join(',') !== [...expected].sort().join(',')) return false;
+    user.roles = [next];
     return true;
   }
 

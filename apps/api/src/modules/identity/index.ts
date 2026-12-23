@@ -12,4 +12,5 @@ export type { AuthContext } from './auth/authentication.service.js';
 export { AuthError } from './shared/auth-error.js';
 export { Clock } from './shared/clock.js';
 export { IdentityModule } from './identity.module.js';
-export { UserDirectory, type UserSummary } from './users/user-directory.js';
+export { STAFF_ROLE_CODES, type StaffMember, UserDirectory, type UserSummary } from './users/user-directory.js';
+export type { RoleCode } from './roles/role-codes.js';

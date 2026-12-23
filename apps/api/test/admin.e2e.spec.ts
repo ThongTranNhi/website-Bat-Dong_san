@@ -168,4 +168,40 @@ describe('Admin API (e2e)', () => {
       expect((await call('POST', `/admin/users/${ids.member}/suspend`, { token: tokens.member, body: { reasonCode: 'SPAM' } })).status).toBe(403);
     });
   });
+
+  describe('nhân sự: tạo tài khoản và đổi role', () => {
+    const STAFF = { displayName: 'Lê Văn Sales', email: 'sales.le@example.test', role: 'EMPLOYEE', initialPassword: 'Mat khau khoi tao 2026!' };
+
+    it('cần cả identity.users.manage và identity.roles.assign', async () => {
+      expect((await call('POST', '/admin/users/staff', { token: tokens.admin, body: STAFF })).status).toBe(403);
+      expect((await call('POST', '/admin/users/staff', { token: tokens.member, body: STAFF })).status).toBe(403);
+    });
+
+    it('tạo nhân viên đăng nhập được ngay; email trùng bị từ chối; không tạo ADMIN; mật khẩu không vào audit', async () => {
+      expect((await call('POST', '/admin/users/staff', { token: tokens.superAdmin, body: { ...STAFF, role: 'ADMIN' } })).status).toBe(400);
+      expect((await call('POST', '/admin/users/staff', { token: tokens.superAdmin, body: { ...STAFF, initialPassword: 'ngan' } })).status).toBe(400);
+      const created = await call('POST', '/admin/users/staff', { token: tokens.superAdmin, body: STAFF });
+      expect(created.status).toBe(201);
+      expect(await created.json()).toMatchObject({ roles: ['EMPLOYEE'], status: 'ACTIVE', emailVerified: true });
+      expect((await call('POST', '/admin/users/staff', { token: tokens.superAdmin, body: STAFF })).status).toBe(409);
+      const login = await call('POST', '/auth/login', { body: { email: STAFF.email, password: STAFF.initialPassword } });
+      expect(login.status).toBe(200);
+      expect(JSON.stringify(testApp.platform.audit.entries)).not.toContain(STAFF.initialPassword);
+      expect(testApp.platform.audit.actions()).toContain('STAFF_CREATED');
+    });
+
+    it('đổi role: thu hồi phiên, ghi audit; không gán ADMIN, không đổi tài khoản cùng cấp', async () => {
+      const memberToken = await login('member@example.test');
+      const promote = await call('POST', `/admin/users/${ids.member}/role`, { token: tokens.superAdmin, body: { role: 'TEAM_LEAD' } });
+      expect(promote.status).toBe(200);
+      expect(((await promote.json()) as { roles: string[] }).roles).toEqual(['TEAM_LEAD']);
+      expect((await call('GET', '/auth/me', { token: memberToken })).status).toBe(401);
+      expect(testApp.platform.audit.entries).toContainEqual(expect.objectContaining({ action: 'ROLE_CHANGED', targetId: ids.member }));
+
+      expect((await call('POST', `/admin/users/${ids.member}/role`, { token: tokens.superAdmin, body: { role: 'ADMIN' } })).status).toBe(400);
+      expect((await call('POST', `/admin/users/${ids.secondAdmin}/role`, { token: tokens.admin, body: { role: 'MEMBER' } })).status).toBe(403);
+      // Trả lại như cũ cho các test khác.
+      expect((await call('POST', `/admin/users/${ids.member}/role`, { token: tokens.superAdmin, body: { role: 'MEMBER' } })).status).toBe(200);
+    });
+  });
 });
