@@ -103,7 +103,7 @@ Nghiệp vụ đã thống nhất (Phương án B). Cột bên phải cho biết
 | | Phân công / nhận Sales, pipeline 8 trạng thái có kiểm tra chuyển trạng thái, lịch sử chăm sóc, ghi chú tư vấn, lịch hẹn xem nhà và kết quả, giao dịch (đặt cọc → ký → hoàn tất / hủy, hoa hồng), thống kê theo trạng thái / nguồn / nhân viên | In Progress (code + test xong; migration chờ duyệt) |
 | **RBAC** | 5 role (MEMBER, EMPLOYEE, TEAM_LEAD, ADMIN, SUPER_ADMIN), quyền theo role, guard ở backend | In Progress |
 | | Tạo tài khoản nhân viên, đổi role (chỉ gán role thấp hơn mình; thu hồi phiên ngay; ghi nhật ký kiểm toán) | In Progress (migration chờ duyệt) |
-| **Vận hành nền tảng** | Báo cáo vi phạm tin đăng (API công khai có chống spam), thông báo trong ứng dụng (admin + trang "Thông báo" của thành viên; tự gửi khi tin được duyệt / từ chối / yêu cầu sửa), cài đặt hệ thống, nhật ký kiểm toán trong database | In Progress (migration chờ duyệt) |
+| **Vận hành nền tảng** | Báo cáo vi phạm tin đăng (nút “Báo cáo tin này” trong popup chi tiết của trang danh mục, chỉ với tin từ API; API công khai có chống spam; xử lý ở Admin → Báo cáo vi phạm), hotline website đọc từ Cài đặt (giữ số tĩnh khi API lỗi), thông báo trong ứng dụng (admin + trang "Thông báo" của thành viên; tự gửi khi tin được duyệt / từ chối / yêu cầu sửa), cài đặt hệ thống, nhật ký kiểm toán trong database | In Progress (migration chờ duyệt) |
 | **Security** | Xem [13. Security Policy](#13-security-policy) | In Progress |
 
 Chi tiết từng chức năng theo đối tượng sử dụng: [`docs/architecture/use-case.svg`](docs/architecture/use-case.svg).
@@ -132,7 +132,7 @@ Bảng dưới không dùng tỷ lệ phần trăm. Trạng thái dựa trên co
 | CI/CD (GitHub Actions) | **In Progress** | `ci.yml`: gitleaks, `pnpm audit` (chặn mức high), API lint / typecheck / unit / e2e / build, web build như Vercel, admin, website; `codeql.yml` (SAST); `smoke.yml` (sau mỗi deployment Vercel). Bản Preview chỉ đọc (không ghi vào database production). Deploy do Vercel / Render tự làm từ Git |
 | Triển khai production, sao lưu, giám sát | **Planned** | Chờ duyệt: tạo project Vercel / service Render, xoay vòng credential, áp dụng migration. Sao lưu: `infrastructure/scripts/backup.sh` (chạy từ máy chủ dự án) |
 
-> **Chưa triển khai production.** Còn lại trước khi triển khai: xoay vòng mật khẩu database và `SUPABASE_SECRET_KEY` đã từng bị lộ; áp dụng 2 migration CRM / vận hành (sau sao lưu); tạo project Vercel và service Render; tắt hoặc giới hạn Data API của Supabase; Content-Security-Policy; nhà cung cấp SMS và email thật (Business Demo không cần). Chi tiết: [`.github/SECURITY.md`](.github/SECURITY.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+> **Chưa triển khai production.** Còn lại trước khi triển khai: xoay vòng mật khẩu database và `SUPABASE_SECRET_KEY` đã từng bị lộ; áp dụng 2 migration CRM / vận hành (sau sao lưu); tạo project Vercel và service Render; tắt hoặc giới hạn Data API của Supabase; chuyển CSP từ Report-Only sang thực thi sau khi theo dõi log; nhà cung cấp SMS và email thật (Business Demo không cần). Chi tiết: [`.github/SECURITY.md`](.github/SECURITY.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 Trạng thái từng module backend được đọc tự động từ thư mục mã nguồn: [`docs/architecture/system-architecture.svg`](docs/architecture/system-architecture.svg).
 
@@ -435,11 +435,11 @@ Chạy trong `apps/api`:
 | Type checking | `pnpm run typecheck` | Completed |
 | Unit test | `pnpm run test:unit` (các `*.spec.ts` cạnh mã nguồn) | Completed |
 | E2E / contract test | `pnpm run test:e2e` (HTTP thật qua NestJS, port giả lập database; contract test chạy JS của website trong sandbox để đối chiếu dữ liệu) | Completed |
-| Toàn bộ | `pnpm test` (69 file, 529 test ngày 2026-12-24: 363 unit + 166 e2e) | Completed |
+| Toàn bộ | `pnpm test` (71 file, 536 test ngày 2026-12-24: 367 unit + 169 e2e) | Completed |
 | Web (`apps/web`) | `pnpm lint` (ESLint 8 + `eslint-config-next` 15.5), `pnpm typecheck`, `pnpm test` (`node --test`, kiểm tra form), `pnpm build` (Next.js 15.5, React 19) | Completed |
 | Admin (`apps/admin`) | `pnpm lint` (oxlint), `pnpm build` (`tsc` + Vite) | Completed |
 | Kiểm thử trực tiếp trên Supabase | Script ngoài repo chạy với API thật: đăng ký, đăng nhập, mã email, quên mật khẩu, đổi email, chống dò tài khoản, mã dùng một lần dưới tải đồng thời, hạn mức email đồng thời, mất kết nối database (ngày 2026-12-18; email ở chế độ `log`, chưa gửi thật) | In Progress |
-| Website (`dist/`) | Từ thư mục gốc: `pnpm test:website` (tọa độ bản đồ, quy tắc dữ liệu dự phòng, escape HTML, tin tức từ API; 17 test) | Completed |
+| Website (`dist/`) | Từ thư mục gốc: `pnpm test:website` (tọa độ bản đồ, quy tắc dữ liệu dự phòng, escape HTML, tin tức từ API, hotline từ Cài đặt, báo cáo tin; 25 test) | Completed |
 | Integration test | `pnpm run test:integration` (cần PostgreSQL cục bộ và `TEST_DATABASE_URL`) | In Progress |
 | Production build | `pnpm run build` | Completed |
 | End-to-end trên trình duyệt | `pnpm test:website:browser`: Chrome headless mở 7 trang có bản đồ × 3 cỡ màn hình, yêu cầu 0 lỗi JS và có ghim (cần website chạy ở :4173); luồng thành viên chưa có test tự động | In Progress |
@@ -464,7 +464,7 @@ Chính sách đầy đủ và cách báo cáo lỗ hổng: [`.github/SECURITY.md
 | Secret management | Secret chỉ ở `.env` (bị `.gitignore` chặn); kiểm tra độ dài khóa JWT khi khởi động | GitHub Secrets / secret manager khi có CI/CD |
 | Đăng ký, đổi email | Kích hoạt cần cả mã (email hoặc SMS) và mật khẩu đang chờ xác minh; đăng ký bằng email không bao giờ đánh dấu số điện thoại đã xác minh; email nằm chưa xác minh ở tài khoản khác chỉ được chuyển khi người đăng ký nhập đúng mã gửi tới email đó; số điện thoại không bao giờ bị gỡ khỏi tài khoản khác qua luồng email; đổi email cần mật khẩu + mã gửi tới email mới, email cũ nhận thông báo | |
 | Email (Resend) | Khóa API chỉ ở biến môi trường, không ghi log; log chỉ có loại email và mã lỗi, không có địa chỉ người nhận hay mã OTP; email không chứa mật khẩu hay CCCD; dữ liệu động trong template được escape; hạn mức ngày/tháng chặn chi phí, giữ chỗ nguyên tử (khóa advisory trong database) nên gửi đồng thời không vượt; mã LOGIN / RESET_PASSWORD gửi nền để thời gian phản hồi và lỗi nhà cung cấp không lộ email có tài khoản; kiểm tra domain gửi khi khởi động | Webhook trả về (bounce / complaint) |
-| Website XSS | Chuỗi từ API (tin do thành viên nhập) được escape trước khi ghép vào HTML | Content-Security-Policy |
+| Website XSS | Chuỗi từ API (tin do thành viên nhập) được escape trước khi ghép vào HTML; Content-Security-Policy (`apps/web/csp.mjs`, `apps/admin/vercel.json`) chạy Report-Only, vi phạm gửi về `POST /api/v1/security/csp-report` (ghi log, không lưu database) | Chuyển `CSP_MODE=enforce` sau khi log sạch; website tĩnh còn cần `unsafe-inline` cho script |
 | OTP | Chỉ lưu HMAC (gắn với mục đích và đích nhận); hết hạn 5 phút; gửi lại sau 60 giây; tối đa 5 mã/giờ cho một email hoặc số, 10 mã/giờ cho một tài khoản, 30 mã/giờ cho một IP; 5 lượt nhập giữ nguyên tử trước khi so mã (chặn đoán song song); dùng một lần, mã mới vô hiệu mã cũ; không bao giờ trả mã trong phản hồi; không có mã bypass; production không bao giờ ghi mã ra log | Nhà cung cấp SMS thật |
 | Data privacy | API công khai không trả thông tin liên hệ chủ nhà, địa chỉ đầy đủ, ghi chú nội bộ; vị trí công khai mặc định lệch 150–350 m (HMAC với khóa phía server, không tính ngược từ id tin); log được che chuỗi kết nối và mật khẩu; sự kiện bảo mật không chứa mật khẩu hay token | |
 | File upload security | Ảnh tin đăng: giới hạn 10 MB/1 tệp, nhận diện định dạng từ nội dung (JPG/PNG/WebP), chặn ảnh quá lớn về điểm ảnh, mã hóa lại sang WebP và bỏ toàn bộ metadata (EXIF/GPS), key lưu trữ do server sinh, bucket riêng tư | Quét mã độc tệp tải lên |
@@ -508,7 +508,7 @@ Trình duyệt ─HTTPS─▶ Vercel · project web (apps/web, một domain)
 
 | Hạng mục | Hiện trạng | Trạng thái |
 |---|---|---|
-| Website (Vercel) | Root Directory `apps/web`; `vercel.json`: `node scripts/embed-static-site.mjs && next build` (nhúng `dist/`, dừng nếu trùng tên khác nội dung). Biến: `API_ORIGIN`, `ADMIN_ORIGIN`, `PROXY_SHARED_SECRET`, `PREVIEW_ALLOW_WRITES` (xem `apps/web/.env.example`). Bản Preview chỉ đọc: middleware chặn request ghi, trừ đăng nhập / làm mới phiên / đăng xuất | In Progress |
+| Website (Vercel) | Root Directory `apps/web`; `vercel.json`: `node scripts/embed-static-site.mjs && next build` (nhúng `dist/`, dừng nếu trùng tên khác nội dung). Biến: `API_ORIGIN`, `ADMIN_ORIGIN`, `PROXY_SHARED_SECRET`, `PREVIEW_ALLOW_WRITES`, `CSP_MODE` (xem `apps/web/.env.example`). Bản Preview chỉ đọc: middleware chặn request ghi, trừ đăng nhập / làm mới phiên / đăng xuất | In Progress |
 | Admin (Vercel) | Root Directory `apps/admin`; `vercel.json`: SPA dưới `/admin/`, `X-Frame-Options: DENY`, `noindex`. Truy cập qua `https://<domain>/admin/` để dùng chung phiên với Website | In Progress |
 | API (Render Free) | `render.yaml`: build bằng pnpm 9.0.0 (`npx`), chỉ cài phần của API; start `node apps/api/dist/main.js`; health `/api/v1/health/live`; `autoDeployTrigger: checksPass`; vùng Singapore. Secret nhập trong Dashboard; CA Supabase là Secret File | In Progress |
 | Giới hạn Render Free | Ngủ sau 15 phút không có request, thức dậy ~1 phút; 0.1 CPU, 512 MB RAM; filesystem tạm; không cron; chặn cổng SMTP. Xử lý: ảnh lưu Supabase Storage, ảnh thu nhỏ trên trình duyệt trước khi tải lên, `sharp` một luồng, tin hết hạn tính lúc truy vấn. Không ping định kỳ để né chế độ ngủ: trước buổi demo mở `/api/v1/health/live` trước ~1 phút | In Progress |
@@ -555,7 +555,7 @@ Dự án được phát triển với sự hỗ trợ của công cụ AI (Claud
 | | Member Dashboard (`apps/web`), Admin Dashboard (`apps/admin`) | In Progress |
 | 3. Backend | Xác thực, đăng tin, kiểm duyệt, lead; API cho website công khai | In Progress |
 | | Media, content, phân công lead, nhân sự, hoa hồng, thông báo | Planned |
-| 4. Testing | 529 test tự động cho API (unit + e2e), 20 test web, 17 test website, smoke test sau deploy, kiểm tra bản đồ trên trình duyệt | In Progress |
+| 4. Testing | 536 test tự động cho API (unit + e2e), 26 test web, 25 test website, smoke test sau deploy, kiểm tra bản đồ trên trình duyệt | In Progress |
 | | Integration test với database thật trong CI, E2E trình duyệt, quét bảo mật | Planned |
 | 5. Deploy | GitHub Actions (CI, CodeQL, smoke test), cấu hình Vercel + Render, sao lưu / khôi phục | In Progress |
 | | Tạo project / service thật, deploy production, giám sát | Planned |

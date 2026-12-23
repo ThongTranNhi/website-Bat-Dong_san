@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="4864" viewBox="0 0 1600 4864" role="img" aria-label="API Asteria Property">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="4904" viewBox="0 0 1600 4904" role="img" aria-label="API Asteria Property">
 <title>API Asteria Property</title>
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
   <marker id="arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c5a880"/></marker>
 </defs>
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="40" y="48" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#0f172a">API · Asteria Property</text><text x="40" y="76" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#475569">Sinh từ 27 controller trong apps/api/src/modules · 110 endpoint · tiền tố /api/v1. &quot;Đã triển khai&quot; = website đang gọi; &quot;Đang phát triển&quot; = có code + test, chưa có giao diện gọi.</text>
+<text x="40" y="48" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#0f172a">API · Asteria Property</text><text x="40" y="76" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#475569">Sinh từ 28 controller trong apps/api/src/modules · 111 endpoint · tiền tố /api/v1. &quot;Đã triển khai&quot; = website đang gọi; &quot;Đang phát triển&quot; = có code + test, chưa có giao diện gọi.</text>
 <rect x="40" y="98" width="100" height="18" rx="9" fill="#15803d"/><text x="90" y="110.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text><text x="158" y="111" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Có code + test và đang được dùng (API kèm giao diện gọi tới, hoặc hạ tầng đang chạy).</text>
 <rect x="40" y="122" width="113" height="18" rx="9" fill="#b45309"/><text x="96.5" y="134.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text><text x="158" y="135" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Có một phần: API có code + test nhưng chưa có giao diện gọi, hoặc cấu hình có sẵn nhưng chưa chạy thử.</text>
 <rect x="40" y="146" width="62" height="18" rx="9" fill="#94a3b8"/><text x="71" y="158.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text><text x="158" y="159" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Chưa có code: mới là thư mục trống hoặc kế hoạch.</text>
@@ -927,38 +927,46 @@
 
 <text x="1010" y="4648" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#94a3b8">chưa có giao diện gọi</text>
 <rect x="1420" y="4635" width="113" height="18" rx="9" fill="#b45309"/><text x="1476.5" y="4647.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<rect x="40" y="4673" width="62" height="20" rx="4" fill="#2563eb"/>
-<text x="71" y="4687" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">GET</text>
-<text x="120" y="4681" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#0f172a">/api/v1/settings/public</text>
-<text x="120" y="4697" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Thông tin doanh nghiệp công khai cho website (hotline, email, địa chỉ, …</text>
+<rect x="40" y="4673" width="62" height="20" rx="4" fill="#15803d"/>
+<text x="71" y="4687" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">POST</text>
+<text x="120" y="4681" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#0f172a">/api/v1/security/csp-report</text>
+<text x="120" y="4697" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Báo cáo vi phạm Content Security Policy do trình duyệt gửi (chỉ ghi log)</text>
 <text x="640" y="4681" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#15803d">Công khai</text>
-
+<text x="640" y="4697" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">giới hạn tần suất theo IP</text>
 <text x="1010" y="4688" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#94a3b8">chưa có giao diện gọi</text>
 <rect x="1420" y="4675" width="113" height="18" rx="9" fill="#b45309"/><text x="1476.5" y="4687.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
 <rect x="30" y="4704" width="1540" height="40" fill="#f8fafc"/>
 <rect x="40" y="4713" width="62" height="20" rx="4" fill="#2563eb"/>
 <text x="71" y="4727" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">GET</text>
-<text x="120" y="4721" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#0f172a">/api/v1/admin/settings</text>
-<text x="120" y="4737" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Danh sách cài đặt (giá trị hiện hành, mặc định, người sửa gần nhất)</text>
-<text x="640" y="4721" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#7c3aed">Quyền platform.settings.manage</text>
+<text x="120" y="4721" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#0f172a">/api/v1/settings/public</text>
+<text x="120" y="4737" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Thông tin doanh nghiệp công khai cho website (hotline, email, địa chỉ, …</text>
+<text x="640" y="4721" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#15803d">Công khai</text>
 
 <text x="1010" y="4728" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#94a3b8">chưa có giao diện gọi</text>
 <rect x="1420" y="4715" width="113" height="18" rx="9" fill="#b45309"/><text x="1476.5" y="4727.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<rect x="40" y="4753" width="62" height="20" rx="4" fill="#b45309"/>
-<text x="71" y="4767" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">PUT</text>
-<text x="120" y="4761" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#0f172a">/api/v1/admin/settings/:key</text>
-<text x="120" y="4777" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Đổi một cài đặt (kiểm tra kiểu theo danh sách cố định, ghi audit)</text>
+<rect x="40" y="4753" width="62" height="20" rx="4" fill="#2563eb"/>
+<text x="71" y="4767" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">GET</text>
+<text x="120" y="4761" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#0f172a">/api/v1/admin/settings</text>
+<text x="120" y="4777" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Danh sách cài đặt (giá trị hiện hành, mặc định, người sửa gần nhất)</text>
 <text x="640" y="4761" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#7c3aed">Quyền platform.settings.manage</text>
 
 <text x="1010" y="4768" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#94a3b8">chưa có giao diện gọi</text>
 <rect x="1420" y="4755" width="113" height="18" rx="9" fill="#b45309"/><text x="1476.5" y="4767.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
 <rect x="30" y="4784" width="1540" height="40" fill="#f8fafc"/>
-<rect x="40" y="4793" width="62" height="20" rx="4" fill="#b91c1c"/>
-<text x="71" y="4807" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">DELETE</text>
+<rect x="40" y="4793" width="62" height="20" rx="4" fill="#b45309"/>
+<text x="71" y="4807" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">PUT</text>
 <text x="120" y="4801" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#0f172a">/api/v1/admin/settings/:key</text>
-<text x="120" y="4817" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Đưa một cài đặt về giá trị mặc định</text>
+<text x="120" y="4817" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Đổi một cài đặt (kiểm tra kiểu theo danh sách cố định, ghi audit)</text>
 <text x="640" y="4801" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#7c3aed">Quyền platform.settings.manage</text>
 
 <text x="1010" y="4808" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#94a3b8">chưa có giao diện gọi</text>
 <rect x="1420" y="4795" width="113" height="18" rx="9" fill="#b45309"/><text x="1476.5" y="4807.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<rect x="40" y="4833" width="62" height="20" rx="4" fill="#b91c1c"/>
+<text x="71" y="4847" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">DELETE</text>
+<text x="120" y="4841" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#0f172a">/api/v1/admin/settings/:key</text>
+<text x="120" y="4857" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Đưa một cài đặt về giá trị mặc định</text>
+<text x="640" y="4841" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#7c3aed">Quyền platform.settings.manage</text>
+
+<text x="1010" y="4848" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#94a3b8">chưa có giao diện gọi</text>
+<rect x="1420" y="4835" width="113" height="18" rx="9" fill="#b45309"/><text x="1476.5" y="4847.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
 </svg>
