@@ -6,14 +6,17 @@ export const metadata: Metadata = { title: 'Sửa tin đăng — Asteria Propert
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default function EditListingPage({
+// Next 15: params và searchParams là Promise.
+export default async function EditListingPage({
   params,
   searchParams,
 }: {
-  params: { id: string };
-  searchParams: { buoc?: string };
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ buoc?: string }>;
 }) {
-  if (!UUID.test(params.id)) notFound();
-  const step = Number(searchParams.buoc);
-  return <ListingWizard key={params.id} listingId={params.id} initialStep={Number.isInteger(step) ? step : 1} />;
+  const { id } = await params;
+  const { buoc } = await searchParams;
+  if (!UUID.test(id)) notFound();
+  const step = Number(buoc);
+  return <ListingWizard key={id} listingId={id} initialStep={Number.isInteger(step) ? step : 1} />;
 }

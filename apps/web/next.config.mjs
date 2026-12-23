@@ -16,7 +16,7 @@ const nextConfig = {
   poweredByHeader: false,
   // Image Docker: NEXT_OUTPUT=standalone tạo server Node tối giản (.next/standalone). Máy phát triển giữ mặc định.
   ...(process.env.NEXT_OUTPUT === 'standalone'
-    ? { output: 'standalone', experimental: { outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)) } }
+    ? { output: 'standalone', outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)) }
     : {}),
   async rewrites() {
     return {

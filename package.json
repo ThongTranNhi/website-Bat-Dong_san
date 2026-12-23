@@ -19,5 +19,28 @@
   "devDependencies": {
     "turbo": "^2.0.0"
   },
-  "packageManager": "pnpm@9.0.0"
+  "packageManager": "pnpm@9.0.0",
+  "pnpm": {
+    "packageExtensions": {
+      "next@15": {
+        "peerDependencies": {
+          "@types/react": "*",
+          "@types/react-dom": "*"
+        },
+        "peerDependenciesMeta": {
+          "@types/react": {
+            "optional": true
+          },
+          "@types/react-dom": {
+            "optional": true
+          }
+        }
+      }
+    },
+    "overrides": {
+      "postcss@<8.5.23": "^8.5.23",
+      "effect@<3.22.1": "^3.22.1",
+      "mysql2@<3.25.0": "^3.25.0"
+    }
+  }
 }

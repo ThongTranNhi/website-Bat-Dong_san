@@ -84,10 +84,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: pnpm audit (chặn mức critical; báo cáo đầy đủ trong log)
+      - name: pnpm audit (chặn mức high trở lên; báo cáo đầy đủ trong log)
         run: |
           pnpm audit --prod || true
-          pnpm audit --prod --audit-level=critical
+          pnpm audit --prod --audit-level=high
 
   docker:
     name: Build image Docker (không push)
