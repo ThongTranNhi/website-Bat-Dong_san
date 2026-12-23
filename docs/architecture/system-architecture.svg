@@ -81,15 +81,16 @@
 <rect x="736.5714285714286" y="644" width="196.85714285714286" height="310" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
 <text x="750.5714285714286" y="668" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">identity</text>
 <rect x="750.5714285714286" y="676" width="100" height="18" rx="9" fill="#15803d"/><text x="800.5714285714286" y="688.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
-<text x="750.5714285714286" y="712" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">7/7 module có code</text>
+<text x="750.5714285714286" y="712" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">8/8 module có code</text>
 <text x="750.5714285714286" y="729" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ auth</text>
-<text x="750.5714285714286" y="746" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ otp</text>
-<text x="750.5714285714286" y="763" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ profiles</text>
-<text x="750.5714285714286" y="780" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ roles</text>
-<text x="750.5714285714286" y="797" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ sessions</text>
-<text x="750.5714285714286" y="814" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ shared</text>
-<text x="750.5714285714286" y="831" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ users</text>
-<text x="750.5714285714286" y="848" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ verification</text>
+<text x="750.5714285714286" y="746" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ email</text>
+<text x="750.5714285714286" y="763" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ otp</text>
+<text x="750.5714285714286" y="780" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ profiles</text>
+<text x="750.5714285714286" y="797" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ roles</text>
+<text x="750.5714285714286" y="814" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ sessions</text>
+<text x="750.5714285714286" y="831" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ shared</text>
+<text x="750.5714285714286" y="848" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ users</text>
+<text x="750.5714285714286" y="865" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ verification</text>
 <rect x="945.4285714285714" y="644" width="196.85714285714286" height="310" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
 <text x="959.4285714285714" y="668" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#64748b" text-anchor="start">organization</text>
 <rect x="959.4285714285714" y="676" width="62" height="18" rx="9" fill="#94a3b8"/><text x="990.4285714285714" y="688.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text>
@@ -100,13 +101,13 @@
 <rect x="1154.2857142857142" y="644" width="196.85714285714286" height="310" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
 <text x="1168.2857142857142" y="668" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">platform</text>
 <rect x="1168.2857142857142" y="676" width="113" height="18" rx="9" fill="#b45309"/><text x="1224.7857142857142" y="688.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="1168.2857142857142" y="712" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">1/7 module có code</text>
+<text x="1168.2857142857142" y="712" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">2/7 module có code</text>
 <text x="1168.2857142857142" y="729" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#94a3b8" text-anchor="start">○ abuse-reports</text>
 <text x="1168.2857142857142" y="746" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#94a3b8" text-anchor="start">○ audit-logs</text>
 <text x="1168.2857142857142" y="763" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#94a3b8" text-anchor="start">○ favorites</text>
 <text x="1168.2857142857142" y="780" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ health</text>
 <text x="1168.2857142857142" y="797" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#94a3b8" text-anchor="start">○ notifications</text>
-<text x="1168.2857142857142" y="814" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#94a3b8" text-anchor="start">○ reports</text>
+<text x="1168.2857142857142" y="814" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#15803d" text-anchor="start">✓ reports</text>
 <text x="1168.2857142857142" y="831" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#94a3b8" text-anchor="start">○ settings</text>
 <rect x="1363.142857142857" y="644" width="196.85714285714286" height="310" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
 <text x="1377.142857142857" y="668" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">real-estate</text>
@@ -130,7 +131,7 @@
 <rect x="110" y="1024" width="347.5" height="118" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
 <text x="124" y="1048" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Supabase PostgreSQL</text>
 <rect x="347.5" y="1034" width="100" height="18" rx="9" fill="#15803d"/><text x="397.5" y="1046.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
-<text x="124" y="1070" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">24 bảng, 11 migration trong repo</text>
+<text x="124" y="1070" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">25 bảng, 13 migration trong repo</text>
 <text x="124" y="1087" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Prisma 7 + adapter-pg, SSL + CA riêng</text>
 <text x="124" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">RLS 25/25 bảng; Data API không đọc/ghi được</text>
 <rect x="477.5" y="1024" width="347.5" height="118" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
@@ -140,11 +141,11 @@
 <text x="491.5" y="1087" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">URL ký 1 giờ; ảnh WebP, bỏ GPS/EXIF</text>
 <text x="491.5" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Lỗi Storage → 503, không tạo ảnh mồ côi</text>
 <rect x="845" y="1024" width="347.5" height="118" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="859" y="1048" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Email</text>
+<text x="859" y="1048" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Email · Resend</text>
 <rect x="1069.5" y="1034" width="113" height="18" rx="9" fill="#b45309"/><text x="1126" y="1046.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="859" y="1070" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">EmailSender = NoopEmailSender</text>
-<text x="859" y="1087" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Chưa có nhà cung cấp: email xác minh</text>
-<text x="859" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">và đặt lại mật khẩu chưa gửi thật</text>
+<text x="859" y="1070" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">OTP đăng ký / đăng nhập / quên mật khẩu</text>
+<text x="859" y="1087" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">REST API qua fetch; hạn mức ngày/tháng</text>
+<text x="859" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Chờ khóa API + domain đã xác minh</text>
 <rect x="1212.5" y="1024" width="347.5" height="118" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
 <text x="1226.5" y="1048" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#64748b" text-anchor="start">Redis</text>
 <rect x="1488" y="1034" width="62" height="18" rx="9" fill="#94a3b8"/><text x="1519" y="1046.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text>
@@ -159,6 +160,6 @@
 <path d="M1045 502L1045 546" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/><text x="1053" y="528" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">dự kiến</text>
 <path d="M310 968L310 1010" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/><text x="318" y="993" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">Prisma</text>
 <path d="M677.5 968L677.5 1010" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/><text x="685.5" y="993" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">dự kiến</text>
-<path d="M1045 968L1045 1010" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/><text x="1053" y="993" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">EmailSender</text>
+<path d="M1045 968L1045 1010" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/><text x="1053" y="993" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">EmailSender (HTTPS)</text>
 <path d="M1412.5 968L1412.5 1010" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/><text x="1420.5" y="993" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">dự kiến</text>
 </svg>

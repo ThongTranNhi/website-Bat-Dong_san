@@ -1,4 +1,5 @@
-import type { UserAccount } from './user.types.js';
+import type { RoleCode } from '../roles/role-codes.js';
+import type { DemoVerificationStep, UserAccount, UserStatus } from './user.types.js';
 
 export interface NewPendingMember {
   email: string;
@@ -18,16 +19,50 @@ export interface PhoneMemberInput {
   normalizedEmail: string | null;
 }
 
+/**
+ * Đăng ký bằng email (kênh xác minh chính) kèm số điện thoại liên hệ; số chưa được xác minh.
+ * `email = null`: email đang nằm (chưa xác minh) ở một tài khoản khác; tài khoản chờ chỉ nhận email khi người đăng ký
+ * nhập đúng mã gửi tới email đó (`activatePendingEmailMember` với `claim`).
+ */
+export interface EmailMemberInput {
+  email: string | null;
+  normalizedEmail: string | null;
+  /** `null` khi số đang nằm (chưa xác minh) ở tài khoản khác: không gỡ khỏi tài khoản đó khi chưa chứng minh sở hữu. */
+  phone: string | null;
+  normalizedPhone: string | null;
+  passwordHash: string;
+  displayName: string;
+}
+
+export interface EmailAddress {
+  email: string;
+  normalizedEmail: string;
+}
+
 export interface ProfileChanges {
   displayName?: string;
-  /** `null` để xóa email. Đổi email thì email mới ở trạng thái chưa xác minh. */
-  email?: { email: string; normalizedEmail: string } | null;
+  /** Chỉ `null` (gỡ email). Gắn email mới đi qua `claimEmail` sau khi xác minh mã. */
+  email?: null;
 }
 
 export type ProfileUpdateResult = 'UPDATED' | 'EMAIL_TAKEN';
 
 /** Port lưu trữ user. Bản Prisma dùng ở runtime; test dùng bản in-memory. User đã xóa mềm bị bỏ qua. */
+/** Bộ lọc danh sách tài khoản cho quản trị (đã chuẩn hóa ở service). */
+export interface AdminUserQuery {
+  /** Tìm theo họ tên, email hoặc số điện thoại (không phân biệt hoa thường). */
+  q?: string;
+  status?: UserStatus;
+  role?: RoleCode;
+  page: number;
+  pageSize: number;
+}
+
 export abstract class UsersRepository {
+  /** Danh sách tài khoản (chưa xóa), mới nhất trước. */
+  abstract listForAdmin(query: AdminUserQuery): Promise<{ items: UserAccount[]; total: number }>;
+  /** Đổi trạng thái có điều kiện (chỉ khi đang ở `from`); false nếu trạng thái đã khác. */
+  abstract setStatus(userId: string, from: UserStatus, to: UserStatus): Promise<boolean>;
   abstract findByNormalizedEmail(normalizedEmail: string): Promise<UserAccount | null>;
   abstract findByNormalizedPhone(normalizedPhone: string): Promise<UserAccount | null>;
   abstract findById(id: string): Promise<UserAccount | null>;
@@ -46,12 +81,44 @@ export abstract class UsersRepository {
    * Trả `false` nếu tài khoản không còn ở trạng thái chờ.
    */
   abstract replacePendingPhoneMember(userId: string, input: PhoneMemberInput): Promise<boolean>;
-  /** Đánh dấu số điện thoại đã xác minh; tài khoản PENDING_VERIFICATION chuyển sang ACTIVE. */
   /**
    * Kích hoạt tài khoản chờ xác minh số điện thoại, chỉ khi mật khẩu vẫn là `expectedPasswordHash`
    * (một câu UPDATE có điều kiện). `false` nếu tài khoản không còn chờ xác minh hoặc mật khẩu đã bị đổi.
    */
   abstract activatePendingPhoneMember(userId: string, at: Date, expectedPasswordHash: string): Promise<boolean>;
+  /**
+   * Tạo user PENDING_VERIFICATION với email + số điện thoại + profile + role MEMBER (chưa xác minh gì).
+   * Trả `null` nếu email hoặc số đã thuộc tài khoản khác (kể cả khi hai request chạy đồng thời).
+   */
+  abstract createPendingEmailMember(input: EmailMemberInput): Promise<UserAccount | null>;
+  /**
+   * Ghi đè email, số, mật khẩu, tên của tài khoản còn chờ xác minh (chưa xác minh email lẫn số).
+   * Trả `false` nếu tài khoản không còn chờ, hoặc email / số mới đã thuộc tài khoản khác.
+   */
+  abstract replacePendingMember(userId: string, input: EmailMemberInput): Promise<boolean>;
+  /**
+   * Kích hoạt tài khoản chờ xác minh bằng email: đặt `emailVerifiedAt` và ACTIVE, chỉ khi mật khẩu vẫn là
+   * `expectedPasswordHash` (UPDATE có điều kiện). Không đụng tới `phoneVerifiedAt`.
+   * Có `claim` (tài khoản chờ chưa giữ email): CHỈ gọi sau khi người đăng ký đã nhập đúng mã gửi tới email đó.
+   * Trong một transaction: gỡ email khỏi tài khoản đang giữ nó ở trạng thái chưa xác minh, rồi gắn vào tài khoản này.
+   * Trả `false` (không thay đổi gì) nếu không kích hoạt được hoặc email đã được xác minh ở tài khoản khác.
+   */
+  abstract activatePendingEmailMember(userId: string, at: Date, expectedPasswordHash: string, claim?: EmailAddress): Promise<boolean>;
+  /**
+   * Gắn email ĐÃ được chứng minh sở hữu (người dùng vừa nhập đúng mã gửi tới email đó) vào tài khoản, đánh dấu đã xác minh.
+   * Nếu một tài khoản khác giữ email này ở trạng thái CHƯA xác minh (và còn định danh khác), email được gỡ khỏi tài khoản đó
+   * trong cùng transaction. Trả `false` (không thay đổi gì) nếu email đã xác minh ở tài khoản khác hoặc không gỡ được.
+   */
+  abstract claimEmail(userId: string, address: EmailAddress, at: Date): Promise<boolean>;
+  /**
+   * Business Demo: kích hoạt tài khoản chờ vừa đăng ký (không OTP), chỉ khi mật khẩu chưa bị đăng ký đè. Đánh dấu
+   * demoRegisteredAt; KHÔNG đánh dấu email / số đã xác minh.
+   */
+  abstract activateDemoMember(userId: string, at: Date, expectedPasswordHash: string): Promise<boolean>;
+  /** Business Demo: ghi nhận hoàn thành một bước xác minh minh họa (chỉ lần đầu). */
+  abstract completeDemoVerification(userId: string, step: DemoVerificationStep, at: Date): Promise<void>;
+  /** Đánh dấu email của tài khoản đã xác minh, chỉ khi email hiện tại vẫn là `normalizedEmail`. */
+  abstract markEmailVerified(userId: string, normalizedEmail: string, at: Date): Promise<boolean>;
   /** Đăng nhập thành công: ghi thời điểm và xóa bộ đếm sai mật khẩu / khóa. */
   abstract recordLogin(userId: string, at: Date): Promise<void>;
   /**

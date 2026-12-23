@@ -17,11 +17,33 @@ export const registerBodySchema = z.strictObject({
   displayName: z.string().trim().min(1).max(100),
 });
 
-export const loginBodySchema = z.strictObject({
-  email: emailField,
-  // Khi đăng nhập chỉ giới hạn độ dài tối đa, không áp quy tắc tối thiểu.
-  password: z.string().min(1).max(PASSWORD_MAX_LENGTH),
-});
+/** Email hoặc số di động Việt Nam. */
+const identifierField = z
+  .string()
+  .trim()
+  .min(1)
+  .max(254)
+  .refine((value) => (value.includes('@') ? z.email().safeParse(value).success : normalizePhone(value) !== null), {
+    message: 'Nhập email hoặc số di động Việt Nam hợp lệ',
+  });
+
+/**
+ * Đăng nhập bằng mật khẩu: `identifier` là email hoặc số điện thoại. Vẫn nhận `email` (dạng cũ) để client cũ
+ * không hỏng; phải có đúng một trong hai.
+ */
+export const loginBodySchema = z
+  .strictObject({
+    identifier: identifierField.optional(),
+    email: emailField.optional(),
+    // Khi đăng nhập chỉ giới hạn độ dài tối đa, không áp quy tắc tối thiểu.
+    password: z.string().min(1).max(PASSWORD_MAX_LENGTH),
+    /** Không gửi = phiên lâu dài như hành vi cũ của /auth/login; web mới luôn gửi giá trị rõ ràng. */
+    rememberMe: z.boolean().optional(),
+  })
+  .refine((body) => (body.identifier === undefined) !== (body.email === undefined), {
+    message: 'Cần đúng một trong hai: identifier hoặc email',
+    path: ['identifier'],
+  });
 
 export const emailBodySchema = z.strictObject({ email: emailField });
 
@@ -101,12 +123,65 @@ export const phoneResetPasswordBodySchema = z
   })
   .refine(passwordsMatch, MISMATCH);
 
+// ----- Email + OTP email (kênh xác thực chính) -----
+
+/** Họ tên: chữ (mọi ngôn ngữ, có dấu), khoảng trắng, dấu chấm, nháy, gạch. Không số, không đường dẫn. */
+const personNameField = z
+  .string()
+  .trim()
+  .min(2)
+  .max(100)
+  .regex(/^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u, 'Họ tên chỉ gồm chữ cái và khoảng trắng');
+
+export const emailRegisterBodySchema = z
+  .strictObject({
+    fullName: personNameField,
+    email: emailField,
+    phone: phoneField,
+    password: newPasswordField,
+    confirmPassword: z.string().max(PASSWORD_MAX_LENGTH),
+    acceptTerms: z.literal(true, { message: 'Cần đồng ý điều khoản sử dụng' }),
+  })
+  .refine(passwordsMatch, MISMATCH);
+
+export const emailOtpRequestBodySchema = z.strictObject({
+  email: emailField,
+  purpose: z.enum(OTP_PUBLIC_PURPOSES),
+});
+
+/** Như phoneVerifyBodySchema: mã email (chủ email) + mật khẩu đã đặt khi đăng ký (người đăng ký). */
+export const emailVerifyBodySchema = z.strictObject({ email: emailField, code: otpCodeField, password: loginPasswordField });
+
+export const emailOtpLoginBodySchema = z.strictObject({
+  email: emailField,
+  code: otpCodeField,
+  rememberMe: z.boolean().default(false),
+});
+
+export const emailResetPasswordBodySchema = z
+  .strictObject({
+    email: emailField,
+    code: otpCodeField,
+    password: newPasswordField,
+    confirmPassword: z.string().max(PASSWORD_MAX_LENGTH),
+  })
+  .refine(passwordsMatch, MISMATCH);
+
+export const codeOnlyBodySchema = z.strictObject({ code: otpCodeField });
+
+/** Đổi / thêm email: bước 1 cần mật khẩu hiện tại; mã gửi tới email mới. */
+export const emailChangeRequestBodySchema = z.strictObject({ email: emailField, currentPassword: loginPasswordField });
+/** Đổi / thêm email: bước 2, mã nhận được ở email mới. */
+export const emailChangeConfirmBodySchema = z.strictObject({ email: emailField, code: otpCodeField });
+
 // ----- Hồ sơ của tôi -----
 
 export const updateProfileBodySchema = z
   .strictObject({
     fullName: z.string().trim().min(2).max(100).optional(),
     email: optionalEmailField,
+    /** Bắt buộc khi gỡ email ĐÃ xác minh (email là kênh khôi phục tài khoản). */
+    currentPassword: loginPasswordField.optional(),
   })
   .refine((body) => body.fullName !== undefined || body.email !== undefined, { message: 'Không có thay đổi' });
 
@@ -149,6 +224,16 @@ export const currentUserResponseSchema = z.object({
   emailVerifiedAt: z.string().nullable(),
   phoneVerifiedAt: z.string().nullable(),
   deletionRequestedAt: z.string().nullable(),
+  status: z.enum(['PENDING_VERIFICATION', 'ACTIVE', 'SUSPENDED', 'DISABLED']),
+  createdAt: z.string(),
+  demoEmailVerifiedAt: z.string().nullable().describe('Business Demo: hoàn thành xác minh email MINH HỌA (không phải xác minh thật)'),
+  demoIdentityVerifiedAt: z.string().nullable().describe('Business Demo: hoàn thành xác minh CCCD MINH HỌA (không lưu dữ liệu giấy tờ)'),
+});
+
+/** Cách xác thực đang bật, để giao diện ẩn các luồng không dùng được (không chứa cấu hình bí mật). */
+export const authOptionsResponseSchema = z.object({
+  demoMode: z.boolean().describe('Business Demo: đăng ký không OTP, xác minh email / CCCD minh họa trước khi đăng tin'),
+  emailCodeSignIn: z.boolean().describe('Đăng nhập bằng mã email và quên mật khẩu qua email đang dùng được'),
 });
 
 export const sessionListResponseSchema = z.object({
@@ -178,6 +263,14 @@ export type LoginBody = z.infer<typeof loginBodySchema>;
 export type EmailBody = z.infer<typeof emailBodySchema>;
 export type TokenBody = z.infer<typeof tokenBodySchema>;
 export type ResetPasswordBody = z.infer<typeof resetPasswordBodySchema>;
+export type EmailRegisterBody = z.infer<typeof emailRegisterBodySchema>;
+export type EmailOtpRequestBody = z.infer<typeof emailOtpRequestBodySchema>;
+export type EmailVerifyBody = z.infer<typeof emailVerifyBodySchema>;
+export type EmailOtpLoginBody = z.infer<typeof emailOtpLoginBodySchema>;
+export type EmailResetPasswordBody = z.infer<typeof emailResetPasswordBodySchema>;
+export type CodeOnlyBody = z.infer<typeof codeOnlyBodySchema>;
+export type EmailChangeRequestBody = z.infer<typeof emailChangeRequestBodySchema>;
+export type EmailChangeConfirmBody = z.infer<typeof emailChangeConfirmBodySchema>;
 export type PhoneRegisterBody = z.infer<typeof phoneRegisterBodySchema>;
 export type PhoneOtpRequestBody = z.infer<typeof phoneOtpRequestBodySchema>;
 export type PhoneVerifyBody = z.infer<typeof phoneVerifyBodySchema>;

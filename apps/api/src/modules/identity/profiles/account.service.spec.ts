@@ -24,17 +24,22 @@ describe('AccountService', () => {
     expect(JSON.stringify(profile)).not.toMatch(/hash|argon/i);
   });
 
-  it('cập nhật họ tên và email; email mới chưa xác minh; email của người khác bị từ chối', async () => {
+  it('cập nhật họ tên; PATCH không gắn email mới (phải qua mã); gỡ email khi còn số đã xác minh', async () => {
     const services = createIdentityServices();
     const { user } = await registerVerifiedPhoneMember(services);
-    services.store.seedUser({ email: 'taken@example.test', passwordHash: 'x' });
 
-    const updated = await services.account.updateProfile(user, { fullName: 'Trần Thị B', email: 'B@Example.test' }, CLIENT);
-    expect(updated).toMatchObject({ displayName: 'Trần Thị B', email: 'B@Example.test', emailVerifiedAt: null });
-    expect(await errorCode(services.account.updateProfile(user, { email: 'TAKEN@example.test' }, CLIENT))).toBe(
-      'PROFILE_EMAIL_TAKEN',
+    const updated = await services.account.updateProfile(user, { fullName: 'Trần Thị B' }, CLIENT);
+    expect(updated).toMatchObject({ displayName: 'Trần Thị B', email: null });
+    expect(await errorCode(services.account.updateProfile(user, { email: 'B@Example.test' }, CLIENT))).toBe(
+      'PROFILE_EMAIL_CHANGE_NEEDS_CODE',
     );
-    expect((await services.account.updateProfile(user, { email: '' }, CLIENT)).email).toBeNull();
+    await services.account.requestEmailChange(user, 'B@Example.test', PASSWORD, CLIENT);
+    await services.account.confirmEmailChange(user, 'B@Example.test', services.email.lastCodeFor('b@example.test', 'VERIFY_EMAIL'), CLIENT);
+    const withEmail = (await services.users.findById(user.id))!;
+    // Gỡ email đã xác minh cần mật khẩu; email cũ nhận thông báo.
+    expect(await errorCode(services.account.updateProfile(withEmail, { email: '' }, CLIENT))).toBe('AUTH_CURRENT_PASSWORD_INVALID');
+    expect((await services.account.updateProfile(withEmail, { email: '', currentPassword: PASSWORD }, CLIENT)).email).toBeNull();
+    expect(services.email.typesSentTo('b@example.test')).toContain('EMAIL_CHANGED');
   });
 
   it('tài khoản chỉ có email không được xóa email', async () => {
@@ -100,5 +105,34 @@ describe('AccountService', () => {
     const second = await services.account.requestDeletion(user, CLIENT);
     expect(first.deletionRequestedAt).not.toBeNull();
     expect(second.deletionRequestedAt).toBe(first.deletionRequestedAt);
+  });
+
+  describe('xác minh minh họa (Business Demo)', () => {
+    it('DEMO_MODE tắt → DEMO_MODE_DISABLED, không ghi gì', async () => {
+      const services = createIdentityServices();
+      const { user } = await registerVerifiedPhoneMember(services);
+      expect(await errorCode(services.account.completeDemoVerification(user, 'IDENTITY', CLIENT))).toBe('DEMO_MODE_DISABLED');
+      expect((await services.users.findById(user.id))?.demoIdentityVerifiedAt).toBeNull();
+    });
+
+    it('lưu theo tài khoản, lặp lại không đổi mốc thời gian; không đánh dấu email đã xác minh thật', async () => {
+      const services = createIdentityServices({ demoMode: true });
+      const owner = services.store.seedUser({ email: 'owner@example.test', passwordHash: 'x' });
+      const other = services.store.seedUser({ email: 'other@example.test', passwordHash: 'x' });
+      const first = await services.account.completeDemoVerification(owner, 'EMAIL', CLIENT);
+      expect(first.demoEmailVerifiedAt).toEqual(expect.any(String));
+      const again = await services.account.completeDemoVerification(owner, 'EMAIL', CLIENT);
+      expect(again.demoEmailVerifiedAt).toBe(first.demoEmailVerifiedAt);
+      expect(again.demoIdentityVerifiedAt).toBeNull();
+      expect((await services.users.findById(other.id))?.demoEmailVerifiedAt).toBeNull();
+      const stored = await services.users.findById(owner.id);
+      expect(stored?.emailVerifiedAt).toEqual(owner.emailVerifiedAt);
+    });
+
+    it('bước email cần tài khoản có email', async () => {
+      const services = createIdentityServices({ demoMode: true });
+      const { user } = await registerVerifiedPhoneMember(services);
+      expect(await errorCode(services.account.completeDemoVerification(user, 'EMAIL', CLIENT))).toBe('PROFILE_EMAIL_NOT_SET');
+    });
   });
 });

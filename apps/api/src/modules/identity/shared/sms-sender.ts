@@ -1,10 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AuthError } from './auth-error.js';
+import type { OtpPurpose } from '../otp/otp-challenges.repository.js';
 import { maskPhone } from '../users/normalize-phone.js';
 
 /** Tin nhắn SMS của Identity. `code` là mã OTP rõ: chỉ adapter gửi thật được dùng, không ghi log ở production. */
 export type AuthSms =
-  | { type: 'OTP'; to: string; code: string; purpose: 'REGISTER' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_PHONE' }
+  | { type: 'OTP'; to: string; code: string; purpose: OtpPurpose }
   | { type: 'ACCOUNT_ALREADY_EXISTS'; to: string };
 
 /** Port gửi SMS. Nhà cung cấp thật (eSMS, SpeedSMS, Twilio, ...) được chọn sau và chỉ cần cài adapter này. */

@@ -28,6 +28,7 @@ describe('parseEnv', () => {
       nodeEnv: 'development',
       port: 4000,
       trustProxy: false,
+      demoMode: false,
       database: { url: SUPABASE_URL, sslCaPath: undefined },
       cors: { origins: ['http://localhost:3000', 'http://localhost:5173'] },
       swagger: { enabled: true },
@@ -42,11 +43,17 @@ describe('parseEnv', () => {
           refresh: { ttlMs: 60_000, limit: 30 },
           publicForm: { ttlMs: 600_000, limit: 5 },
         },
-        otp: { ttlMinutes: 5, resendCooldownSeconds: 60, maxPerHour: 5, maxAttempts: 5 },
-        lockout: { maxFailedLogins: 5, lockMinutes: 15 },
+        otp: { ttlMinutes: 5, resendCooldownSeconds: 60, maxPerHour: 5, maxPerUserPerHour: 10, maxPerIpPerHour: 30, maxAttempts: 5, backgroundEmailForAnonymous: true },
+        lockout: { maxFailedLogins: 5, lockMinutes: 15, failureFloorMs: 600 },
         shortSessionHours: 24,
       },
       sms: { provider: 'log' },
+      email: {
+        provider: 'log',
+        from: { address: 'no-reply@localhost', name: 'Asteria Property' },
+        dailyLimit: 90,
+        monthlyLimit: 2900,
+      },
       media: {
         driver: 'none',
         localDir: join(API_APP_ROOT, '.media'),
@@ -88,6 +95,12 @@ describe('parseEnv', () => {
     });
   });
 
+  it('DEMO_MODE: mặc định tắt; bật được khi không có Resend / SMS (không cần RESEND_API_KEY)', () => {
+    expect(parseEnv(baseEnv()).demoMode).toBe(false);
+    const demo = parseEnv(baseEnv({ DEMO_MODE: 'true', EMAIL_PROVIDER: 'none', SMS_PROVIDER: 'none', RESEND_API_KEY: undefined }));
+    expect(demo).toMatchObject({ demoMode: true, email: { provider: 'none' }, sms: { provider: 'none' } });
+  });
+
   it('bắt buộc DATABASE_URL', () => {
     expect(captureError({ JWT_ACCESS_SECRET: JWT_SECRET }).problems.join('\n')).toMatch(/DATABASE_URL/);
   });
@@ -124,6 +137,52 @@ describe('parseEnv', () => {
       'SMS_PROVIDER: không được dùng "log" ở production',
     );
     expect(parseEnv(baseEnv({ SMS_PROVIDER: 'none' })).sms.provider).toBe('none');
+  });
+
+  it('Email: production mặc định "none", cấm "log"; resend cần khóa đúng dạng và EMAIL_FROM', () => {
+    const production = { NODE_ENV: 'production', CORS_ORIGINS: 'https://app.example.test' };
+    expect(parseEnv(baseEnv(production)).email.provider).toBe('none');
+    expect(captureError(baseEnv({ ...production, EMAIL_PROVIDER: 'log' })).problems).toContain(
+      'EMAIL_PROVIDER: không được dùng "log" ở production',
+    );
+    expect(captureError(baseEnv({ EMAIL_PROVIDER: 'resend' })).problems).toEqual(
+      expect.arrayContaining([
+        'RESEND_API_KEY: bắt buộc khi EMAIL_PROVIDER=resend',
+        'EMAIL_FROM: bắt buộc khi EMAIL_PROVIDER=resend',
+      ]),
+    );
+  });
+
+  it('Email: giá trị rỗng chép từ .env.example được coi như không đặt', () => {
+    const config = parseEnv(baseEnv({ EMAIL_PROVIDER: 'log', RESEND_API_KEY: '', EMAIL_FROM: '', EMAIL_SUPPORT_ADDRESS: '' }));
+    expect(config.email.provider).toBe('log');
+    expect(config.email.supportAddress).toBeUndefined();
+  });
+
+  it('Email: khóa Resend sai dạng bị từ chối và không bao giờ xuất hiện trong thông báo lỗi', () => {
+    const secretLike = 'sk_live_khong-phai-khoa-resend-1234567890';
+    const error = captureError(baseEnv({ EMAIL_PROVIDER: 'resend', RESEND_API_KEY: secretLike, EMAIL_FROM: 'otp@example.test' }));
+    expect(error.problems).toContain('RESEND_API_KEY: sai định dạng (khóa Resend bắt đầu bằng "re_")');
+    expect(error.message).not.toContain(secretLike);
+  });
+
+  it('Email: production không dùng địa chỉ thử @resend.dev; cấu hình hợp lệ được đọc đủ', () => {
+    const key = 're_testOnlyKey_123456789';
+    const production = { NODE_ENV: 'production', CORS_ORIGINS: 'https://app.example.test', EMAIL_PROVIDER: 'resend', RESEND_API_KEY: key };
+    expect(captureError(baseEnv({ ...production, EMAIL_FROM: 'onboarding@resend.dev' })).problems).toContain(
+      'EMAIL_FROM: production cần domain đã xác minh trên Resend, không dùng @resend.dev',
+    );
+    const config = parseEnv(baseEnv({ ...production, EMAIL_FROM: 'otp@mail.example.test', EMAIL_DAILY_LIMIT: '50' }));
+    expect(config.email).toMatchObject({
+      provider: 'resend',
+      resend: { apiKey: key },
+      from: { address: 'otp@mail.example.test', name: 'Asteria Property' },
+      dailyLimit: 50,
+      monthlyLimit: 2900,
+    });
+    expect(captureError(baseEnv({ EMAIL_DAILY_LIMIT: '500', EMAIL_MONTHLY_LIMIT: '100' })).problems).toContain(
+      'EMAIL_DAILY_LIMIT: không được lớn hơn EMAIL_MONTHLY_LIMIT',
+    );
   });
 
   it('từ chối origin CORS có đường dẫn hoặc không phải http(s)', () => {

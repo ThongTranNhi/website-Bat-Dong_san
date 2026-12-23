@@ -7,6 +7,12 @@ export const API_BASE = '/api/v1';
 
 export type OtpPurpose = 'REGISTER' | 'LOGIN' | 'RESET_PASSWORD';
 
+/** Trường bị trùng khi đăng ký (details "field=email" / "field=phone" của lỗi AUTH_ACCOUNT_EXISTS). */
+export function takenFields(error: ApiError): Array<'email' | 'phone'> {
+  if (error.code !== 'AUTH_ACCOUNT_EXISTS') return [];
+  return error.details.flatMap((item) => (item === 'field=email' ? ['email' as const] : item === 'field=phone' ? ['phone' as const] : []));
+}
+
 export interface OtpIssued {
   message: string;
   resendAfterSeconds: number;
@@ -25,9 +31,27 @@ export interface CurrentUser {
   phone: string | null;
   displayName: string;
   role: 'MEMBER' | 'EMPLOYEE' | 'TEAM_LEAD' | 'ADMIN' | 'SUPER_ADMIN';
+  status: 'PENDING_VERIFICATION' | 'ACTIVE' | 'SUSPENDED' | 'DISABLED';
+  createdAt: string;
   emailVerifiedAt: string | null;
   phoneVerifiedAt: string | null;
   deletionRequestedAt: string | null;
+  /** Xác minh MINH HỌA (Business Demo) — không phải xác minh thật. */
+  demoEmailVerifiedAt: string | null;
+  demoIdentityVerifiedAt: string | null;
+}
+
+/** Số bước xác minh minh họa đã xong (0–2). */
+export function demoStepsDone(user: Pick<CurrentUser, 'demoEmailVerifiedAt' | 'demoIdentityVerifiedAt'>): number {
+  return (user.demoEmailVerifiedAt ? 1 : 0) + (user.demoIdentityVerifiedAt ? 1 : 0);
+}
+
+/** Cấu hình xác thực công khai do API báo (GET /auth/options). */
+export interface AuthOptions {
+  /** Business Demo: đăng ký một bước, xác minh minh họa, không gửi email / SMS. */
+  demoMode: boolean;
+  /** Có thể đăng nhập / khôi phục mật khẩu bằng mã gửi qua email. */
+  emailCodeSignIn: boolean;
 }
 
 export interface SessionView {
@@ -55,9 +79,10 @@ export class ApiError extends Error {
 
 const MESSAGES: Record<string, string> = {
   AUTH_INVALID_CREDENTIALS:
-    'Số điện thoại hoặc mật khẩu không đúng. Sau 5 lần sai, đăng nhập bằng mật khẩu bị tạm khóa 15 phút — bạn vẫn có thể đăng nhập bằng mã OTP.',
-  AUTH_PHONE_NOT_VERIFIED: 'Số điện thoại chưa được xác minh. Hãy nhập mã OTP để kích hoạt tài khoản.',
-  AUTH_EMAIL_NOT_VERIFIED: 'Email chưa được xác minh.',
+    'Email / số điện thoại hoặc mật khẩu không đúng. Sau 5 lần sai, đăng nhập bằng mật khẩu bị tạm khóa 15 phút — bạn vẫn có thể đăng nhập bằng mã gửi qua email.',
+  AUTH_PHONE_NOT_VERIFIED: 'Tài khoản chưa được kích hoạt. Vui lòng đăng ký lại bằng email để nhận mã kích hoạt.',
+  AUTH_EMAIL_NOT_VERIFIED: 'Tài khoản chưa được kích hoạt. Hãy nhập mã gửi tới email đăng ký để kích hoạt.',
+  AUTH_ACCOUNT_EXISTS: 'Email hoặc số điện thoại đã có tài khoản.',
   AUTH_ACCOUNT_DISABLED: 'Tài khoản đang tạm ngưng. Vui lòng liên hệ bộ phận hỗ trợ.',
   AUTH_UNAUTHENTICATED: 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',
   AUTH_TOKEN_INVALID: 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',
@@ -66,12 +91,21 @@ const MESSAGES: Record<string, string> = {
   AUTH_SESSION_NOT_FOUND: 'Không tìm thấy phiên đăng nhập này.',
   AUTH_CURRENT_PASSWORD_INVALID: 'Mật khẩu hiện tại không đúng.',
   AUTH_RATE_LIMITED: 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.',
+  SERVICE_UNAVAILABLE: 'Hệ thống đang tạm gián đoạn. Vui lòng thử lại sau ít phút.',
   OTP_INVALID: 'Mã xác minh không đúng hoặc đã hết hạn.',
   OTP_RESEND_TOO_SOON: 'Vui lòng chờ trước khi gửi lại mã.',
-  OTP_RATE_LIMITED: 'Số này đã nhận quá nhiều mã. Vui lòng thử lại sau 1 giờ.',
+  OTP_RATE_LIMITED: 'Bạn đã yêu cầu quá nhiều mã. Vui lòng thử lại sau 1 giờ.',
   OTP_DELIVERY_UNAVAILABLE: 'Hệ thống gửi SMS đang tạm ngưng. Vui lòng thử lại sau hoặc gọi hotline.',
+  EMAIL_DELIVERY_UNAVAILABLE: 'Hệ thống gửi email đang tạm ngưng. Vui lòng thử lại sau hoặc gọi hotline 028 7302 3456.',
+  EMAIL_DELIVERY_FAILED: 'Chưa gửi được email. Vui lòng thử lại sau ít phút.',
+  EMAIL_QUOTA_EXCEEDED: 'Hệ thống tạm ngưng gửi email do quá tải. Vui lòng thử lại sau hoặc gọi hotline 028 7302 3456.',
+  PROFILE_EMAIL_NOT_SET: 'Tài khoản chưa có email. Hãy thêm email ở mục "Thêm email".',
+  PROFILE_EMAIL_CHANGE_NEEDS_CODE: 'Đổi email cần nhập mã gửi tới email mới (mục "Đổi email").',
+  PROFILE_EMAIL_ALREADY_VERIFIED: 'Email đã được xác minh.',
   PROFILE_EMAIL_TAKEN: 'Email này không dùng được. Vui lòng nhập email khác.',
-  PROFILE_EMAIL_REQUIRED: 'Tài khoản không có số điện thoại cần giữ lại email.',
+  PROFILE_EMAIL_REQUIRED: 'Tài khoản chưa có số điện thoại đã xác minh nên cần giữ lại email.',
+  DEMO_VERIFICATION_REQUIRED: 'Bạn cần hoàn thành xác minh tài khoản (Demo) trước khi đăng tin.',
+  DEMO_MODE_DISABLED: 'Chức năng xác minh minh họa không khả dụng.',
   LISTING_NOT_FOUND: 'Không tìm thấy tin đăng.',
   LISTING_INVALID_STATE: 'Thao tác này không thực hiện được ở trạng thái hiện tại của tin.',
   LISTING_INCOMPLETE: 'Tin còn thiếu thông tin bắt buộc.',
@@ -143,7 +177,45 @@ export async function apiRequest<T>(
   return (await response.json()) as T;
 }
 
-/** Các endpoint công khai của luồng số điện thoại. */
+/**
+ * Xác thực chính bằng email: đăng ký 2 bước (mã gửi qua email), đăng nhập bằng mã email, quên mật khẩu.
+ * Mã chỉ được gửi tới hộp thư; API không bao giờ trả mã trong phản hồi.
+ */
+export const emailAuthApi = {
+  register: (body: {
+    fullName: string;
+    email: string;
+    phone: string;
+    password: string;
+    confirmPassword: string;
+    acceptTerms: boolean;
+  }) =>
+    // Business Demo: tài khoản dùng được ngay (201 + access token); bình thường: mã gửi qua email (202).
+    apiRequest<OtpIssued | AccessToken>('/auth/email/register', { method: 'POST', body }),
+  sendOtp: (email: string, purpose: OtpPurpose) =>
+    apiRequest<OtpIssued>('/auth/email/otp', { method: 'POST', body: { email, purpose } }),
+  /** Cần mật khẩu vừa đặt: server chỉ kích hoạt khi mật khẩu khớp (chặn đăng ký đè email chưa xác minh). */
+  verifyRegistration: (email: string, code: string, password: string) =>
+    apiRequest<AccessToken>('/auth/email/verify', { method: 'POST', body: { email, code, password } }),
+  loginWithOtp: (email: string, code: string, rememberMe: boolean) =>
+    apiRequest<AccessToken>('/auth/email/login-otp', { method: 'POST', body: { email, code, rememberMe } }),
+  resetPassword: (email: string, code: string, password: string, confirmPassword: string) =>
+    apiRequest<void>('/auth/email/reset-password', { method: 'POST', body: { email, code, password, confirmPassword } }),
+};
+
+/** Đăng nhập bằng email hoặc số điện thoại + mật khẩu (khóa 15 phút sau 5 lần sai). */
+export const passwordAuthApi = {
+  login: (identifier: string, password: string, rememberMe: boolean) =>
+    apiRequest<AccessToken>('/auth/login', { method: 'POST', body: { identifier, password, rememberMe } }),
+};
+
+/**
+ * Bản demo chưa có nhà cung cấp SMS: mọi thao tác cần mã SMS (xác minh / đổi số) bị ẩn. Chỉ bật khi API đã cấu hình
+ * SMS thật (NEXT_PUBLIC_SMS_ENABLED=true lúc build).
+ */
+export const SMS_ENABLED = process.env.NEXT_PUBLIC_SMS_ENABLED === 'true';
+
+/** Các endpoint công khai của luồng số điện thoại (SMS, giữ lại cho khi có nhà cung cấp SMS). */
 export const phoneAuthApi = {
   register: (body: {
     fullName: string;
@@ -165,3 +237,10 @@ export const phoneAuthApi = {
   resetPassword: (phone: string, code: string, password: string, confirmPassword: string) =>
     apiRequest<void>('/auth/phone/reset-password', { method: 'POST', body: { phone, code, password, confirmPassword } }),
 };
+
+export function isAccessToken(value: OtpIssued | AccessToken): value is AccessToken {
+  return 'accessToken' in value;
+}
+
+/** Mặc định an toàn khi chưa tải được cấu hình: ẩn các luồng mã email. */
+export const FALLBACK_AUTH_OPTIONS: AuthOptions = { demoMode: false, emailCodeSignIn: false };

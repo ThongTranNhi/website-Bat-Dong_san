@@ -17,7 +17,7 @@ async function expectAuthError(promise: Promise<unknown>, code: string) {
 async function setup() {
   const services = createIdentityServices();
   await registerVerifiedMember(services);
-  const login = await services.login.login({ email: 'member@example.test', password: PASSWORD }, CLIENT);
+  const login = await services.login.login({ identifier: 'member@example.test', password: PASSWORD }, CLIENT);
   return { services, login };
 }
 
@@ -41,8 +41,8 @@ describe('PasswordResetService', () => {
     await services.passwordReset.resetPassword(token, NEW_PASSWORD, CLIENT);
 
     await expectAuthError(services.sessionService.refresh(login.refreshToken, CLIENT), 'AUTH_SESSION_REVOKED');
-    await expectAuthError(services.login.login({ email: 'member@example.test', password: PASSWORD }, CLIENT), 'AUTH_INVALID_CREDENTIALS');
-    await expect(services.login.login({ email: 'member@example.test', password: NEW_PASSWORD }, CLIENT)).resolves.toBeDefined();
+    await expectAuthError(services.login.login({ identifier: 'member@example.test', password: PASSWORD }, CLIENT), 'AUTH_INVALID_CREDENTIALS');
+    await expect(services.login.login({ identifier: 'member@example.test', password: NEW_PASSWORD }, CLIENT)).resolves.toBeDefined();
     expect(services.audit.types()).toContain('PASSWORD_RESET_COMPLETED');
   });
 

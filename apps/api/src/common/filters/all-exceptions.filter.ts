@@ -91,6 +91,28 @@ const RATE_LIMITED: ErrorSummary = {
   message: 'Too many requests, please try again later',
 };
 
+/** Không kết nối được database (mất mạng, DB ngừng, hết kết nối trong pool): lỗi tạm thời, khách nên thử lại. */
+const SERVICE_UNAVAILABLE: ErrorSummary = {
+  statusCode: HttpStatus.SERVICE_UNAVAILABLE,
+  error: 'Service Unavailable',
+  code: 'SERVICE_UNAVAILABLE',
+  message: 'Service temporarily unavailable, please try again shortly',
+};
+
+/**
+ * Mã Prisma cho lỗi kết nối database: P1001 không tới được server, P1002 hết thời gian kết nối, P1008 hết thời gian
+ * thao tác, P1017 server đóng kết nối, P2024 hết thời gian chờ kết nối trong pool.
+ */
+const DATABASE_UNAVAILABLE_CODES = new Set(['P1001', 'P1002', 'P1008', 'P1017', 'P2024']);
+
+/** Lỗi do không kết nối được database (không phải lỗi dữ liệu hay lỗi code). */
+export function isDatabaseUnavailable(exception: unknown): boolean {
+  if (!(exception instanceof Error)) return false;
+  if (exception.name === 'PrismaClientInitializationError') return true;
+  const code = (exception as { code?: unknown }).code;
+  return exception.name.startsWith('PrismaClient') && typeof code === 'string' && DATABASE_UNAVAILABLE_CODES.has(code);
+}
+
 const INTERNAL_ERROR: ErrorSummary = {
   statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
   error: 'Internal Server Error',
@@ -121,6 +143,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     } else if (exception instanceof HttpException) {
       summary = summarizeHttpException(exception);
     } else {
+      if (isDatabaseUnavailable(exception)) summary = SERVICE_UNAVAILABLE;
       this.logger.error(
         `Unhandled error [requestId=${requestId ?? 'n/a'}] ${describeErrorForLog(exception)}`,
       );

@@ -13,7 +13,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:website": "node --test \"tests/website/*.test.mjs\"",
-    "test:website:browser": "node tests/website/map-browser.mjs"
+    "test:website:browser": "node tests/website/map-browser.mjs",
+    "test:links": "node tests/website/link-check.mjs"
   },
   "devDependencies": {
     "turbo": "^2.0.0"

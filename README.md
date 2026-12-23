@@ -71,7 +71,7 @@ Nghiệp vụ đã thống nhất (Phương án B). Cột bên phải cho biết
 
 | Quy tắc nghiệp vụ | Trong code |
 |---|---|
-| Khách hàng đăng ký và đăng nhập | API + giao diện `apps/web` cho đăng ký / đăng nhập bằng số điện thoại + OTP; dữ liệu lưu trên Supabase; chờ chọn nhà cung cấp SMS |
+| Khách hàng đăng ký và đăng nhập | API + giao diện `apps/web`: đăng ký 2 bước bằng email + mã OTP gửi qua email (Resend), đăng nhập bằng email / SĐT đã xác minh + mật khẩu hoặc mã email; migration đã áp dụng; chờ khóa Resend để gửi email thật |
 | Thành viên tự đăng bán bất động sản | API `/me/listings` (tạo, sửa, gửi duyệt, lưu trữ) đã có; chưa có giao diện |
 | Doanh nghiệp kiểm duyệt tin đăng | API `/moderation/revisions` (duyệt có checklist, từ chối, yêu cầu sửa) đã có; chưa có giao diện |
 | Chỉ công khai tin đã được duyệt | Đã thực thi ở backend: API công khai chỉ trả tin `PUBLISHED` có bản đã duyệt |
@@ -88,9 +88,11 @@ Nghiệp vụ đã thống nhất (Phương án B). Cột bên phải cho biết
 | **Public Website** | 9 trang: trang chủ, danh mục, 4 trang quận, tin tức, wiki, phân tích; bản đồ có gom nhóm điểm | Completed |
 | | Dữ liệu tin, dự án, tin Độc quyền, trang quận lấy từ API; lỗi thì giữ dữ liệu tĩnh | Completed |
 | | Tin tức, wiki, phân tích (đang là dữ liệu tĩnh, chưa có API) | In Progress |
-| **Authentication** | Đăng ký, đăng nhập bằng email hoặc số điện thoại (mật khẩu / OTP SMS), khóa sau 5 lần sai, ghi nhớ đăng nhập, làm mới token, đăng xuất, quên / đặt lại mật khẩu qua email hoặc OTP, quản lý phiên | In Progress |
-| | Gửi email thật (đang dùng `NoopEmailSender`) | Planned |
-| **Member Dashboard** | `apps/web`: tổng quan, hồ sơ (họ tên, email, đổi số qua OTP), bảo mật (đổi mật khẩu, phiên, yêu cầu xóa tài khoản), đăng tin 5 bước và "Tin đăng của tôi"; xác minh CCCD là giai đoạn sau | In Progress |
+| **Business Demo** (`DEMO_MODE=true`) | Đăng ký 1 bước không OTP (dùng được ngay, không đánh dấu email / số đã xác minh); đăng nhập bằng email + mật khẩu; ẩn đăng nhập bằng mã và quên mật khẩu qua email; trung tâm xác minh `/tai-khoan/xac-minh` với 2 bước **minh họa** (email, CCCD — không gửi email, không thu giấy tờ); backend chặn tạo / gửi tin khi chưa đủ 2 bước | In Progress |
+| **Authentication** | Đăng ký 2 bước bằng email + mã OTP email; đăng nhập bằng email hoặc số điện thoại + mật khẩu, hoặc bằng mã email; khóa sau 5 lần sai, ghi nhớ đăng nhập, làm mới token, đăng xuất, quên mật khẩu bằng mã email, quản lý phiên | In Progress |
+| | Gửi email thật qua Resend (code xong, migration đã áp dụng; cần khóa API và domain đã xác minh) | In Progress |
+| | OTP qua SMS (giữ kiến trúc, chưa có nhà cung cấp; production tắt) | Planned |
+| **Member Dashboard** | `apps/web`: header có menu tài khoản; tổng quan (số tin theo trạng thái, tiến độ xác minh), hồ sơ (họ tên, ngày tạo, trạng thái; đổi email / số qua mã khi có nhà cung cấp), xác minh tài khoản (Demo), bảo mật (đổi mật khẩu, phiên, yêu cầu xóa tài khoản), đăng tin 5 bước, "Tin đăng của tôi", "Tin nháp". Ảnh đại diện tải lên và xác minh CCCD thật là giai đoạn sau | In Progress |
 | **Admin Dashboard** | Giao diện duyệt tin, CRM, nhân sự (`apps/admin`, chưa có mã nguồn) | Planned |
 | **Property & Listing Management** | Tin đăng có revision: nháp → gửi duyệt → công khai → ẩn / hiện → hết hạn sau 30 ngày, gia hạn → lưu trữ | In Progress |
 | | Ảnh tin đăng (3–20 ảnh, JPG/PNG/WebP ≤ 10 MB, chuyển WebP, bỏ EXIF/GPS, bucket riêng tư + URL ký) | In Progress |
@@ -117,8 +119,8 @@ Bảng dưới không dùng tỷ lệ phần trăm. Trạng thái dựa trên co
 | Website tĩnh (`dist/`) | **Completed** | 9 trang HTML; 5 endpoint API đang được gọi; dữ liệu tĩnh chỉ dùng khi API lỗi hoặc chậm (API trả 0 tin thì hiện 0 tin) |
 | API danh mục công khai | **Completed** | `GET /listings`, `/districts/:district/listings`, `/projects`, `/collections/:collection` |
 | Tiếp nhận lead (`POST /leads`) | **Completed** | Có giới hạn tần suất theo IP |
-| Cơ sở dữ liệu | **Completed** | 24 bảng, 11 migration, tất cả đã áp dụng lên Supabase; đã đối chiếu schema, constraint, index, RLS và quyền theo role (kiểm tra ngày 2026-12-17) |
-| Xác thực & phân quyền (API) | **In Progress** | Backend và test xong (email + số điện thoại/OTP); email và SMS chưa gửi thật (`SMS_PROVIDER=log` chỉ ghi mã ra log khi phát triển) |
+| Cơ sở dữ liệu | **In Progress** | 25 bảng, 13 migration, cả 13 đã áp dụng lên Supabase (`identity_email_otp` ngày 2026-12-18, sau khi sao lưu và chạy thử trong transaction); `identity_demo_verification` (3 cột nullable cho Business Demo) áp dụng ngày 2026-12-23; schema khớp database; RLS bật 26/26 bảng (gồm `_prisma_migrations`), Data API bị chặn mọi thao tác. Chưa có sao lưu định kỳ |
+| Xác thực & phân quyền (API) | **In Progress** | Backend, test và kiểm thử trực tiếp trên Supabase xong (email OTP là kênh chính; luồng SMS giữ nguyên); **chưa thử gửi email thật** (chờ khóa Resend và domain gửi) |
 | Đăng tin & kiểm duyệt (API) | **In Progress** | Backend và test xong; giao diện thành viên ở `apps/web`, giao diện kiểm duyệt (`apps/admin`) chưa có |
 | CRM | **In Progress** | Có tiếp nhận và xem lead; chưa có phân công, pipeline |
 | `apps/web` (Next.js) | **In Progress** | Trang `/dang-ky`, `/dang-nhap`, `/quen-mat-khau`, `/tai-khoan` (gồm `/tai-khoan/dang-tin`, `/tai-khoan/tin-dang`) gọi API thật qua proxy `/api/v1`; nút Đăng nhập / Đăng ký trên header website `dist/` đã liên kết tới |
@@ -203,7 +205,7 @@ Sơ đồ chi tiết:
 .
 ├── apps/
 │   ├── api/                  Backend NestJS + Prisma (modular monolith)
-│   │   ├── prisma/           schema.prisma và 11 migration SQL
+│   │   ├── prisma/           schema.prisma và 12 migration SQL
 │   │   ├── src/
 │   │   │   ├── common/       Bộ lọc lỗi, request ID, che dữ liệu nhạy cảm trong log
 │   │   │   ├── config/       Đọc và kiểm tra biến môi trường
@@ -256,12 +258,12 @@ Số liệu đối chiếu với [`apps/api/prisma/schema.prisma`](apps/api/pris
 
 | Nhóm | Bảng |
 |---|---|
-| Định danh & phân quyền | `users`, `profiles`, `sessions`, `email_verification_tokens`, `password_reset_tokens`, `otp_challenges`, `roles`, `user_roles`, `permissions`, `role_permissions` |
+| Định danh & phân quyền | `users`, `profiles`, `sessions`, `email_verification_tokens`, `password_reset_tokens`, `otp_challenges` (đích nhận mã: số điện thoại hoặc email), `email_deliveries` (đếm email đã gửi theo hạn mức, không lưu người nhận), `roles`, `user_roles`, `permissions`, `role_permissions` |
 | Bất động sản | `locations`, `categories`, `properties`, `listings`, `listing_revisions`, `listing_media`, `listing_revision_media`, `moderation_decisions` |
 | Hiển thị website | `advisors`, `projects`, `listing_showcases`, `listing_district_placements` |
 | CRM | `contacts`, `leads` |
 
-Bảo vệ dữ liệu ở tầng database: backend chỉ kết nối Postgres trực tiếp; Row Level Security bật trên cả 24 bảng và `_prisma_migrations`; mọi quyền của `anon`, `authenticated`, `service_role` trên bảng, sequence, function (kể cả default privileges của `postgres`) bị thu hồi, nên Data API của Supabase không đọc, ghi được bảng nào, kể cả với khóa secret (đã kiểm tra 2026-12-17).
+Bảo vệ dữ liệu ở tầng database: backend chỉ kết nối Postgres trực tiếp; Row Level Security bật trên cả 25 bảng và `_prisma_migrations`; mọi quyền của `anon`, `authenticated`, `service_role` trên bảng, sequence, function (kể cả default privileges của `postgres`) bị thu hồi, nên Data API của Supabase không đọc, ghi được bảng nào, kể cả với khóa secret (kiểm tra lại 2026-12-18, sau migration `identity_email_otp`).
 
 ---
 
@@ -275,7 +277,7 @@ Bảo vệ dữ liệu ở tầng database: backend chỉ kết nối Postgres t
 | Authorization | `@Public()` cho route công khai; `@Roles(...)` theo role; `@RequirePermissions(...)` theo quyền của role |
 | Request ID | Header `x-request-id` (nhận từ client nếu hợp lệ, luôn trả về trong phản hồi) |
 | Swagger | `/api/docs` khi `SWAGGER_ENABLED=true`; mặc định bật ở development, tắt ở production; Nginx chặn đường dẫn này |
-| Danh sách đầy đủ | 57 endpoint, sinh từ controller: [`docs/architecture/api-endpoints.svg`](docs/architecture/api-endpoints.svg) |
+| Danh sách đầy đủ | 69 endpoint, sinh từ controller: [`docs/architecture/api-endpoints.svg`](docs/architecture/api-endpoints.svg) |
 
 **Nhóm API**
 
@@ -283,10 +285,13 @@ Bảo vệ dữ liệu ở tầng database: backend chỉ kết nối Postgres t
 |---|---|---|
 | Danh mục công khai | `GET /categories`, `/locations`, `/listings`, `/listings/:slug`, `/projects`, `/projects/:slug`, `/collections/:collection`, `/districts/:district/listings` | Công khai |
 | Lead | `POST /leads` | Công khai, giới hạn tần suất |
-| Xác thực | `POST /auth/register`, `verify-email`, `resend-verification`, `login`, `refresh`, `logout`, `logout-all`, `forgot-password`, `reset-password`; `GET /auth/me`; `GET`, `DELETE /auth/sessions` | Công khai hoặc cần đăng nhập |
+| Xác thực | `POST /auth/login` (`identifier` = email hoặc SĐT, `password`, `rememberMe`; vẫn nhận `email` kiểu cũ), `refresh`, `logout`, `logout-all`; `GET /auth/me`; `GET`, `DELETE /auth/sessions`. Luồng liên kết cũ: `POST /auth/register`, `verify-email`, `resend-verification`, `forgot-password`, `reset-password` (không còn gửi email liên kết) | Công khai hoặc cần đăng nhập |
+| Cấu hình xác thực | `GET /auth/options` → `{ demoMode, emailCodeSignIn }` (giao diện ẩn / hiện luồng mã email lúc chạy) | Công khai |
+| Xác minh minh họa (Business Demo) | `POST /me/verification/demo/email`, `/me/verification/demo/identity` (200, trả hồ sơ; lặp lại không đổi mốc thời gian); 404 `DEMO_MODE_DISABLED` khi `DEMO_MODE=false`. `PATCH /me/profile` không nhận các trường này (400) | Cần đăng nhập |
+| Xác thực bằng email + mã OTP (kênh chính) | `POST /auth/email/register` (202; Demo: 201 + access token + cookie refresh; 409 `AUTH_ACCOUNT_EXISTS` kèm `field=email` / `field=phone`), `otp` (`REGISTER` / `LOGIN` / `RESET_PASSWORD`), `verify`, `login-otp`, `reset-password` | Công khai, giới hạn tần suất |
 | Xác thực bằng số điện thoại | `POST /auth/phone/register`, `otp`, `verify`, `login`, `login-otp`, `reset-password` | Công khai |
-| Hồ sơ của tôi | `GET`, `PATCH /me/profile`; `POST /me/phone/otp`, `/me/phone`, `/me/password`, `/me/deletion-request` | Cần đăng nhập |
-| Tin của thành viên | `POST`, `GET /me/listings`; `GET`, `PATCH /me/listings/:listingId`; `POST …/submit`, `…/archive`, `…/hide`, `…/unhide`, `…/renew`; `POST …/media` (multipart), `DELETE …/media/:mediaId` | Role `MEMBER` |
+| Hồ sơ của tôi | `GET`, `PATCH /me/profile` (họ tên; gỡ email cần mật khẩu); `POST /me/email/change/otp` (mật khẩu + email mới, mã gửi tới email mới), `/me/email/change` (nhập mã: email mới được gắn và đã xác minh, email cũ nhận thông báo); `POST /me/email/otp`, `/me/email/verify` (xác minh email cũ chưa xác minh); `POST /me/phone/otp`, `/me/phone`, `/me/password` (gửi email báo đổi mật khẩu), `/me/deletion-request` | Cần đăng nhập |
+| Tin của thành viên | Demo: `POST /me/listings` và `…/submit` trả 403 `DEMO_VERIFICATION_REQUIRED` (`details`: `missing=email` / `missing=identity`) khi chưa đủ 2 bước minh họa. `POST`, `GET /me/listings`; `GET`, `PATCH /me/listings/:listingId`; `POST …/submit`, `…/archive`, `…/hide`, `…/unhide`, `…/renew`; `POST …/media` (multipart), `DELETE …/media/:mediaId` | Role `MEMBER` |
 | Tìm địa chỉ | `GET /geocoding/search?q=`, `/geocoding/reverse?lat=&lng=` (proxy Nominatim, 1 request/giây, cache 24 giờ) | Role `MEMBER` |
 | Ảnh công khai | `GET /media/:mediaId?size=large\|thumb` (302 tới URL ký, chỉ khi tin đang hiển thị) | Công khai |
 | Kiểm duyệt | `GET /moderation/revisions`, `GET …/:revisionId`; `POST …/approve`, `…/reject`, `…/request-changes` | Quyền `real_estate.listings.moderate` |
@@ -345,6 +350,11 @@ pnpm install
 | `REFRESH_TOKEN_TTL_DAYS` | Không | `30` | |
 | `EMAIL_VERIFICATION_TTL_MINUTES` / `PASSWORD_RESET_TTL_MINUTES` | Không | `30` | |
 | `AUTH_COOKIE_NAME` | Không | `real_estate_refresh` | |
+| `EMAIL_PROVIDER` | Không | `log` khi development, `none` khi production | `resend` gửi thật; `log` ghi mã OTP ra log server (bị cấm ở production); `none` từ chối gửi mã (503) |
+| `RESEND_API_KEY` | Khi `EMAIL_PROVIDER=resend` | | Khóa Resend (`re_…`), chỉ đặt trong `apps/api/.env` trên máy chủ; không bao giờ ghi log |
+| `EMAIL_FROM` / `EMAIL_FROM_NAME` | `EMAIL_FROM` khi `resend` | — / `Asteria Property` | Địa chỉ thuộc domain đã xác minh trên Resend; production chặn `@resend.dev` |
+| `EMAIL_SUPPORT_ADDRESS` | Không | | In trong email và dùng làm Reply-To |
+| `EMAIL_DAILY_LIMIT` / `EMAIL_MONTHLY_LIMIT` | Không | `90` / `2900` | Hạn mức tự giới hạn (dưới gói miễn phí Resend 100/ngày, 3.000/tháng); hết thì dừng gửi (503), không tự nâng gói |
 | `SMS_PROVIDER` | Không | `log` khi development, `none` khi production | `log` ghi mã OTP ra log server (bị cấm ở production); `none` từ chối gửi OTP (503) cho tới khi có nhà cung cấp SMS |
 | `MEDIA_STORAGE` | Không | `none` (phải khai báo rõ; không tự chọn kho lưu) | `supabase`: bucket riêng tư (cần `SUPABASE_URL`, `SUPABASE_SECRET_KEY`); `local`: thư mục `apps/api/.media` (cấm ở production); `none`: từ chối tải ảnh (503) |
 | `SUPABASE_URL` / `SUPABASE_SECRET_KEY` | Khi `MEDIA_STORAGE=supabase` | | Secret key chỉ dùng phía server, không bao giờ gửi cho trình duyệt |
@@ -354,17 +364,27 @@ pnpm install
 | `NOMINATIM_URL` / `GEOCODING_USER_AGENT` | Không | `https://nominatim.openstreetmap.org` / tên ứng dụng chung | Nên đặt User-Agent nhận diện ứng dụng theo chính sách Nominatim |
 | `CORS_ORIGINS` | Không | `http://localhost:3000,http://localhost:5173` khi development | Danh sách origin, phân cách bằng dấu phẩy; thêm `http://127.0.0.1:4173` để website tĩnh gọi được API |
 | `SWAGGER_ENABLED` | Không | bật khi không phải production | |
-| `TRUST_PROXY` | Không | `false` | Bật khi API chạy sau Nginx |
+| `TRUST_PROXY` | Không | `false` | Bật khi API chạy sau Nginx (bắt buộc ở production để giới hạn OTP theo IP dùng IP thật; khi tắt, request từ proxy cùng máy không bị tính giới hạn IP) |
 | `API_PORT` | Không | `4000` | |
 | `NODE_ENV` | Không | `development` | |
 
 > `apps/api/.env.example` hiện chưa khớp với danh sách trên (còn tên biến cũ như `JWT_SECRET`). Hãy làm theo bảng này.
 
+**Cấu hình gửi email OTP (Resend)**
+
+1. Tạo tài khoản tại resend.com (gói miễn phí: 100 email/ngày, 3.000 email/tháng; không cần thẻ, không tự nâng gói).
+2. *Domains → Add Domain*: thêm domain (nên dùng subdomain riêng, ví dụ `mail.ten-mien-cua-ban.vn`), tạo các bản ghi DNS (SPF, DKIM, MX cho return-path) mà Resend hiển thị tại nhà cung cấp tên miền, chờ trạng thái **Verified**. Chưa có domain thì chỉ thử được với `onboarding@resend.dev` và chỉ gửi tới email của chính chủ tài khoản Resend (production chặn địa chỉ này).
+3. *API Keys → Create*: chọn quyền **Sending access**, giới hạn đúng domain trên.
+4. Trên máy chạy API, ghi vào `apps/api/.env` (không commit, không dán khóa vào chat hay issue):
+   `EMAIL_PROVIDER=resend`, `RESEND_API_KEY=re_…`, `EMAIL_FROM=no-reply@mail.ten-mien-cua-ban.vn`, tùy chọn `EMAIL_FROM_NAME`, `EMAIL_SUPPORT_ADDRESS`, `EMAIL_DAILY_LIMIT`, `EMAIL_MONTHLY_LIMIT`.
+5. Khởi động lại API (migration `identity_email_otp` đã áp dụng ngày 2026-12-18). Log khởi động báo domain đã xác minh hay chưa (khóa chỉ có quyền gửi thì báo "không kiểm tra được").
+6. Khóa bị lộ: thu hồi ngay trong *API Keys* và tạo khóa mới.
+
 **3. Cơ sở dữ liệu: migration và dữ liệu mẫu**
 
 ```bash
 cd apps/api
-pnpm exec prisma migrate deploy        # áp dụng 11 migration
+pnpm exec prisma migrate deploy        # áp dụng 12 migration (identity_email_otp cần áp trước khi chạy bản API mới)
 pnpm run build                         # cần build trước khi chạy script seed
 
 # Mỗi script chạy thử trước (không ghi), thêm --apply để ghi. Chạy đúng thứ tự:
@@ -406,11 +426,13 @@ Chạy trong `apps/api`:
 
 | Kiểm tra | Lệnh | Trạng thái |
 |---|---|---|
-| Lint | `pnpm run lint` (oxlint type-aware; dự án không dùng ESLint cho API) | Completed |
+| Lint | API: `pnpm run lint` (oxlint type-aware, không dùng ESLint). Web: `pnpm --filter @realestate/web lint` (ESLint `next/core-web-vitals`) | Completed |
 | Type checking | `pnpm run typecheck` | Completed |
 | Unit test | `pnpm run test:unit` (các `*.spec.ts` cạnh mã nguồn) | Completed |
 | E2E / contract test | `pnpm run test:e2e` (HTTP thật qua NestJS, port giả lập database; contract test chạy JS của website trong sandbox để đối chiếu dữ liệu) | Completed |
-| Toàn bộ | `pnpm test` (56 file, 381 test tại thời điểm viết) | Completed |
+| Toàn bộ | `pnpm test` (61 file, 468 test ngày 2026-12-20) | Completed |
+| Web (`apps/web`) | `pnpm lint` (ESLint 8 + `eslint-config-next` 14.2.35), `pnpm typecheck`, `pnpm test` (`node --test`, kiểm tra form), `pnpm build` | Completed |
+| Kiểm thử trực tiếp trên Supabase | Script ngoài repo chạy với API thật: đăng ký, đăng nhập, mã email, quên mật khẩu, đổi email, chống dò tài khoản, mã dùng một lần dưới tải đồng thời, hạn mức email đồng thời, mất kết nối database (ngày 2026-12-18; email ở chế độ `log`, chưa gửi thật) | In Progress |
 | Website (`dist/`) | Từ thư mục gốc: `pnpm test:website` (tọa độ bản đồ, quy tắc dữ liệu dự phòng, escape HTML; 15 test) | Completed |
 | Integration test | `pnpm run test:integration` (cần PostgreSQL cục bộ và `TEST_DATABASE_URL`) | In Progress |
 | Production build | `pnpm run build` | Completed |
@@ -428,19 +450,20 @@ Chính sách đầy đủ và cách báo cáo lỗ hổng: [`.github/SECURITY.md
 
 | Cơ chế | Đã triển khai | Dự kiến |
 |---|---|---|
-| Authentication | JWT access token ngắn hạn; refresh token opaque, lưu bản băm, xoay vòng mỗi lần làm mới; dùng lại token cũ thì thu hồi cả chuỗi phiên | Gửi email xác minh thật |
+| Authentication | JWT access token ngắn hạn; refresh token opaque, lưu bản băm, xoay vòng mỗi lần làm mới; dùng lại token cũ thì thu hồi cả chuỗi phiên; khóa mật khẩu 15 phút sau 5 lần sai (email và SĐT); chỉ email / số **đã xác minh** mới là định danh đăng nhập và khôi phục | |
 | Authorization | Guard toàn cục: AuthGuard → RolesGuard → PermissionsGuard; kiểm tra quyền sở hữu tin ở backend; không cho tự duyệt tin của mình | Giao diện quản lý role |
 | Password hashing | Argon2 (`@node-rs/argon2`); so với hash giả khi email không tồn tại để chống dò tài khoản | |
 | Input validation | Zod cho body, params, query | |
-| Rate limiting | Theo IP: thông tin đăng nhập 10 lần/phút, refresh 30 lần/phút, form công khai 5 lần/10 phút | Lưu bộ đếm dùng chung (Redis) khi chạy nhiều instance |
+| Rate limiting | Theo IP: thông tin đăng nhập 10 lần/phút, refresh 30 lần/phút, form công khai 5 lần/10 phút; IP lấy từ `X-Forwarded-For` chỉ khi `TRUST_PROXY=true` và chỉ tin proxy loopback / mạng riêng; Nginx ghi đè header này | Lưu bộ đếm dùng chung (Redis) khi chạy nhiều instance |
 | Secret management | Secret chỉ ở `.env` (bị `.gitignore` chặn); kiểm tra độ dài khóa JWT khi khởi động | GitHub Secrets / secret manager khi có CI/CD |
-| Đăng ký bằng SĐT | Kích hoạt cần cả mã OTP và mật khẩu đang chờ xác minh: người khác đăng ký đè số chưa xác minh không chiếm được tài khoản | |
+| Đăng ký, đổi email | Kích hoạt cần cả mã (email hoặc SMS) và mật khẩu đang chờ xác minh; đăng ký bằng email không bao giờ đánh dấu số điện thoại đã xác minh; email nằm chưa xác minh ở tài khoản khác chỉ được chuyển khi người đăng ký nhập đúng mã gửi tới email đó; số điện thoại không bao giờ bị gỡ khỏi tài khoản khác qua luồng email; đổi email cần mật khẩu + mã gửi tới email mới, email cũ nhận thông báo | |
+| Email (Resend) | Khóa API chỉ ở biến môi trường, không ghi log; log chỉ có loại email và mã lỗi, không có địa chỉ người nhận hay mã OTP; email không chứa mật khẩu hay CCCD; dữ liệu động trong template được escape; hạn mức ngày/tháng chặn chi phí, giữ chỗ nguyên tử (khóa advisory trong database) nên gửi đồng thời không vượt; mã LOGIN / RESET_PASSWORD gửi nền để thời gian phản hồi và lỗi nhà cung cấp không lộ email có tài khoản; kiểm tra domain gửi khi khởi động | Webhook trả về (bounce / complaint) |
 | Website XSS | Chuỗi từ API (tin do thành viên nhập) được escape trước khi ghép vào HTML | Content-Security-Policy |
-| OTP | Chỉ lưu HMAC; hết hạn 5 phút; gửi lại sau 60 giây, tối đa 5 mã/giờ/số; 5 lượt nhập giữ nguyên tử trước khi so mã (chặn đoán song song); dùng một lần; production không bao giờ ghi mã ra log | Nhà cung cấp SMS thật |
+| OTP | Chỉ lưu HMAC (gắn với mục đích và đích nhận); hết hạn 5 phút; gửi lại sau 60 giây; tối đa 5 mã/giờ cho một email hoặc số, 10 mã/giờ cho một tài khoản, 30 mã/giờ cho một IP; 5 lượt nhập giữ nguyên tử trước khi so mã (chặn đoán song song); dùng một lần, mã mới vô hiệu mã cũ; không bao giờ trả mã trong phản hồi; không có mã bypass; production không bao giờ ghi mã ra log | Nhà cung cấp SMS thật |
 | Data privacy | API công khai không trả thông tin liên hệ chủ nhà, địa chỉ đầy đủ, ghi chú nội bộ; vị trí công khai mặc định lệch 150–350 m (HMAC với khóa phía server, không tính ngược từ id tin); log được che chuỗi kết nối và mật khẩu; sự kiện bảo mật không chứa mật khẩu hay token | |
 | File upload security | Ảnh tin đăng: giới hạn 10 MB/1 tệp, nhận diện định dạng từ nội dung (JPG/PNG/WebP), chặn ảnh quá lớn về điểm ảnh, mã hóa lại sang WebP và bỏ toàn bộ metadata (EXIF/GPS), key lưu trữ do server sinh, bucket riêng tư | Quét mã độc tệp tải lên |
 | Audit logging | 18 loại sự kiện bảo mật (đăng ký, đăng nhập thành công / thất bại / bị khóa, OTP, dùng lại refresh token, đăng xuất, đổi / đặt lại mật khẩu, đổi số điện thoại…) ghi dạng JSON qua logger ứng dụng | Nhật ký kiểm toán lưu bất biến trong database (module `platform/audit-logs`) |
-| Database protection | RLS bật trên 25/25 bảng (gồm `_prisma_migrations`); thu hồi mọi quyền của `anon`, `authenticated`, `service_role`; SSL có xác minh CA; lỗi Prisma không lộ ra phản hồi | Tắt hoặc giới hạn Data API trong Dashboard; sao lưu định kỳ và thử khôi phục |
+| Database protection | RLS bật trên 26/26 bảng (gồm `_prisma_migrations`, `email_deliveries`); thu hồi mọi quyền của `anon`, `authenticated`, `service_role` (kiểm tra lại qua Data API ngày 2026-12-18); SSL có xác minh CA; lỗi Prisma không lộ ra phản hồi; mất kết nối database trả 503 `SERVICE_UNAVAILABLE` | Tắt hoặc giới hạn Data API trong Dashboard; sao lưu định kỳ và thử khôi phục |
 | Transport & headers | CORS theo danh sách origin; Swagger tắt ở production | HTTPS ở Nginx, security headers (CSP, HSTS) |
 
 ---
@@ -471,7 +494,7 @@ Chi tiết: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
 |---|---|---|
 | Database migration | `prisma migrate deploy` chạy thủ công, có duyệt; migration luôn chạy trước khi bật API mới | Completed |
 | Health check | `GET /api/v1/health/live` (tiến trình), `GET /api/v1/health/ready` (có kiểm tra database) | Completed |
-| Docker | `infrastructure/docker/docker-compose.yml`: nginx, web, api, admin, postgres, redis; chưa chạy thử | In Progress |
+| Docker | `infrastructure/docker/docker-compose.yml`: nginx, web, api, admin, postgres, redis; chỉ Nginx mở cổng 80/443 ra máy chủ (postgres, redis, api chỉ trong mạng nội bộ); chưa chạy thử | In Progress |
 | Nginx | `/` → web:3000, `/api/` → api:4000, chặn `/api/docs` | In Progress |
 | VPS | | Planned |
 | GitHub Actions | | Planned |

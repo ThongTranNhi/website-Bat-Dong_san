@@ -2,18 +2,61 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ApiError, phoneAuthApi } from './api';
+import { ApiError, emailAuthApi } from './api';
+import { useAuthOptions } from './auth-options';
 import { AuthShell } from './components/AuthShell';
 import { OtpInput } from './components/OtpInput';
 import { ResendCountdown } from './components/ResendCountdown';
-import { Alert, PasswordField, PasswordStrength, PhoneField, SubmitButton } from './components/fields';
-import { passwordStrength, validateConfirm, validateNewPassword, validatePhone } from './validation';
+import { Alert, PasswordField, PasswordStrength, SubmitButton, TextField } from './components/fields';
+import { passwordStrength, validateConfirm, validateEmail, validateNewPassword } from './validation';
 
-type Step = 'phone' | 'reset' | 'done';
+type Step = 'email' | 'reset' | 'done';
 
+/**
+ * Quên mật khẩu: email → mã 6 chữ số qua email → mật khẩu mới. Phản hồi giống nhau dù email có tài khoản hay không,
+ * nên giao diện luôn chuyển sang bước nhập mã.
+ */
 export function ForgotPasswordFlow() {
-  const [step, setStep] = useState<Step>('phone');
-  const [phone, setPhone] = useState('');
+  const options = useAuthOptions();
+  if (options === null) {
+    return (
+      <AuthShell title="Quên mật khẩu" subtitle="Đang tải…">
+        <p className="text-base text-slate-500" role="status">
+          Đang tải…
+        </p>
+      </AuthShell>
+    );
+  }
+  if (!options.emailCodeSignIn) return <ResetUnavailable />;
+  return <ResetByEmailCode />;
+}
+
+/** Chưa có nhà cung cấp email (Business Demo): không gửi được mã khôi phục. */
+function ResetUnavailable() {
+  return (
+    <AuthShell
+      title="Quên mật khẩu"
+      subtitle="Khôi phục mật khẩu qua email chưa áp dụng trong bản Demo."
+      footer={
+        <Link href="/dang-nhap" className="font-semibold text-[#b39264] hover:underline">
+          ← Quay lại đăng nhập
+        </Link>
+      }
+    >
+      <div className="space-y-4 text-base text-slate-700">
+        <Alert tone="info">
+          Nếu bạn quên mật khẩu, vui lòng gọi hotline <a href="tel:02873023456" className="font-semibold underline">028 7302 3456</a> để
+          được hỗ trợ.
+        </Alert>
+        <p>Khi đã đăng nhập, bạn có thể đổi mật khẩu trong mục Tài khoản → Bảo mật (cần mật khẩu hiện tại).</p>
+      </div>
+    </AuthShell>
+  );
+}
+
+function ResetByEmailCode() {
+  const [step, setStep] = useState<Step>('email');
+  const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -26,14 +69,14 @@ export function ForgotPasswordFlow() {
 
   async function send(event?: React.FormEvent) {
     event?.preventDefault();
-    const phoneProblem = validatePhone(phone);
-    setErrors({ phone: phoneProblem });
-    if (phoneProblem) return;
-    const setBusy = step === 'phone' ? setPending : setResending;
+    const emailProblem = validateEmail(email);
+    setErrors({ email: emailProblem });
+    if (emailProblem) return;
+    const setBusy = step === 'email' ? setPending : setResending;
     setBusy(true);
     setFormError(null);
     try {
-      const issued = await phoneAuthApi.sendOtp(phone.trim(), 'RESET_PASSWORD');
+      const issued = await emailAuthApi.sendOtp(email.trim(), 'RESET_PASSWORD');
       setCooldown(issued.resendAfterSeconds);
       setRestartKey((key) => key + 1);
       setStep('reset');
@@ -63,7 +106,7 @@ export function ForgotPasswordFlow() {
     setPending(true);
     setFormError(null);
     try {
-      await phoneAuthApi.resetPassword(phone.trim(), code, password, confirm);
+      await emailAuthApi.resetPassword(email.trim(), code, password, confirm);
       setStep('done');
     } catch (caught) {
       setFormError(caught instanceof ApiError ? caught.message : 'Đã có lỗi xảy ra. Vui lòng thử lại.');
@@ -77,10 +120,10 @@ export function ForgotPasswordFlow() {
     <AuthShell
       title="Quên mật khẩu"
       subtitle={
-        step === 'phone'
-          ? 'Nhập số điện thoại đã đăng ký. Nếu số có tài khoản, bạn sẽ nhận mã OTP qua SMS.'
+        step === 'email'
+          ? 'Nhập email đã đăng ký. Nếu email có tài khoản, bạn sẽ nhận mã 6 chữ số để đặt lại mật khẩu.'
           : step === 'reset'
-            ? 'Nhập mã OTP và đặt mật khẩu mới.'
+            ? 'Nhập mã trong email và đặt mật khẩu mới.'
             : undefined
       }
       footer={
@@ -95,11 +138,22 @@ export function ForgotPasswordFlow() {
         </div>
       ) : null}
 
-      {step === 'phone' ? (
+      {step === 'email' ? (
         <form className="space-y-5" noValidate onSubmit={send}>
-          <PhoneField label="Số điện thoại" value={phone} onChange={(event) => setPhone(event.target.value)} error={errors.phone} required />
+          <TextField
+            label="Email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="ten@gmail.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            error={errors.email}
+            maxLength={254}
+            required
+          />
           <SubmitButton pending={pending} pendingLabel="Đang gửi mã…">
-            Gửi mã OTP
+            Gửi mã đặt lại mật khẩu
           </SubmitButton>
         </form>
       ) : null}
@@ -107,9 +161,10 @@ export function ForgotPasswordFlow() {
       {step === 'reset' ? (
         <form className="space-y-5" noValidate onSubmit={reset}>
           <p className="text-base text-slate-600">
-            Mã đã được gửi tới <strong className="text-[#0f172a]">{phone.trim()}</strong> nếu số này có tài khoản.{' '}
-            <button type="button" onClick={() => setStep('phone')} className="font-semibold text-[#b39264] hover:underline">
-              Đổi số
+            Nếu <strong className="break-all text-[#0f172a]">{email.trim()}</strong> có tài khoản, mã 6 chữ số đã được gửi tới
+            email này (hiệu lực 5 phút; hãy xem cả thư mục Spam).{' '}
+            <button type="button" onClick={() => setStep('email')} className="min-h-[44px] font-semibold text-[#b39264] hover:underline">
+              Đổi email
             </button>
           </p>
           <OtpInput value={code} onChange={setCode} error={errors.code} />
@@ -127,7 +182,9 @@ export function ForgotPasswordFlow() {
 
       {step === 'done' ? (
         <div className="space-y-6">
-          <Alert tone="success">Đã đặt mật khẩu mới. Mọi thiết bị đã bị đăng xuất để bảo vệ tài khoản.</Alert>
+          <Alert tone="success">
+            Đã đặt mật khẩu mới. Mọi thiết bị đã bị đăng xuất để bảo vệ tài khoản. Chúng tôi đã gửi email thông báo việc đổi mật khẩu.
+          </Alert>
           <Link
             href="/dang-nhap"
             className="flex min-h-[48px] w-full items-center justify-center rounded-lg bg-[#0d1927] px-6 text-base font-semibold text-white hover:bg-[#142232]"

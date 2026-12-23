@@ -30,10 +30,36 @@ export function validateFullName(value: string): string | null {
   return trimmed.length > 100 ? 'Họ tên tối đa 100 ký tự.' : null;
 }
 
+// Dựng bằng RegExp vì tsconfig nhắm ES5 (literal cờ u bị từ chối); mọi trình duyệt hiện hành đều hỗ trợ.
+const PERSON_NAME_PATTERN = new RegExp("^[\\p{L}\\p{M}][\\p{L}\\p{M} .'-]*$", 'u');
+
+/** Họ tên khi đăng ký: như backend, chỉ gồm chữ cái (có dấu), khoảng trắng, dấu chấm, nháy, gạch nối. */
+export function validatePersonName(value: string): string | null {
+  const basic = validateFullName(value);
+  if (basic) return basic;
+  return PERSON_NAME_PATTERN.test(value.trim()) ? null : 'Họ tên chỉ gồm chữ cái và khoảng trắng (không chứa số hay ký tự đặc biệt).';
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function validateEmail(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return 'Vui lòng nhập email.';
+  return EMAIL_PATTERN.test(trimmed) && trimmed.length <= 254 ? null : 'Email không hợp lệ (ví dụ ten@gmail.com).';
+}
+
+/** Ô đăng nhập nhận email hoặc số điện thoại. */
+export function validateIdentifier(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return 'Vui lòng nhập email hoặc số điện thoại.';
+  if (trimmed.includes('@')) return validateEmail(trimmed);
+  return isValidVietnamesePhone(trimmed) ? null : 'Nhập email hoặc số di động Việt Nam hợp lệ.';
+}
+
 export function validateOptionalEmail(value: string): string | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) && trimmed.length <= 254 ? null : 'Email không hợp lệ.';
+  return EMAIL_PATTERN.test(trimmed) && trimmed.length <= 254 ? null : 'Email không hợp lệ.';
 }
 
 /** Độ mạnh mật khẩu gợi ý (0–4), chỉ để hiển thị. */

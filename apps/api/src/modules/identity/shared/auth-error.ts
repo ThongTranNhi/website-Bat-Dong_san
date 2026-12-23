@@ -16,8 +16,19 @@ export const AUTH_ERROR_CODES = {
   OTP_RESEND_TOO_SOON: HttpStatus.TOO_MANY_REQUESTS,
   OTP_RATE_LIMITED: HttpStatus.TOO_MANY_REQUESTS,
   OTP_DELIVERY_UNAVAILABLE: HttpStatus.SERVICE_UNAVAILABLE,
+  EMAIL_DELIVERY_UNAVAILABLE: HttpStatus.SERVICE_UNAVAILABLE,
+  EMAIL_DELIVERY_FAILED: HttpStatus.SERVICE_UNAVAILABLE,
+  EMAIL_QUOTA_EXCEEDED: HttpStatus.SERVICE_UNAVAILABLE,
+  AUTH_ACCOUNT_EXISTS: HttpStatus.CONFLICT,
+  PROFILE_EMAIL_NOT_SET: HttpStatus.BAD_REQUEST,
+  PROFILE_EMAIL_ALREADY_VERIFIED: HttpStatus.CONFLICT,
   PROFILE_EMAIL_TAKEN: HttpStatus.CONFLICT,
   PROFILE_EMAIL_REQUIRED: HttpStatus.BAD_REQUEST,
+  PROFILE_EMAIL_CHANGE_NEEDS_CODE: HttpStatus.BAD_REQUEST,
+  DEMO_MODE_DISABLED: HttpStatus.NOT_FOUND,
+  DEMO_VERIFICATION_REQUIRED: HttpStatus.FORBIDDEN,
+  ADMIN_USER_NOT_FOUND: HttpStatus.NOT_FOUND,
+  ADMIN_USER_STATUS_CONFLICT: HttpStatus.CONFLICT,
 } as const;
 
 export type AuthErrorCode = keyof typeof AUTH_ERROR_CODES;
@@ -40,10 +51,21 @@ const PUBLIC_MESSAGES: Record<AuthErrorCode, string> = {
   AUTH_CURRENT_PASSWORD_INVALID: 'Current password is incorrect',
   OTP_INVALID: 'The code is invalid or has expired',
   OTP_RESEND_TOO_SOON: 'Please wait before requesting another code',
-  OTP_RATE_LIMITED: 'Too many codes requested for this phone number, try again later',
+  OTP_RATE_LIMITED: 'Too many codes requested, try again later',
   OTP_DELIVERY_UNAVAILABLE: 'SMS delivery is not available',
+  EMAIL_DELIVERY_UNAVAILABLE: 'Email delivery is not available',
+  EMAIL_DELIVERY_FAILED: 'The email could not be sent, please try again later',
+  EMAIL_QUOTA_EXCEEDED: 'Email sending is temporarily paused, please try again later',
+  AUTH_ACCOUNT_EXISTS: 'An account already uses this email address or phone number',
+  PROFILE_EMAIL_NOT_SET: 'The account has no email address',
+  PROFILE_EMAIL_ALREADY_VERIFIED: 'The email address is already verified',
   PROFILE_EMAIL_TAKEN: 'This email address cannot be used',
-  PROFILE_EMAIL_REQUIRED: 'An account without a phone number must keep an email address',
+  PROFILE_EMAIL_REQUIRED: 'An account without a verified phone number must keep its email address',
+  PROFILE_EMAIL_CHANGE_NEEDS_CODE: 'A new email address must be confirmed with a code sent to it',
+  DEMO_MODE_DISABLED: 'Not found',
+  DEMO_VERIFICATION_REQUIRED: 'Complete the account verification steps before posting listings',
+  ADMIN_USER_NOT_FOUND: 'User not found',
+  ADMIN_USER_STATUS_CONFLICT: 'The account is not in a state that allows this action',
 };
 
 /** Lỗi xác thực/phân quyền có mã ổn định để frontend xử lý. `details` chỉ chứa chuỗi an toàn (ví dụ "retryAfterSeconds=42"). */

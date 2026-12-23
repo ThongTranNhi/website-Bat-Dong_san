@@ -152,9 +152,13 @@ describe('Identity/Phone + Me (e2e)', () => {
       expect(profile.status).toBe(200);
       expect(await profile.json()).toMatchObject({ phone: '0901 000 020', displayName: 'Nguyễn Văn A' });
 
-      const patched = await request('PATCH', '/me/profile', { fullName: 'Trần Thị B', email: 'b@example.test' }, bearer(token));
+      const patched = await request('PATCH', '/me/profile', { fullName: 'Trần Thị B' }, bearer(token));
       expect(patched.status).toBe(200);
-      expect(await patched.json()).toMatchObject({ displayName: 'Trần Thị B', email: 'b@example.test' });
+      expect(await patched.json()).toMatchObject({ displayName: 'Trần Thị B', email: null });
+      // Email mới phải qua mã gửi tới email đó (POST /me/email/change/*).
+      const direct = await request('PATCH', '/me/profile', { email: 'b@example.test' }, bearer(token));
+      expect(direct.status).toBe(400);
+      expect(await direct.json()).toMatchObject({ code: 'PROFILE_EMAIL_CHANGE_NEEDS_CODE' });
       expect((await request('PATCH', '/me/profile', { role: 'ADMIN' }, bearer(token))).status).toBe(400);
 
       const wrongCurrent = await post(

@@ -66,6 +66,14 @@ model User {
   passwordHash     String     @map("password_hash") @db.Text
   status           UserStatus @default(PENDING_VERIFICATION)
   emailVerifiedAt  DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  /// Business Demo: tài khoản tạo qua đăng ký không OTP (DEMO_MODE). Được ACTIVE dù email / số chưa xác minh thật
+  /// (users_verified_when_active_chk); không phải bằng chứng sở hữu email hay số điện thoại.
+  demoRegisteredAt       DateTime? @map("demo_registered_at") @db.Timestamptz(3)
+  /// Business Demo: đã hoàn thành quy trình MINH HỌA xác minh email. Không thay cho emailVerifiedAt, không dùng để
+  /// khôi phục mật khẩu hay đăng nhập bằng mã.
+  demoEmailVerifiedAt    DateTime? @map("demo_email_verified_at") @db.Timestamptz(3)
+  /// Business Demo: đã hoàn thành quy trình MINH HỌA xác minh CCCD. Không lưu bất kỳ dữ liệu giấy tờ nào.
+  demoIdentityVerifiedAt DateTime? @map("demo_identity_verified_at") @db.Timestamptz(3)
   lastLoginAt      DateTime?  @map("last_login_at") @db.Timestamptz(3)
   createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -225,6 +233,7 @@ enum OtpPurpose {
   LOGIN
   RESET_PASSWORD
   CHANGE_PHONE
+  VERIFY_EMAIL
 
   @@map("otp_purpose")
 }
@@ -234,8 +243,10 @@ enum OtpPurpose {
 model OtpChallenge {
   id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   purpose       OtpPurpose
-  /// Số nhận mã, dạng E.164.
-  phone         String     @db.VarChar(16)
+  /// Số nhận mã, dạng E.164. Mỗi mã có đúng một đích: phone HOẶC email (check constraint).
+  phone         String?    @db.VarChar(16)
+  /// Email nhận mã, đã chuẩn hóa chữ thường.
+  email         String?    @db.VarChar(254)
   userId        String?    @map("user_id") @db.Uuid
   codeHash      String     @map("code_hash") @db.Char(64)
   expiresAt     DateTime   @map("expires_at") @db.Timestamptz(3)
@@ -250,8 +261,31 @@ model OtpChallenge {
   user User? @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "otp_challenges_user_id_fkey")
 
   @@index([phone, createdAt], map: "otp_challenges_phone_created_at_idx")
+  @@index([email, createdAt], map: "otp_challenges_email_created_at_idx")
+  @@index([ipAddress, createdAt], map: "otp_challenges_ip_address_created_at_idx")
   @@index([userId], map: "otp_challenges_user_id_idx")
   @@map("otp_challenges")
+}
+
+/// Kết quả gửi một email, để giữ trong hạn mức của nhà cung cấp (Resend). Không lưu người nhận hay nội dung.
+model EmailDelivery {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Loại email, ví dụ OTP_REGISTER, PASSWORD_CHANGED.
+  type              String              @db.VarChar(40)
+  status            EmailDeliveryStatus
+  providerMessageId String?             @map("provider_message_id") @db.VarChar(100)
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt], map: "email_deliveries_status_created_at_idx")
+  @@map("email_deliveries")
+}
+
+enum EmailDeliveryStatus {
+  SENT
+  FAILED
+  SKIPPED_QUOTA
+
+  @@map("email_delivery_status")
 }
 
 // ---------------------------------------------------------------------------
