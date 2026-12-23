@@ -8,6 +8,8 @@ const $=(selector,scope=document)=>scope.querySelector(selector);
 const LEAD_API_BASE = window.ASTERIA_API_BASE
   || (['127.0.0.1', 'localhost'].includes(location.hostname) ? 'http://127.0.0.1:4000/api/v1' : '/api/v1');
 const LEAD_CONSENT_VERSION = '2026-12';
+// Hotline trong thông báo lỗi: số từ phần Cài đặt (site-settings.js), không có thì dùng số tĩnh.
+const currentHotline = () => (typeof window.asteriaHotline === 'function' ? window.asteriaHotline() : '028 7302 3456');
 
 /**
  * Gửi một yêu cầu tư vấn. Trả { ok: true } hoặc { ok: false, message } để hiển thị cho khách.
@@ -29,11 +31,11 @@ async function submitLead(form, payload) {
       }),
     });
     if (response.status === 202) return { ok: true };
-    if (response.status === 429) return { ok: false, message: 'Quý khách đã gửi nhiều yêu cầu. Vui lòng thử lại sau ít phút hoặc gọi hotline 028 7302 3456.' };
+    if (response.status === 429) return { ok: false, message: 'Quý khách đã gửi nhiều yêu cầu. Vui lòng thử lại sau ít phút hoặc gọi hotline ' + currentHotline() + '.' };
     if (response.status === 400) return { ok: false, message: 'Vui lòng kiểm tra lại họ tên, số điện thoại Việt Nam và ô đồng ý chính sách.' };
-    return { ok: false, message: 'Hệ thống đang bận. Vui lòng thử lại hoặc gọi hotline 028 7302 3456.' };
+    return { ok: false, message: 'Hệ thống đang bận. Vui lòng thử lại hoặc gọi hotline ' + currentHotline() + '.' };
   } catch {
-    return { ok: false, message: 'Không kết nối được máy chủ. Vui lòng thử lại hoặc gọi hotline 028 7302 3456.' };
+    return { ok: false, message: 'Không kết nối được máy chủ. Vui lòng thử lại hoặc gọi hotline ' + currentHotline() + '.' };
   } finally {
     if (button) button.disabled = false;
   }
