@@ -2,9 +2,25 @@
 
 Lịch sử thay đổi của dự án, lập từ lịch sử Git. Định dạng theo [Keep a Changelog](https://keepachangelog.com/); dự án chưa gắn số phiên bản phát hành, nên các mục được nhóm theo nhánh và ngày.
 
-## [Chưa phát hành] — nhánh `chore/deployment` (2026-12-24)
+## [Chưa phát hành] — nhánh `chore/deployment`: chuyển sang Vercel + Render (2026-12-24)
 
-Tách từ `feature/crm-pipeline`. Chưa triển khai: cấu hình VPS, Cloudflare Tunnel và deploy production chờ chủ dự án duyệt.
+Chủ dự án chốt kiến trúc triển khai: Website và Admin trên Vercel, API NestJS trên Render Free, Supabase Free cho PostgreSQL và Storage; VPS không dùng cho Asteria. Chưa tạo project / service thật, chưa deploy.
+
+### Thêm
+- `render.yaml` (Blueprint): service `asteria-api` gói Free, vùng Singapore, build bằng pnpm 9.0.0 chỉ cho API, start `node apps/api/dist/main.js`, health `/api/v1/health/live`, `autoDeployTrigger: checksPass`, `buildFilter`; secret khai báo `sync: false`. Không chạy migration khi build / khởi động.
+- `apps/web/vercel.json` + `scripts/embed-static-site.mjs`: nhúng website tĩnh `dist/` vào project Next lúc build (không đổi nội dung, dừng nếu trùng tên khác nội dung); `/` → `index.html`; `/admin/*` → project Admin (`ADMIN_ORIGIN`) để dùng chung domain và phiên đăng nhập; header bảo mật trong `next.config.mjs`.
+- `apps/admin/vercel.json`: SPA dưới `/admin/`, `X-Frame-Options: DENY`, `noindex`, asset cache lâu.
+- Middleware `apps/web`: chuyển `/api/v1/*` tới Render kèm IP khách và `PROXY_SHARED_SECRET`; API chỉ tin IP khi bí mật khớp (giới hạn tần suất theo từng khách thay vì theo IP máy chủ Vercel). Đường dẫn tải ảnh đi qua rewrite thường (middleware Vercel giới hạn body 4.5 MB).
+- API: đọc cổng từ `PORT` khi không có `API_PORT`; `Cache-Control: no-store` mặc định; tắt `X-Powered-By`; `sharp` một luồng, không cache (512 MB RAM).
+- Web: ảnh lớn được thu nhỏ trên trình duyệt (cạnh dài 2560 px, ~3.5 MB) trước khi tải lên.
+- GitHub Actions: CI tách job API (unit, e2e) / web (build như Vercel) / admin / website / audit / gitleaks; `codeql.yml` (SAST); `smoke.yml` + `tools/smoke-test.mjs` sau mỗi deployment Vercel; `keep-warm.yml` (mặc định tắt).
+
+### Gỡ bỏ
+- Cấu hình VPS: Dockerfile, `docker-compose.yml`, Nginx, Cloudflare Tunnel, `deploy.sh`, `rollback.sh`, `.dockerignore` (còn trong lịch sử Git, commit `70fa893`). `backup.sh` / `restore.sh` giữ lại, chạy từ máy chủ dự án.
+
+## [Chưa phát hành] — nhánh `chore/deployment` (2026-12-24, phương án VPS — đã thay thế)
+
+Tách từ `feature/crm-pipeline`. Phương án Cloudflare Tunnel + VPS bên dưới đã được thay bằng Vercel + Render (mục trên); các bản sửa bảo mật dependency vẫn giữ nguyên.
 
 ### Thêm
 - Docker: `api.Dockerfile` (target `runtime` và `migrate`), `web.Dockerfile` (Next.js standalone), `edge.Dockerfile` (Nginx không root phục vụ `dist/` và admin); `.dockerignore` loại `.env`, chứng chỉ, khóa, bản sao lưu.

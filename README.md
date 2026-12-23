@@ -124,15 +124,15 @@ Bảng dưới không dùng tỷ lệ phần trăm. Trạng thái dựa trên co
 | Đăng tin & kiểm duyệt | **In Progress** | Backend, giao diện thành viên (`apps/web`) và giao diện kiểm duyệt (`apps/admin`) xong; duyệt / từ chối gửi thông báo cho thành viên và ghi nhật ký kiểm toán |
 | CRM | **In Progress** | Pipeline, phân công, chăm sóc, lịch hẹn, giao dịch, thống kê: code + test xong. Migration `20261224090000_crm_pipeline`, `20261224100000_platform_operations` đã chạy thử trên Supabase trong transaction rồi ROLLBACK (đạt), **chưa áp dụng** — chờ chủ dự án duyệt |
 | `apps/web` (Next.js) | **In Progress** | Trang `/dang-ky`, `/dang-nhap`, `/quen-mat-khau`, `/tai-khoan` (gồm `/tai-khoan/dang-tin`, `/tai-khoan/tin-dang`) gọi API thật qua proxy `/api/v1`; nút Đăng nhập / Đăng ký trên header website `dist/` đã liên kết tới |
-| Docker + Nginx + Cloudflare Tunnel | **In Progress** | Dockerfile nhiều tầng cho api / web / edge (Nginx phục vụ `dist/` + admin), Compose có giới hạn tài nguyên, chạy không root, file hệ thống chỉ đọc; script deploy / rollback / backup / restore. Build image chạy trong CI; chưa triển khai lên VPS |
+| Hosting (Vercel + Render) | **In Progress** | Cấu hình xong và đã chạy thử trên máy (`render.yaml`, `apps/web/vercel.json`, `apps/admin/vercel.json`): build như Render, API chạy với `PORT` của Render, website tĩnh nhúng vào project Vercel, proxy `/api/v1` và `/admin` cùng domain. Chưa tạo project / service thật |
 | `apps/admin` (React + Vite) | **In Progress** | 15 trang quản trị gọi API thật; lint + typecheck + build đạt |
 | Media storage | **Completed** | Supabase Storage, bucket riêng tư `listing-media` (chỉ WebP, ≤ 10 MB), ảnh đọc qua URL ký có hạn; `local` chỉ khi khai báo rõ cho phát triển |
 | Content API (tin tức) | **In Progress** | `content/articles`: bài viết nháp → xuất bản → lưu trữ; trang tin tức `dist/news.html` hiển thị bài đã xuất bản |
 | Organization, Brokerage (nhân sự, hoa hồng, giao dịch) | **Planned** | Module còn trống |
-| CI (GitHub Actions) | **In Progress** | `.github/workflows/ci.yml`: quét secret (gitleaks), lint, typecheck, test, build, `pnpm audit` (chặn mức high), build Docker + `nginx -t`. Không có bước deploy tự động |
-| Triển khai production, sao lưu, giám sát | **Planned** | Script sẵn sàng (`infrastructure/scripts`); chờ duyệt cấu hình VPS, Cloudflare Tunnel và xoay vòng credential |
+| CI/CD (GitHub Actions) | **In Progress** | `ci.yml`: gitleaks, `pnpm audit` (chặn mức high), API lint / typecheck / unit / e2e / build, web build như Vercel, admin, website; `codeql.yml` (SAST); `smoke.yml` (sau mỗi deployment Vercel); `keep-warm.yml` (mặc định tắt). Deploy do Vercel / Render tự làm từ Git |
+| Triển khai production, sao lưu, giám sát | **Planned** | Chờ duyệt: tạo project Vercel / service Render, xoay vòng credential, áp dụng migration. Sao lưu: `infrastructure/scripts/backup.sh` (chạy từ máy chủ dự án) |
 
-> **Chưa triển khai production.** Còn lại trước khi triển khai: xoay vòng mật khẩu database và `SUPABASE_SECRET_KEY` đã từng bị lộ; áp dụng 2 migration CRM / vận hành (sau sao lưu); cấu hình VPS và Cloudflare Tunnel; tắt hoặc giới hạn Data API của Supabase; Content-Security-Policy; nhà cung cấp SMS và email thật (Business Demo không cần). Chi tiết: [`.github/SECURITY.md`](.github/SECURITY.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+> **Chưa triển khai production.** Còn lại trước khi triển khai: xoay vòng mật khẩu database và `SUPABASE_SECRET_KEY` đã từng bị lộ; áp dụng 2 migration CRM / vận hành (sau sao lưu); tạo project Vercel và service Render; tắt hoặc giới hạn Data API của Supabase; Content-Security-Policy; nhà cung cấp SMS và email thật (Business Demo không cần). Chi tiết: [`.github/SECURITY.md`](.github/SECURITY.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 Trạng thái từng module backend được đọc tự động từ thư mục mã nguồn: [`docs/architecture/system-architecture.svg`](docs/architecture/system-architecture.svg).
 
@@ -158,10 +158,10 @@ Phiên bản lấy từ `package.json` của từng ứng dụng.
 | Ngôn ngữ | TypeScript ^6.0 (API), ^5.4 (web, admin) | Completed |
 | Testing | Vitest ^4.1 (unit, e2e, contract, integration) | Completed |
 | Lint / format | oxlint ^1.58 (type-aware), Prettier ^3.4 | Completed |
-| Infrastructure | Docker (Node 20 Alpine), Nginx Alpine, PostgreSQL 16, Redis 7 | In Progress |
-| CI/CD | GitHub Actions | Planned |
+| Hosting | Vercel (Website `apps/web` + `dist/`, Admin `apps/admin`), Render Free (API, Node 22.14), Supabase Free (PostgreSQL 17 + Storage) | In Progress |
+| CI/CD | GitHub Actions (CI, CodeQL, smoke test); Vercel và Render auto deploy | In Progress |
 
-> Máy phát triển hiện dùng Node.js 22; các Dockerfile đang dùng `node:20-alpine`. Cần thống nhất phiên bản trước khi triển khai.
+> Node.js 22 ở mọi nơi: máy phát triển và CI 22.14.0, Render `NODE_VERSION=22.14.0`, Vercel `engines.node: 22.x`.
 
 ---
 
@@ -175,11 +175,11 @@ Phiên bản lấy từ `package.json` của từng ứng dụng.
 |---|---|---|---|
 | Public Website (`dist/`) | Hiển thị tin, dự án, trang quận; nhận form tư vấn | `fetch` tới `/api/v1` (timeout 10 giây; API lỗi hoặc chậm thì giữ dữ liệu tĩnh, API trả lời thì chỉ hiện dữ liệu API) | Completed |
 | Member Dashboard (`apps/web`) | Đăng ký, đăng nhập, hồ sơ, bảo mật, đăng và quản lý tin | Gọi `/api/v1/auth`, `/api/v1/auth/phone`, `/api/v1/me`, `/api/v1/me/listings`, `/api/v1/geocoding`; bản đồ Leaflet + ô bản đồ OpenStreetMap | In Progress |
-| Admin Dashboard (`apps/admin`) | Duyệt tin, CRM, nhân sự, hoa hồng | Sẽ gọi `/api/v1/moderation`, `/api/v1/crm` | Planned |
+| Admin Dashboard (`apps/admin`) | Duyệt tin, CRM, lịch hẹn, giao dịch, nội dung, báo cáo vi phạm, thông báo, cài đặt, nhân sự | Gọi `/api/v1` cùng domain (phục vụ dưới `/admin/` qua project Website) | In Progress |
 | Backend API (`apps/api`) | Quyền hạn, trạng thái tin, kiểm duyệt, lọc dữ liệu riêng tư | REST `/api/v1`; Prisma tới PostgreSQL | Completed / In Progress |
 | Database | Lưu trữ toàn bộ dữ liệu nghiệp vụ | PostgreSQL (Supabase), SSL + CA riêng | Completed |
 | Media Storage | Lưu ảnh tin đăng | Supabase Storage (bucket riêng tư), đọc qua URL ký 1 giờ; ảnh công khai đi qua `GET /api/v1/media/:id` (302) | In Progress |
-| Infrastructure | Reverse proxy, container | Nginx → web / api (cấu hình trong `infrastructure/`) | In Progress |
+| Hosting | Phục vụ giao diện, chuyển tiếp API | Vercel (Website + Admin, proxy `/api/v1` → Render kèm IP khách), Render Free (API) | In Progress |
 
 Sơ đồ chi tiết:
 - [Xác thực & phân quyền](docs/architecture/authentication-flow.svg)
@@ -214,16 +214,16 @@ Sơ đồ chi tiết:
 │   │   │   └── scripts/      Script nạp dữ liệu website (seed)
 │   │   └── test/             Test e2e, contract, integration
 │   ├── web/                  Next.js (khung)
-│   └── admin/                React + Vite (chưa có mã nguồn)
+│   └── admin/                React + Vite (Admin Dashboard, phục vụ dưới /admin/)
 ├── dist/                     Website tĩnh đang chạy
 ├── docs/
 │   ├── architecture/         9 sơ đồ SVG + index.html
 │   └── assets/               Banner README
 ├── infrastructure/
-│   ├── docker/               Dockerfile và docker-compose.yml
-│   └── nginx/                nginx.conf
+│   └── scripts/              backup.sh, restore.sh (sao lưu / khôi phục Supabase)
 ├── packages/                 api-client, config, contracts, ui, utils
-├── tools/                    preview-server.mjs, architecture-docs.mjs
+├── tools/                    preview-server.mjs, architecture-docs.mjs, smoke-test.mjs
+├── render.yaml               Blueprint Render (API)
 ├── package.json · pnpm-workspace.yaml · pnpm-lock.yaml · turbo.json
 └── README.md · LICENSE
 ```
@@ -276,7 +276,7 @@ Bảo vệ dữ liệu ở tầng database: backend chỉ kết nối Postgres t
 | Authentication | `Authorization: Bearer <access token>` (JWT, mặc định 15 phút); refresh token trong cookie HttpOnly, `SameSite=Lax`, `Path=/api/v1/auth` |
 | Authorization | `@Public()` cho route công khai; `@Roles(...)` theo role; `@RequirePermissions(...)` theo quyền của role |
 | Request ID | Header `x-request-id` (nhận từ client nếu hợp lệ, luôn trả về trong phản hồi) |
-| Swagger | `/api/docs` khi `SWAGGER_ENABLED=true`; mặc định bật ở development, tắt ở production; Nginx chặn đường dẫn này |
+| Swagger | `/api/docs` khi `SWAGGER_ENABLED=true`; mặc định bật ở development, tắt ở production; không được chuyển tiếp qua domain Website (chỉ `/api/v1/*`) |
 | Danh sách đầy đủ | 110 endpoint, sinh từ controller: [`docs/architecture/api-endpoints.svg`](docs/architecture/api-endpoints.svg) |
 
 **Nhóm API**
@@ -368,8 +368,9 @@ pnpm install
 | `NOMINATIM_URL` / `GEOCODING_USER_AGENT` | Không | `https://nominatim.openstreetmap.org` / tên ứng dụng chung | Nên đặt User-Agent nhận diện ứng dụng theo chính sách Nominatim |
 | `CORS_ORIGINS` | Không | `http://localhost:3000,http://localhost:5173` khi development | Danh sách origin, phân cách bằng dấu phẩy; thêm `http://127.0.0.1:4173` để website tĩnh gọi được API |
 | `SWAGGER_ENABLED` | Không | bật khi không phải production | |
-| `TRUST_PROXY` | Không | `false` | Bật khi API chạy sau Nginx (bắt buộc ở production để giới hạn OTP theo IP dùng IP thật; khi tắt, request từ proxy cùng máy không bị tính giới hạn IP) |
-| `API_PORT` | Không | `4000` | |
+| `TRUST_PROXY` | Không | `false` | Bật khi API chạy sau proxy (Render: `true`). Chỉ tin địa chỉ loopback / mạng riêng trong `X-Forwarded-For` |
+| `PROXY_SHARED_SECRET` | Không | | ≥ 32 byte ngẫu nhiên, giống biến cùng tên của project Vercel `apps/web`. Middleware của Website gửi kèm IP khách; API chỉ dùng IP đó khi bí mật khớp (không có thì mọi khách qua Vercel dùng chung giới hạn tần suất) |
+| `API_PORT` | Không | `PORT` hoặc `4000` | Render cấp cổng qua `PORT`; `API_PORT` đặt rõ thì được ưu tiên |
 | `NODE_ENV` | Không | `development` | |
 
 > `apps/api/.env.example` hiện chưa khớp với danh sách trên (còn tên biến cũ như `JWT_SECRET`). Hãy làm theo bảng này.
@@ -434,7 +435,7 @@ Chạy trong `apps/api`:
 | Type checking | `pnpm run typecheck` | Completed |
 | Unit test | `pnpm run test:unit` (các `*.spec.ts` cạnh mã nguồn) | Completed |
 | E2E / contract test | `pnpm run test:e2e` (HTTP thật qua NestJS, port giả lập database; contract test chạy JS của website trong sandbox để đối chiếu dữ liệu) | Completed |
-| Toàn bộ | `pnpm test` (68 file, 519 test ngày 2026-12-24) | Completed |
+| Toàn bộ | `pnpm test` (69 file, 529 test ngày 2026-12-24: 363 unit + 166 e2e) | Completed |
 | Web (`apps/web`) | `pnpm lint` (ESLint 8 + `eslint-config-next` 15.5), `pnpm typecheck`, `pnpm test` (`node --test`, kiểm tra form), `pnpm build` (Next.js 15.5, React 19) | Completed |
 | Admin (`apps/admin`) | `pnpm lint` (oxlint), `pnpm build` (`tsc` + Vite) | Completed |
 | Kiểm thử trực tiếp trên Supabase | Script ngoài repo chạy với API thật: đăng ký, đăng nhập, mã email, quên mật khẩu, đổi email, chống dò tài khoản, mã dùng một lần dưới tải đồng thời, hạn mức email đồng thời, mất kết nối database (ngày 2026-12-18; email ở chế độ `log`, chưa gửi thật) | In Progress |
@@ -459,7 +460,7 @@ Chính sách đầy đủ và cách báo cáo lỗ hổng: [`.github/SECURITY.md
 | Authorization | Guard toàn cục: AuthGuard → RolesGuard → PermissionsGuard; kiểm tra quyền sở hữu tin ở backend; không cho tự duyệt tin của mình | Giao diện quản lý role |
 | Password hashing | Argon2 (`@node-rs/argon2`); so với hash giả khi email không tồn tại để chống dò tài khoản | |
 | Input validation | Zod cho body, params, query | |
-| Rate limiting | Theo IP: thông tin đăng nhập 10 lần/phút, refresh 30 lần/phút, form công khai 5 lần/10 phút; IP lấy từ `X-Forwarded-For` chỉ khi `TRUST_PROXY=true` và chỉ tin proxy loopback / mạng riêng; Nginx ghi đè header này | Lưu bộ đếm dùng chung (Redis) khi chạy nhiều instance |
+| Rate limiting | Theo IP: thông tin đăng nhập 10 lần/phút, refresh 30 lần/phút, form công khai 5 lần/10 phút; IP lấy từ `X-Forwarded-For` chỉ khi `TRUST_PROXY=true` và chỉ tin proxy loopback / mạng riêng; qua Vercel, IP khách do middleware gửi kèm `PROXY_SHARED_SECRET` (API chỉ tin khi bí mật khớp) | Lưu bộ đếm dùng chung (Redis) khi chạy nhiều instance |
 | Secret management | Secret chỉ ở `.env` (bị `.gitignore` chặn); kiểm tra độ dài khóa JWT khi khởi động | GitHub Secrets / secret manager khi có CI/CD |
 | Đăng ký, đổi email | Kích hoạt cần cả mã (email hoặc SMS) và mật khẩu đang chờ xác minh; đăng ký bằng email không bao giờ đánh dấu số điện thoại đã xác minh; email nằm chưa xác minh ở tài khoản khác chỉ được chuyển khi người đăng ký nhập đúng mã gửi tới email đó; số điện thoại không bao giờ bị gỡ khỏi tài khoản khác qua luồng email; đổi email cần mật khẩu + mã gửi tới email mới, email cũ nhận thông báo | |
 | Email (Resend) | Khóa API chỉ ở biến môi trường, không ghi log; log chỉ có loại email và mã lỗi, không có địa chỉ người nhận hay mã OTP; email không chứa mật khẩu hay CCCD; dữ liệu động trong template được escape; hạn mức ngày/tháng chặn chi phí, giữ chỗ nguyên tử (khóa advisory trong database) nên gửi đồng thời không vượt; mã LOGIN / RESET_PASSWORD gửi nền để thời gian phản hồi và lỗi nhà cung cấp không lộ email có tài khoản; kiểm tra domain gửi khi khởi động | Webhook trả về (bounce / complaint) |
@@ -469,7 +470,7 @@ Chính sách đầy đủ và cách báo cáo lỗ hổng: [`.github/SECURITY.md
 | File upload security | Ảnh tin đăng: giới hạn 10 MB/1 tệp, nhận diện định dạng từ nội dung (JPG/PNG/WebP), chặn ảnh quá lớn về điểm ảnh, mã hóa lại sang WebP và bỏ toàn bộ metadata (EXIF/GPS), key lưu trữ do server sinh, bucket riêng tư | Quét mã độc tệp tải lên |
 | Audit logging | 18 loại sự kiện bảo mật (đăng ký, đăng nhập thành công / thất bại / bị khóa, OTP, dùng lại refresh token, đăng xuất, đổi / đặt lại mật khẩu, đổi số điện thoại…) ghi dạng JSON qua logger ứng dụng | Nhật ký kiểm toán lưu bất biến trong database (module `platform/audit-logs`) |
 | Database protection | RLS bật trên 26/26 bảng (gồm `_prisma_migrations`, `email_deliveries`); thu hồi mọi quyền của `anon`, `authenticated`, `service_role` (kiểm tra lại qua Data API ngày 2026-12-18); SSL có xác minh CA; lỗi Prisma không lộ ra phản hồi; mất kết nối database trả 503 `SERVICE_UNAVAILABLE` | Tắt hoặc giới hạn Data API trong Dashboard; sao lưu định kỳ và thử khôi phục |
-| Transport & headers | CORS theo danh sách origin; Swagger tắt ở production | HTTPS ở Nginx, security headers (CSP, HSTS) |
+| Transport & headers | HTTPS do Vercel / Render; CORS theo danh sách origin (Website, Admin, API cùng domain nên trình duyệt không cần CORS); Swagger tắt ở production; HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`; API không gửi `X-Powered-By`, mặc định `Cache-Control: no-store` | Content-Security-Policy |
 
 ---
 
@@ -495,35 +496,37 @@ Chi tiết: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
   <img src="docs/architecture/deployment-architecture.svg" alt="Kiến trúc triển khai" width="100%">
 </p>
 
-Kiến trúc cố định: **Cloudflare (gói Free) → Cloudflare Tunnel → VPS hiện có (Docker Compose) → Supabase (gói Free)**. VPS không mở cổng 80/443 ra Internet; `cloudflared` kết nối ra ngoài tới Cloudflare.
+Kiến trúc: **Vercel (Website + Admin) → Render Free (API NestJS) → Supabase Free (PostgreSQL + Storage)**, CI bằng GitHub Actions, deploy tự động từ Git. Không dùng VPS.
 
 ```
-Trình duyệt ─HTTPS─▶ Cloudflare ─Tunnel─▶ cloudflared ─▶ edge (Nginx :8080)
-                                                         ├─ /            → dist/ (website tĩnh), còn lại → web:3000 (Next.js)
-                                                         ├─ /admin/      → admin (SPA tĩnh)
-                                                         └─ /api/        → api:4000 (NestJS) ─SSL verify-full─▶ Supabase Postgres + Storage
+Trình duyệt ─HTTPS─▶ Vercel · project web (apps/web, một domain)
+                     ├─ /             → dist/ (website tĩnh, chép vào public/ lúc build)
+                     ├─ /dang-nhap, /tai-khoan… → Next.js 15
+                     ├─ /admin/*      → Vercel · project admin (apps/admin, SPA)
+                     └─ /api/v1/*     → Render Free · API NestJS ─SSL─▶ Supabase PostgreSQL + Storage
 ```
 
 | Hạng mục | Hiện trạng | Trạng thái |
 |---|---|---|
-| Docker | `infrastructure/docker/`: `api.Dockerfile` (target `runtime` và `migrate`), `web.Dockerfile` (Next standalone), `edge.Dockerfile` (Nginx không root + `dist/` + admin). Image không chứa `.env`, chứng chỉ hay secret (CI kiểm tra) | In Progress |
-| Compose | `docker-compose.yml`: `api`, `web`, `edge` (chỉ `127.0.0.1:8080`), `cloudflared`, `migrate` (profile riêng); `read_only`, `cap_drop: ALL`, `no-new-privileges`, giới hạn RAM, xoay vòng log | In Progress |
-| Nginx | Health `/healthz`, chặn dotfile và `/api/docs`, IP thật từ `CF-Connecting-IP`, security headers, log JSON không có query string | In Progress |
-| Biến môi trường | `infrastructure/env/*.example` (chỉ tên biến); file thật đặt ở `/etc/asteria/` trên VPS, quyền 600, không bao giờ vào Git hay image | In Progress |
-| Health check | `GET /api/v1/health/live`, `/health/ready` (có kiểm tra database); HEALTHCHECK trong image | Completed |
-| Database migration | `docker compose --profile migrate run --rm migrate` (`prisma migrate deploy`), chạy thủ công sau khi sao lưu và được duyệt | Completed |
-| Deploy / Rollback | `infrastructure/scripts/deploy.sh` (gắn tag image theo commit, chờ healthy, tự quay lại bản trước nếu lỗi), `rollback.sh` | In Progress |
-| Backup / Restore | `backup.sh` (`pg_dump` qua SSL verify-full, `chmod 600`, SHA-256, giữ 14 ngày, không bao giờ lên GitHub), `restore.sh` (cần `RESTORE_CONFIRM=yes-restore`, một transaction) | In Progress |
-| GitHub Actions | CI (secret scan, lint, typecheck, test, build, audit, Docker build); không có deploy tự động | In Progress |
-| VPS, Cloudflare Tunnel | Chờ chủ dự án duyệt cấu hình | Planned |
-| Production environment | Chưa triển khai | Planned |
+| Website (Vercel) | Root Directory `apps/web`; `vercel.json`: `node scripts/embed-static-site.mjs && next build` (nhúng `dist/`, dừng nếu trùng tên khác nội dung). Biến: `API_ORIGIN`, `ADMIN_ORIGIN`, `PROXY_SHARED_SECRET` (xem `apps/web/.env.example`) | In Progress |
+| Admin (Vercel) | Root Directory `apps/admin`; `vercel.json`: SPA dưới `/admin/`, `X-Frame-Options: DENY`, `noindex`. Truy cập qua `https://<domain>/admin/` để dùng chung phiên với Website | In Progress |
+| API (Render Free) | `render.yaml`: build bằng pnpm 9.0.0 (`npx`), chỉ cài phần của API; start `node apps/api/dist/main.js`; health `/api/v1/health/live`; `autoDeployTrigger: checksPass`; vùng Singapore. Secret nhập trong Dashboard; CA Supabase là Secret File | In Progress |
+| Giới hạn Render Free | Ngủ sau 15 phút không có request, thức dậy ~1 phút; 0.1 CPU, 512 MB RAM; filesystem tạm; không cron; chặn cổng SMTP. Xử lý: ảnh lưu Supabase Storage, ảnh thu nhỏ trên trình duyệt trước khi tải lên, `sharp` một luồng, tin hết hạn tính lúc truy vấn, `keep-warm.yml` (tùy chọn) | In Progress |
+| IP khách & giới hạn tần suất | Middleware Website gửi IP khách + `PROXY_SHARED_SECRET`; API chỉ tin khi khớp (so sánh thời gian hằng), gọi thẳng Render với header giả không có tác dụng | Completed |
+| Cache | API mặc định `Cache-Control: no-store` (CDN của Vercel không lưu dữ liệu riêng tư); ảnh công khai tự đặt cache | Completed |
+| Health check | `GET /api/v1/health/live` (tiến trình), `/health/ready` (có kiểm tra database) | Completed |
+| Database migration | Không bao giờ chạy khi build / khởi động. Chạy tay: `backup.sh` → `pnpm --filter @real-estate/api exec prisma migrate deploy` từ máy chủ dự án, sau khi được duyệt | Completed |
+| Backup / Restore | `infrastructure/scripts/backup.sh` (`pg_dump` 17 qua SSL verify-full, quyền 600, SHA-256, giữ 14 ngày, ngoài repo), `restore.sh` (cần `RESTORE_CONFIRM=yes-restore`, một transaction) | In Progress |
+| Rollback | Vercel: Instant Rollback về deployment trước. Render: Manual Deploy commit trước / Rollback trong Dashboard. Database: khối "Rollback" ở đầu mỗi `migration.sql` hoặc `restore.sh` | In Progress |
+| Smoke test | `tools/smoke-test.mjs`: trang tĩnh, trang Next, 404, `/api/docs` ẩn, API thức dậy, database, `no-store`, không có trường liên hệ chủ nhà, Admin qua `/admin` | Completed |
+| Preview / Production | Nhánh và PR: Vercel Preview (có Deployment Protection; API dùng chung service Render production). `main`: production | Planned |
 
 ```bash
-# Trên VPS (sau khi được duyệt), từ thư mục mã nguồn:
-sudo install -d -m 700 /etc/asteria                      # đặt api.env, compose.env, supabase-ca.crt (quyền 600)
-infrastructure/scripts/backup.sh                         # sao lưu trước mọi migration
-docker compose -f infrastructure/docker/docker-compose.yml --env-file /etc/asteria/compose.env --profile migrate run --rm migrate
-infrastructure/scripts/deploy.sh                         # build, khởi động, kiểm tra health, tự rollback nếu lỗi
+# Trước mỗi migration (từ gốc repo, máy chủ dự án, cần Docker):
+infrastructure/scripts/backup.sh
+pnpm --filter @real-estate/api exec prisma migrate deploy      # chỉ sau khi được duyệt
+# Sau deploy:
+node tools/smoke-test.mjs https://<domain>
 ```
 
 ---
@@ -549,12 +552,13 @@ Dự án được phát triển với sự hỗ trợ của công cụ AI (Claud
 |---|---|---|
 | 1. Analysis | PRD, mô hình nghiệp vụ Phương án B, kiến trúc Monorepo + Modular Monolith | Completed |
 | 2. Front-end | Website tĩnh 9 trang | Completed |
-| | Member Dashboard (`apps/web`), Admin Dashboard (`apps/admin`) | Planned |
+| | Member Dashboard (`apps/web`), Admin Dashboard (`apps/admin`) | In Progress |
 | 3. Backend | Xác thực, đăng tin, kiểm duyệt, lead; API cho website công khai | In Progress |
 | | Media, content, phân công lead, nhân sự, hoa hồng, thông báo | Planned |
-| 4. Testing | 381 test tự động cho API, 15 test website, kiểm tra bản đồ trên trình duyệt | In Progress |
+| 4. Testing | 529 test tự động cho API (unit + e2e), 20 test web, 17 test website, smoke test sau deploy, kiểm tra bản đồ trên trình duyệt | In Progress |
 | | Integration test với database thật trong CI, E2E trình duyệt, quét bảo mật | Planned |
-| 5. Deploy | Docker, Nginx, VPS, GitHub Actions, sao lưu, giám sát | Planned |
+| 5. Deploy | GitHub Actions (CI, CodeQL, smoke test), cấu hình Vercel + Render, sao lưu / khôi phục | In Progress |
+| | Tạo project / service thật, deploy production, giám sát | Planned |
 
 ---
 

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1382" viewBox="0 0 1500 1382" role="img" aria-label="Cấu trúc thư mục Asteria Property">
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1356" viewBox="0 0 1500 1356" role="img" aria-label="Cấu trúc thư mục Asteria Property">
 <title>Cấu trúc thư mục Asteria Property</title>
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
@@ -114,61 +114,57 @@
 <rect x="24" y="873" width="1452" height="26" fill="#f8fafc"/>
 <path d="M48 872V885h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="64" y="890" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">infrastructure/</text>
-<text x="520" y="890" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Triển khai</text>
+<text x="520" y="890" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Vận hành (deploy: render.yaml, apps/*/vercel.json)</text>
 <path d="M72 898V911h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="88" y="916" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">docker/</text>
-<text x="520" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">docker-compose.yml, api.Dockerfile, edge.Dockerfile, web.Dockerfile</text>
+<text x="88" y="916" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">scripts/</text>
+<text x="520" y="916" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">backup.sh, restore.sh (sao lưu / khôi phục Supabase)</text>
 <rect x="24" y="925" width="1452" height="26" fill="#f8fafc"/>
-<path d="M72 924V937h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="88" y="942" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">nginx/</text>
-<text x="520" y="942" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">nginx.conf (reverse proxy)</text>
-<path d="M48 950V963h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="64" y="968" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">packages/</text>
-<text x="520" y="968" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Thư viện dùng chung</text>
+<path d="M48 924V937h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="64" y="942" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">packages/</text>
+<text x="520" y="942" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Thư viện dùng chung</text>
+<path d="M72 950V963h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="88" y="968" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">api-client/</text>
+<text x="520" y="968" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Typed API client</text>
 <rect x="24" y="977" width="1452" height="26" fill="#f8fafc"/>
 <path d="M72 976V989h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="88" y="994" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">api-client/</text>
-<text x="520" y="994" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Typed API client</text>
+<text x="88" y="994" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">config/</text>
+<text x="520" y="994" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">tsconfig.base.json, cấu hình Tailwind dùng chung</text>
 <path d="M72 1002V1015h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="88" y="1020" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">config/</text>
-<text x="520" y="1020" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">tsconfig.base.json, cấu hình Tailwind dùng chung</text>
+<text x="88" y="1020" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">contracts/</text>
+<text x="520" y="1020" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">DTO, enum, hợp đồng API dùng chung</text>
 <rect x="24" y="1029" width="1452" height="26" fill="#f8fafc"/>
 <path d="M72 1028V1041h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="88" y="1046" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">contracts/</text>
-<text x="520" y="1046" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">DTO, enum, hợp đồng API dùng chung</text>
+<text x="88" y="1046" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">ui/</text>
+<text x="520" y="1046" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Design system dùng chung</text>
 <path d="M72 1054V1067h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="88" y="1072" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">ui/</text>
-<text x="520" y="1072" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Design system dùng chung</text>
+<text x="88" y="1072" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">utils/</text>
+<text x="520" y="1072" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Hàm tiện ích dùng chung</text>
 <rect x="24" y="1081" width="1452" height="26" fill="#f8fafc"/>
-<path d="M72 1080V1093h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="88" y="1098" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">utils/</text>
-<text x="520" y="1098" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Hàm tiện ích dùng chung</text>
-<path d="M48 1106V1119h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="64" y="1124" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">tools/</text>
-<text x="520" y="1124" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Công cụ phát triển</text>
+<path d="M48 1080V1093h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="64" y="1098" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="700" fill="#0f172a">tools/</text>
+<text x="520" y="1098" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Công cụ phát triển</text>
+<path d="M72 1106V1119h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="88" y="1124" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">preview-server.mjs</text>
+<text x="520" y="1124" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Chạy website tĩnh: node tools/preview-server.mjs → http://127.0.0.1:4173</text>
 <rect x="24" y="1133" width="1452" height="26" fill="#f8fafc"/>
 <path d="M72 1132V1145h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="88" y="1150" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">preview-server.mjs</text>
-<text x="520" y="1150" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Chạy website tĩnh: node tools/preview-server.mjs → http://127.0.0.1:4173</text>
-<path d="M72 1158V1171h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="88" y="1176" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">architecture-docs.mjs</text>
-<text x="520" y="1176" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Sinh lại tài liệu trong docs/architecture</text>
+<text x="88" y="1150" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">architecture-docs.mjs</text>
+<text x="520" y="1150" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Sinh lại tài liệu trong docs/architecture</text>
+<path d="M48 1158V1171h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="64" y="1176" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">package.json</text>
+<text x="520" y="1176" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Script chung của monorepo (bắt buộc ở gốc)</text>
 <rect x="24" y="1185" width="1452" height="26" fill="#f8fafc"/>
 <path d="M48 1184V1197h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="64" y="1202" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">package.json</text>
-<text x="520" y="1202" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Script chung của monorepo (bắt buộc ở gốc)</text>
+<text x="64" y="1202" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">pnpm-workspace.yaml</text>
+<text x="520" y="1202" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Khai báo workspace pnpm (bắt buộc ở gốc)</text>
 <path d="M48 1210V1223h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="64" y="1228" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">pnpm-workspace.yaml</text>
-<text x="520" y="1228" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Khai báo workspace pnpm (bắt buộc ở gốc)</text>
+<text x="64" y="1228" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">pnpm-lock.yaml</text>
+<text x="520" y="1228" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Khóa phiên bản thư viện (bắt buộc ở gốc)</text>
 <rect x="24" y="1237" width="1452" height="26" fill="#f8fafc"/>
 <path d="M48 1236V1249h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="64" y="1254" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">pnpm-lock.yaml</text>
-<text x="520" y="1254" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Khóa phiên bản thư viện (bắt buộc ở gốc)</text>
+<text x="64" y="1254" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">turbo.json</text>
+<text x="520" y="1254" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Pipeline build/test của turbo (bắt buộc ở gốc)</text>
 <path d="M48 1262V1275h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="64" y="1280" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">turbo.json</text>
-<text x="520" y="1280" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Pipeline build/test của turbo (bắt buộc ở gốc)</text>
-<rect x="24" y="1289" width="1452" height="26" fill="#f8fafc"/>
-<path d="M48 1288V1301h11" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="64" y="1306" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">.gitignore</text>
-<text x="520" y="1306" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Bỏ qua .env, node_modules, *.md… (bắt buộc ở gốc)</text>
+<text x="64" y="1280" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="13.5" font-weight="400" fill="#334155">.gitignore</text>
+<text x="520" y="1280" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Bỏ qua .env, node_modules, *.md… (bắt buộc ở gốc)</text>
 </svg>

@@ -5,109 +5,104 @@
   <marker id="arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c5a880"/></marker>
 </defs>
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="40" y="48" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#0f172a">Kiến trúc triển khai · Asteria Property</text><text x="40" y="76" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#475569">Cloudflare Free → Cloudflare Tunnel → VPS hiện có (Docker Compose) → Supabase Free. Cấu hình và CI có trong repo; VPS, Tunnel và deploy production chờ chủ dự án duyệt.</text>
+<text x="40" y="48" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#0f172a">Kiến trúc triển khai · Asteria Property</text><text x="40" y="76" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#475569">Vercel (Website + Admin) → Render Free (API NestJS) → Supabase Free (PostgreSQL + Storage). CI GitHub Actions; Vercel và Render tự deploy từ Git. Tạo project / service và deploy production chờ chủ dự án duyệt.</text>
 <rect x="40" y="98" width="100" height="18" rx="9" fill="#15803d"/><text x="90" y="110.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text><text x="158" y="111" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Có code + test và đang được dùng (API kèm giao diện gọi tới, hoặc hạ tầng đang chạy).</text>
 <rect x="40" y="122" width="113" height="18" rx="9" fill="#b45309"/><text x="96.5" y="134.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text><text x="158" y="135" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Có một phần: API có code + test nhưng chưa có giao diện gọi, hoặc cấu hình có sẵn nhưng chưa chạy thử.</text>
 <rect x="40" y="146" width="62" height="18" rx="9" fill="#94a3b8"/><text x="71" y="158.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text><text x="158" y="159" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Chưa có code: mới là thư mục trống hoặc kế hoạch.</text>
-<text x="40" y="210" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0f172a">Đường đi của request (infrastructure/docker/docker-compose.yml)</text><rect x="694.5999999999999" y="196" width="113" height="18" rx="9" fill="#b45309"/><text x="751.0999999999999" y="208.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text><text x="40" y="232" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">VPS không mở cổng 80/443; cloudflared kết nối ra Cloudflare. Chỉ edge lắng nghe, và chỉ trên 127.0.0.1:8080.</text><path d="M40 244H1560" stroke="#e2e8f0"/>
-<rect x="420" y="256" width="1150" height="300" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="1.4" stroke-dasharray="7 4"/>
-<rect x="40" y="286" width="160" height="110" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
-<text x="54" y="310" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Người dùng</text>
-<rect x="54" y="318" width="100" height="18" rx="9" fill="#15803d"/><text x="104" y="330.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
-<text x="54" y="354" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Trình duyệt</text>
-<text x="54" y="371" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">HTTPS</text>
-<rect x="240" y="286" width="160" height="110" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="254" y="310" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#64748b" text-anchor="start">Cloudflare</text>
-<rect x="254" y="318" width="62" height="18" rx="9" fill="#94a3b8"/><text x="285" y="330.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text>
-<text x="254" y="354" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">DNS, TLS, WAF</text>
-<text x="254" y="371" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">gói Free</text>
-<rect x="440" y="286" width="220" height="120" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="454" y="310" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">cloudflared</text>
-<rect x="454" y="318" width="113" height="18" rx="9" fill="#b45309"/><text x="510.5" y="330.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="454" y="354" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">TUNNEL_TOKEN (env)</text>
-<text x="454" y="371" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">kết nối ra ngoài</text>
-<text x="454" y="388" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">→ http://edge:8080</text>
-<rect x="700" y="271" width="300" height="170" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="714" y="295" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">edge · Nginx :8080</text>
-<rect x="714" y="303" width="113" height="18" rx="9" fill="#b45309"/><text x="770.5" y="315.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="714" y="339" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">/        → dist/ | web</text>
-<text x="714" y="356" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">/admin/  → SPA tĩnh</text>
-<text x="714" y="373" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">/api/    → api:4000</text>
-<text x="714" y="390" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">/api/docs → 404</text>
-<text x="714" y="407" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">không root, read-only</text>
-<rect x="1060" y="271" width="240" height="110" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1074" y="295" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">web · Next.js :3000</text>
-<rect x="1074" y="303" width="113" height="18" rx="9" fill="#b45309"/><text x="1130.5" y="315.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="1074" y="339" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">standalone, không root</text>
-<text x="1074" y="356" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">đăng nhập, tài khoản</text>
-<rect x="1060" y="411" width="240" height="110" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1074" y="435" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">api · NestJS :4000</text>
-<rect x="1074" y="443" width="113" height="18" rx="9" fill="#b45309"/><text x="1130.5" y="455.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="1074" y="479" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">HEALTHCHECK /health/live</text>
-<text x="1074" y="496" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">TRUST_PROXY, read-only</text>
-<rect x="1340" y="411" width="210" height="110" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
-<text x="1354" y="435" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Supabase</text>
-<rect x="1354" y="443" width="100" height="18" rx="9" fill="#15803d"/><text x="1404" y="455.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
-<text x="1354" y="479" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Postgres 17 (SSL verify-full)</text>
-<text x="1354" y="496" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Storage listing-media</text>
-<rect x="1340" y="271" width="210" height="110" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1354" y="295" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">migrate</text>
-<rect x="1354" y="303" width="113" height="18" rx="9" fill="#b45309"/><text x="1410.5" y="315.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="1354" y="339" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">profile riêng, chạy tay</text>
-<text x="1354" y="356" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">prisma migrate deploy</text>
-<path d="M200 341L240 341" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/>
-<path d="M400 341L440 341" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/>
-<path d="M660 346L700 346" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
-<path d="M1000 326L1060 326" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
-<path d="M1000 406L1060 466" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
-<path d="M1300 466L1340 466" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-<path d="M1445 381L1445 411" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
-<text x="40" y="596" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0f172a">CI (.github/workflows/ci.yml) và vận hành (infrastructure/scripts)</text><rect x="725.1999999999999" y="582" width="113" height="18" rx="9" fill="#b45309"/><text x="781.6999999999999" y="594.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text><text x="40" y="618" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">CI chỉ kiểm tra, không deploy. Migration, deploy production và cấu hình VPS / Tunnel cần chủ dự án duyệt từng lần.</text><path d="M40 630H1560" stroke="#e2e8f0"/>
-<rect x="40" y="652" width="276" height="110" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="54" y="676" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Secret scan</text>
-<rect x="193" y="662" width="113" height="18" rx="9" fill="#b45309"/><text x="249.5" y="674.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="54" y="698" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">gitleaks (--redact)</text>
-<text x="54" y="715" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">chặn khi có secret</text>
-<path d="M316 707L346 707" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
-<rect x="346" y="652" width="276" height="110" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="360" y="676" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Kiểm tra code</text>
-<rect x="499" y="662" width="113" height="18" rx="9" fill="#b45309"/><text x="555.5" y="674.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="360" y="698" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">lint, typecheck, test, build</text>
-<text x="360" y="715" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">api · web · admin · website</text>
-<path d="M622 707L652 707" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
-<rect x="652" y="652" width="276" height="110" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="666" y="676" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">pnpm audit --prod</text>
-<rect x="805" y="662" width="113" height="18" rx="9" fill="#b45309"/><text x="861.5" y="674.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="666" y="698" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">chặn mức high trở lên</text>
-<path d="M928 707L958 707" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
-<rect x="958" y="652" width="276" height="110" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="972" y="676" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Docker build</text>
-<rect x="1111" y="662" width="113" height="18" rx="9" fill="#b45309"/><text x="1167.5" y="674.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="972" y="698" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">api, web, edge</text>
-<text x="972" y="715" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">nginx -t, image không có secret</text>
-<path d="M1234 707L1264 707" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/>
-<rect x="1264" y="652" width="276" height="110" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="1278" y="676" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#64748b" text-anchor="start">Deploy (thủ công)</text>
-<rect x="1468" y="662" width="62" height="18" rx="9" fill="#94a3b8"/><text x="1499" y="674.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text>
-<text x="1278" y="698" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">deploy.sh trên VPS</text>
-<text x="1278" y="715" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">chỉ khi được duyệt</text>
+<text x="40" y="210" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0f172a">Đường đi của request (một domain)</text><rect x="388.59999999999997" y="196" width="113" height="18" rx="9" fill="#b45309"/><text x="445.09999999999997" y="208.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text><text x="40" y="232" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">Website, Admin và API chung một domain Vercel: cookie refresh (HttpOnly, Path=/api/v1/auth) dùng chung, không cần CORS.</text><path d="M40 244H1560" stroke="#e2e8f0"/>
+<rect x="40" y="306" width="170" height="110" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="54" y="330" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Người dùng</text>
+<rect x="54" y="338" width="100" height="18" rx="9" fill="#15803d"/><text x="104" y="350.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
+<text x="54" y="374" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Trình duyệt</text>
+<text x="54" y="391" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">HTTPS</text>
+<rect x="260" y="266" width="380" height="250" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="274" y="290" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Vercel · project web (apps/web)</text>
+<rect x="274" y="298" width="113" height="18" rx="9" fill="#b45309"/><text x="330.5" y="310.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<text x="274" y="334" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">/            → dist/ (nhúng lúc build)</text>
+<text x="274" y="351" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">/dang-nhap…  → Next.js 15</text>
+<text x="274" y="368" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">/admin/*     → project admin</text>
+<text x="274" y="385" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">/api/v1/*    → Render</text>
+<text x="274" y="402" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">middleware: IP khách + bí mật proxy</text>
+<text x="274" y="419" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">header bảo mật, HSTS</text>
+<rect x="700" y="266" width="300" height="110" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="714" y="290" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Vercel · project admin</text>
+<rect x="714" y="298" width="113" height="18" rx="9" fill="#b45309"/><text x="770.5" y="310.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<text x="714" y="334" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">apps/admin (Vite SPA, base /admin/)</text>
+<text x="714" y="351" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">vercel.json: SPA, X-Frame DENY</text>
+<rect x="700" y="406" width="300" height="110" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="714" y="430" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Render Free · API NestJS</text>
+<rect x="714" y="438" width="113" height="18" rx="9" fill="#b45309"/><text x="770.5" y="450.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<text x="714" y="474" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">0.1 CPU · 512 MB · ngủ sau 15 phút</text>
+<text x="714" y="491" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">health /api/v1/health/live</text>
+<rect x="1060" y="406" width="250" height="110" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="1074" y="430" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Supabase PostgreSQL</text>
+<rect x="1074" y="438" width="100" height="18" rx="9" fill="#15803d"/><text x="1124" y="450.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
+<text x="1074" y="474" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">pooler :6543, SSL + CA</text>
+<text x="1074" y="491" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">RLS bật mọi bảng</text>
+<rect x="1340" y="406" width="220" height="110" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<text x="1354" y="430" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Supabase Storage</text>
+<rect x="1354" y="438" width="100" height="18" rx="9" fill="#15803d"/><text x="1404" y="450.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
+<text x="1354" y="474" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">bucket riêng tư</text>
+<text x="1354" y="491" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">listing-media, URL ký</text>
+<rect x="1060" y="266" width="500" height="110" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="1074" y="290" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#64748b" text-anchor="start">Không có trên Render</text>
+<rect x="1074" y="298" width="62" height="18" rx="9" fill="#94a3b8"/><text x="1105" y="310.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text>
+<text x="1074" y="334" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">Không lưu file (filesystem tạm) · không cron</text>
+<text x="1074" y="351" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">Tin hết hạn tính lúc truy vấn · không chạy migration</text>
+<path d="M210 361L260 361" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<path d="M640 326L700 321" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/><text x="645" y="314" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">/admin/*</text>
+<path d="M640 456L700 461" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/><text x="645" y="449" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">/api/v1/*</text>
+<path d="M1000 461L1060 461" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<path d="M1310 461L1340 461" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<text x="40" y="586" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0f172a">CI/CD</text><rect x="103" y="572" width="113" height="18" rx="9" fill="#b45309"/><text x="159.5" y="584.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text><text x="40" y="608" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">Nhánh feature / PR: Vercel Preview. main: Vercel Production; Render chỉ deploy commit của main khi mọi check đạt. Migration luôn chạy tay sau sao lưu và phê duyệt.</text><path d="M40 620H1560" stroke="#e2e8f0"/>
+<rect x="40" y="642" width="276" height="120" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="54" y="666" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">CI (ci.yml)</text>
+<rect x="193" y="652" width="113" height="18" rx="9" fill="#b45309"/><text x="249.5" y="664.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<text x="54" y="688" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">gitleaks · audit</text>
+<text x="54" y="705" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">api: lint, tsc, unit, e2e, build</text>
+<text x="54" y="722" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">web · admin · website</text>
+<path d="M316 702L346 702" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<rect x="346" y="642" width="276" height="120" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="360" y="666" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">CodeQL</text>
+<rect x="499" y="652" width="113" height="18" rx="9" fill="#b45309"/><text x="555.5" y="664.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<text x="360" y="688" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">SAST JavaScript / TypeScript</text>
+<text x="360" y="705" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">push main, PR, hằng tuần</text>
+<path d="M622 702L652 702" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<rect x="652" y="642" width="276" height="120" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="666" y="666" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#64748b" text-anchor="start">Merge vào main</text>
+<rect x="856" y="652" width="62" height="18" rx="9" fill="#94a3b8"/><text x="887" y="664.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text>
+<text x="666" y="688" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">qua PR, khi CI đạt</text>
+<text x="666" y="705" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">(branch protection)</text>
+<path d="M928 702L958 702" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<rect x="958" y="642" width="276" height="120" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="972" y="666" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Deploy tự động</text>
+<rect x="1111" y="652" width="113" height="18" rx="9" fill="#b45309"/><text x="1167.5" y="664.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<text x="972" y="688" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Vercel: web + admin</text>
+<text x="972" y="705" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Render: checksPass</text>
+<path d="M1234 702L1264 702" stroke="#b45309" stroke-width="1.8" fill="none" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+<rect x="1264" y="642" width="276" height="120" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1278" y="666" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Smoke test</text>
+<rect x="1417" y="652" width="113" height="18" rx="9" fill="#b45309"/><text x="1473.5" y="664.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<text x="1278" y="688" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">deployment_status của Vercel</text>
+<text x="1278" y="705" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">tools/smoke-test.mjs</text>
 <rect x="40" y="792" width="365" height="100" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="54" y="816" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">deploy.sh</text>
+<text x="54" y="816" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Secrets</text>
 <rect x="282" y="802" width="113" height="18" rx="9" fill="#b45309"/><text x="338.5" y="814.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="54" y="838" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">tag image theo commit</text>
-<text x="54" y="855" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">chờ healthy, tự rollback</text>
+<text x="54" y="838" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Vercel / Render Dashboard, GitHub Secrets</text>
+<text x="54" y="855" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">không có trong Git; .env chỉ trên máy</text>
 <rect x="425" y="792" width="365" height="100" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="439" y="816" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">rollback.sh</text>
+<text x="439" y="816" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Sao lưu</text>
 <rect x="667" y="802" width="113" height="18" rx="9" fill="#b45309"/><text x="723.5" y="814.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="439" y="838" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">quay lại image trước</text>
+<text x="439" y="838" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">infrastructure/scripts/backup.sh</text>
+<text x="439" y="855" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">pg_dump trước mỗi migration</text>
 <rect x="810" y="792" width="365" height="100" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="824" y="816" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">backup.sh / restore.sh</text>
+<text x="824" y="816" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Rollback</text>
 <rect x="1052" y="802" width="113" height="18" rx="9" fill="#b45309"/><text x="1108.5" y="814.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="824" y="838" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">pg_dump SSL, chmod 600, SHA-256</text>
-<text x="824" y="855" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">giữ 14 ngày, không lên GitHub</text>
-<rect x="1195" y="792" width="365" height="100" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="1209" y="816" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Secrets</text>
-<rect x="1437" y="802" width="113" height="18" rx="9" fill="#b45309"/><text x="1493.5" y="814.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
-<text x="1209" y="838" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">/etc/asteria/*.env (600) trên VPS</text>
-<text x="1209" y="855" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">không có trong Git hay image</text>
+<text x="824" y="838" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Vercel: Instant Rollback</text>
+<text x="824" y="855" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Render: deploy lại bản trước</text>
+<rect x="1195" y="792" width="365" height="100" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="1209" y="816" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#64748b" text-anchor="start">Giữ API thức</text>
+<rect x="1488" y="802" width="62" height="18" rx="9" fill="#94a3b8"/><text x="1519" y="814.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text>
+<text x="1209" y="838" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">keep-warm.yml (mặc định tắt)</text>
+<text x="1209" y="855" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">ping 07:00–22:00 giờ VN</text>
 </svg>

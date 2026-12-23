@@ -254,9 +254,8 @@ function folderTree() {
       { path: 'docs', name: 'docs/', note: 'Tài liệu', children: [
         { path: 'docs/architecture', name: 'architecture/', note: 'Sơ đồ kiến trúc (SVG) + index.html gộp tất cả' },
       ] },
-      { path: 'infrastructure', name: 'infrastructure/', note: 'Triển khai', children: [
-        { path: 'infrastructure/docker', name: 'docker/', note: `docker-compose.yml, ${filesIn('infrastructure/docker', /Dockerfile$/).join(', ')}` },
-        { path: 'infrastructure/nginx', name: 'nginx/', note: 'nginx.conf (reverse proxy)' },
+      { path: 'infrastructure', name: 'infrastructure/', note: 'Vận hành (deploy: render.yaml, apps/*/vercel.json)', children: [
+        { path: 'infrastructure/scripts', name: 'scripts/', note: `${filesIn('infrastructure/scripts', /\.sh$/).join(', ')} (sao lưu / khôi phục Supabase)` },
       ] },
       { path: 'packages', name: 'packages/', note: 'Thư viện dùng chung', children: subdirs('packages').map((p) => ({
         path: `packages/${p}`,
@@ -659,10 +658,10 @@ function renderWorkflow({ endpoints }) {
     ['Nhánh riêng', ['feature/… · fix/…', 'chore/…'], 'done'],
     ['Kiểm tra local', ['typecheck · lint', 'vitest'], 'done'],
     ['Commit', ['Conventional', 'Commits'], 'done'],
-    ['Push + PR', ['PR thủ công', 'CI: dự kiến'], 'done'],
+    ['Push + PR', ['CI GitHub Actions', 'merge khi CI đạt'], 'done'],
     ['Migrate', ['prisma migrate deploy', '(thủ công)'], 'done'],
     ['Nạp dữ liệu', ['seed:website-*', '(chạy thử trước)'], 'done'],
-    ['Deploy', ['Docker + Nginx', 'chưa chạy thử'], 'wip'],
+    ['Deploy', ['Vercel + Render', 'tự động sau CI'], 'wip'],
   ];
   steps.forEach(([title, lines, status], i) => {
     const x = 40 + i * 222;
@@ -745,10 +744,10 @@ function renderSystemArchitecture({ modules, tables, migrations }) {
   const hD = 118;
   p.push(
     band(yD, hD, 'DỮ LIỆU'),
-    sbox(cf[0].x, yD, cf[0].w, hD, 'Supabase PostgreSQL', [`${tables} bảng, ${migrations} migration trong repo`, 'Prisma 7 + adapter-pg, SSL + CA riêng', 'RLS 25/25 bảng; Data API không đọc/ghi được'], 'done'),
+    sbox(cf[0].x, yD, cf[0].w, hD, 'Supabase PostgreSQL', [`${tables} bảng, ${migrations} migration trong repo`, 'Prisma 7 + adapter-pg, SSL + CA riêng', 'RLS bật mọi bảng; Data API không đọc/ghi được'], 'done'),
     sbox(cf[1].x, yD, cf[1].w, hD, 'Lưu trữ ảnh / media', ['Supabase Storage, bucket listing-media riêng tư', 'URL ký 1 giờ; ảnh WebP, bỏ GPS/EXIF', 'Lỗi Storage → 503, không tạo ảnh mồ côi'], 'done'),
     sbox(cf[2].x, yD, cf[2].w, hD, 'Email · Resend', ['OTP đăng ký / đăng nhập / quên mật khẩu', 'REST API qua fetch; hạn mức ngày/tháng', 'Chờ khóa API + domain đã xác minh'], 'wip'),
-    sbox(cf[3].x, yD, cf[3].w, hD, 'Redis', ['Khai báo trong docker-compose', 'API chưa dùng (rate limit lưu', 'trong bộ nhớ của tiến trình)'], 'plan'),
+    sbox(cf[3].x, yD, cf[3].w, hD, 'Hosting', ['Vercel: Website + Admin (CDN)', 'Render Free: API (ngủ sau 15 phút)', 'GitHub Actions: CI · CodeQL · smoke'], 'wip'),
   );
 
   // Mũi tên giữa các hàng
@@ -1120,65 +1119,68 @@ function renderApi({ endpoints }) {
 // ---------------------------------------------------------------------------------------------
 
 function renderDeployment() {
-  const compose = readFileSync(join(ROOT, 'infrastructure/docker/docker-compose.yml'), 'utf8');
-  for (const service of ['api', 'web', 'edge', 'cloudflared', 'migrate']) {
-    if (!new RegExp(`^  ${service}:`, 'm').test(compose)) throw new Error(`docker-compose.yml không còn service ${service}`);
+  const render = readFileSync(join(ROOT, 'render.yaml'), 'utf8');
+  for (const needle of ['plan: free', 'autoDeployTrigger: checksPass', 'healthCheckPath: /api/v1/health/live']) {
+    if (!render.includes(needle)) throw new Error(`render.yaml thiếu "${needle}": cập nhật sơ đồ triển khai`);
   }
-  const ci = readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8');
-  if (/deploy/i.test(ci.replace(/#.*$/gm, '').replace(/name:.*$/gm, ''))) {
-    throw new Error('ci.yml có bước deploy: cập nhật sơ đồ triển khai');
+  if (/migrate/.test(render.split('\n').filter((l) => /Command:/.test(l)).join('\n'))) {
+    throw new Error('render.yaml chạy migration khi build / start: trái quy tắc, cập nhật sơ đồ');
   }
-  const scripts = ['deploy', 'rollback', 'backup', 'restore'].filter((n) => existsSync(join(ROOT, `infrastructure/scripts/${n}.sh`)));
+  for (const file of ['apps/web/vercel.json', 'apps/admin/vercel.json', '.github/workflows/ci.yml', '.github/workflows/smoke.yml', '.github/workflows/codeql.yml']) {
+    if (!existsSync(join(ROOT, file))) throw new Error(`Thiếu ${file}: cập nhật sơ đồ triển khai`);
+  }
 
   const p = [
-    header('Kiến trúc triển khai · Asteria Property', 'Cloudflare Free → Cloudflare Tunnel → VPS hiện có (Docker Compose) → Supabase Free. Cấu hình và CI có trong repo; VPS, Tunnel và deploy production chờ chủ dự án duyệt.'),
+    header('Kiến trúc triển khai · Asteria Property', 'Vercel (Website + Admin) → Render Free (API NestJS) → Supabase Free (PostgreSQL + Storage). CI GitHub Actions; Vercel và Render tự deploy từ Git. Tạo project / service và deploy production chờ chủ dự án duyệt.'),
     legend(40, 98),
   ];
   let y = 210;
-  p.push(section(y, 'Đường đi của request (infrastructure/docker/docker-compose.yml)', 'VPS không mở cổng 80/443; cloudflared kết nối ra Cloudflare. Chỉ edge lắng nghe, và chỉ trên 127.0.0.1:8080.', 'wip'));
+  p.push(section(y, 'Đường đi của request (một domain)', 'Website, Admin và API chung một domain Vercel: cookie refresh (HttpOnly, Path=/api/v1/auth) dùng chung, không cần CORS.', 'wip'));
   y += 56;
   const yc = y;
   p.push(
-    `<rect x="420" y="${yc - 10}" width="1150" height="300" rx="12" fill="#ffffff" stroke="${STATUS.wip.stroke}" stroke-width="1.4"${STATUS.wip.dash}/>`,
-    sbox(40, yc + 20, 160, 110, 'Người dùng', ['Trình duyệt', 'HTTPS'], 'done', { pillBelow: true }),
-    sbox(240, yc + 20, 160, 110, 'Cloudflare', ['DNS, TLS, WAF', 'gói Free'], 'plan', { pillBelow: true }),
-    sbox(440, yc + 20, 220, 120, 'cloudflared', [{ text: 'TUNNEL_TOKEN (env)', mono: true }, 'kết nối ra ngoài', '→ http://edge:8080'], 'wip', { pillBelow: true }),
-    sbox(700, yc + 5, 300, 170, 'edge · Nginx :8080', [{ text: '/        → dist/ | web', mono: true }, { text: '/admin/  → SPA tĩnh', mono: true }, { text: '/api/    → api:4000', mono: true }, { text: '/api/docs → 404', mono: true }, 'không root, read-only'], 'wip', { pillBelow: true }),
-    sbox(1060, yc + 5, 240, 110, 'web · Next.js :3000', ['standalone, không root', 'đăng nhập, tài khoản'], 'wip', { pillBelow: true }),
-    sbox(1060, yc + 145, 240, 110, 'api · NestJS :4000', ['HEALTHCHECK /health/live', 'TRUST_PROXY, read-only'], 'wip', { pillBelow: true }),
-    sbox(1340, yc + 145, 210, 110, 'Supabase', ['Postgres 17 (SSL verify-full)', 'Storage listing-media'], 'done', { pillBelow: true }),
-    sbox(1340, yc + 5, 210, 110, 'migrate', ['profile riêng, chạy tay', 'prisma migrate deploy'], 'wip', { pillBelow: true }),
-    sarrow([[200, yc + 75], [240, yc + 75]], 'plan'),
-    sarrow([[400, yc + 75], [440, yc + 75]], 'plan'),
-    sarrow([[660, yc + 80], [700, yc + 80]], 'wip'),
-    sarrow([[1000, yc + 60], [1060, yc + 60]], 'wip'),
-    sarrow([[1000, yc + 140], [1060, yc + 200]], 'wip'),
-    sarrow([[1300, yc + 200], [1340, yc + 200]], 'done'),
-    sarrow([[1445, yc + 115], [1445, yc + 145]], 'wip'),
+    sbox(40, yc + 40, 170, 110, 'Người dùng', ['Trình duyệt', 'HTTPS'], 'done', { pillBelow: true }),
+    sbox(260, yc, 380, 250, 'Vercel · project web (apps/web)', [
+      { text: '/            → dist/ (nhúng lúc build)', mono: true },
+      { text: '/dang-nhap…  → Next.js 15', mono: true },
+      { text: '/admin/*     → project admin', mono: true },
+      { text: '/api/v1/*    → Render', mono: true },
+      'middleware: IP khách + bí mật proxy',
+      'header bảo mật, HSTS',
+    ], 'wip', { pillBelow: true }),
+    sbox(700, yc, 300, 110, 'Vercel · project admin', ['apps/admin (Vite SPA, base /admin/)', 'vercel.json: SPA, X-Frame DENY'], 'wip', { pillBelow: true }),
+    sbox(700, yc + 140, 300, 110, 'Render Free · API NestJS', ['0.1 CPU · 512 MB · ngủ sau 15 phút', 'health /api/v1/health/live'], 'wip', { pillBelow: true }),
+    sbox(1060, yc + 140, 250, 110, 'Supabase PostgreSQL', ['pooler :6543, SSL + CA', 'RLS bật mọi bảng'], 'done', { pillBelow: true }),
+    sbox(1340, yc + 140, 220, 110, 'Supabase Storage', ['bucket riêng tư', 'listing-media, URL ký'], 'done', { pillBelow: true }),
+    sbox(1060, yc, 500, 110, 'Không có trên Render', ['Không lưu file (filesystem tạm) · không cron', 'Tin hết hạn tính lúc truy vấn · không chạy migration'], 'plan', { pillBelow: true }),
+    sarrow([[210, yc + 95], [260, yc + 95]], 'done'),
+    sarrow([[640, yc + 60], [700, yc + 55]], 'wip', '/admin/*', [645, yc + 48]),
+    sarrow([[640, yc + 190], [700, yc + 195]], 'wip', '/api/v1/*', [645, yc + 183]),
+    sarrow([[1000, yc + 195], [1060, yc + 195]], 'done'),
+    sarrow([[1310, yc + 195], [1340, yc + 195]], 'done'),
   );
 
-  y += 330;
-  p.push(section(y, 'CI (.github/workflows/ci.yml) và vận hành (infrastructure/scripts)', 'CI chỉ kiểm tra, không deploy. Migration, deploy production và cấu hình VPS / Tunnel cần chủ dự án duyệt từng lần.', 'wip'));
+  y += 320;
+  p.push(section(y, 'CI/CD', 'Nhánh feature / PR: Vercel Preview. main: Vercel Production; Render chỉ deploy commit của main khi mọi check đạt. Migration luôn chạy tay sau sao lưu và phê duyệt.', 'wip'));
   y += 56;
   const pipeline = [
-    ['Secret scan', ['gitleaks (--redact)', 'chặn khi có secret']],
-    ['Kiểm tra code', ['lint, typecheck, test, build', 'api · web · admin · website']],
-    ['pnpm audit --prod', ['chặn mức high trở lên']],
-    ['Docker build', ['api, web, edge', 'nginx -t, image không có secret']],
-    ['Deploy (thủ công)', ['deploy.sh trên VPS', 'chỉ khi được duyệt']],
+    ['CI (ci.yml)', ['gitleaks · audit', 'api: lint, tsc, unit, e2e, build', 'web · admin · website']],
+    ['CodeQL', ['SAST JavaScript / TypeScript', 'push main, PR, hằng tuần']],
+    ['Merge vào main', ['qua PR, khi CI đạt', '(branch protection)']],
+    ['Deploy tự động', ['Vercel: web + admin', 'Render: checksPass']],
+    ['Smoke test', ['deployment_status của Vercel', 'tools/smoke-test.mjs']],
   ];
   pipeline.forEach(([title, lines], i) => {
     const x = 40 + i * 306;
-    p.push(sbox(x, y, 276, 110, title, lines, i === 4 ? 'plan' : 'wip'));
-    if (i < pipeline.length - 1) p.push(sarrow([[x + 276, y + 55], [x + 306, y + 55]], i === 3 ? 'plan' : 'wip'));
+    p.push(sbox(x, y, 276, 120, title, lines, i === 2 ? 'plan' : 'wip'));
+    if (i < pipeline.length - 1) p.push(sarrow([[x + 276, y + 60], [x + 306, y + 60]], 'wip'));
   });
-  y += 140;
-  const has = (n) => scripts.includes(n) ? 'wip' : 'plan';
+  y += 150;
   const extras = [
-    ['deploy.sh', ['tag image theo commit', 'chờ healthy, tự rollback'], has('deploy')],
-    ['rollback.sh', ['quay lại image trước'], has('rollback')],
-    ['backup.sh / restore.sh', ['pg_dump SSL, chmod 600, SHA-256', 'giữ 14 ngày, không lên GitHub'], has('backup')],
-    ['Secrets', ['/etc/asteria/*.env (600) trên VPS', 'không có trong Git hay image'], 'wip'],
+    ['Secrets', ['Vercel / Render Dashboard, GitHub Secrets', 'không có trong Git; .env chỉ trên máy'], 'wip'],
+    ['Sao lưu', ['infrastructure/scripts/backup.sh', 'pg_dump trước mỗi migration'], 'wip'],
+    ['Rollback', ['Vercel: Instant Rollback', 'Render: deploy lại bản trước'], 'wip'],
+    ['Giữ API thức', ['keep-warm.yml (mặc định tắt)', 'ping 07:00–22:00 giờ VN'], 'plan'],
   ];
   extras.forEach(([title, lines, st], i) => {
     p.push(sbox(40 + i * 385, y, 365, 100, title, lines, st));
@@ -1198,7 +1200,7 @@ const DIAGRAMS = [
   { id: 'listing', file: 'listing-sequence.svg', title: 'Đăng tin → duyệt → công khai', source: 'real-estate/listings, real-estate/moderation' },
   { id: 'api', file: 'api-endpoints.svg', title: 'API', source: 'sinh hoàn toàn từ *.controller.ts' },
   { id: 'database', file: 'database-erd.svg', title: 'Sơ đồ CSDL', source: 'sinh hoàn toàn từ prisma/schema.prisma' },
-  { id: 'deploy', file: 'deployment-architecture.svg', title: 'Triển khai', source: 'infrastructure/, .github/workflows' },
+  { id: 'deploy', file: 'deployment-architecture.svg', title: 'Triển khai', source: 'render.yaml, apps/*/vercel.json, .github/workflows' },
   { id: 'folders', file: 'folder-structure.svg', title: 'Cấu trúc thư mục', source: 'ổ đĩa (mọi đường dẫn được kiểm tra)' },
 ];
 
