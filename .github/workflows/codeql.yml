@@ -4,7 +4,8 @@ name: CodeQL
 
 on:
   push:
-    branches: [main]
+    # Nhánh tính năng cũng được quét khi push, để có kết quả trước khi mở PR.
+    branches: [main, 'feature/**', 'fix/**', 'hotfix/**', 'chore/**', 'refactor/**']
   pull_request:
   schedule:
     - cron: '17 2 * * 1' # thứ Hai hằng tuần, 09:17 giờ Việt Nam

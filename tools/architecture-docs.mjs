@@ -1180,7 +1180,7 @@ function renderDeployment() {
     ['Secrets', ['Vercel / Render Dashboard, GitHub Secrets', 'không có trong Git; .env chỉ trên máy'], 'wip'],
     ['Sao lưu', ['infrastructure/scripts/backup.sh', 'pg_dump trước mỗi migration'], 'wip'],
     ['Rollback', ['Vercel: Instant Rollback', 'Render: deploy lại bản trước'], 'wip'],
-    ['Giữ API thức', ['keep-warm.yml (mặc định tắt)', 'ping 07:00–22:00 giờ VN'], 'plan'],
+    ['Preview chỉ đọc', ['middleware web + client Admin chặn ghi', 'Vercel Deployment Protection'], 'wip'],
   ];
   extras.forEach(([title, lines, st], i) => {
     p.push(sbox(40 + i * 385, y, 365, 100, title, lines, st));

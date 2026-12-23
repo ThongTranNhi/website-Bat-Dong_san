@@ -129,7 +129,7 @@ Bảng dưới không dùng tỷ lệ phần trăm. Trạng thái dựa trên co
 | Media storage | **Completed** | Supabase Storage, bucket riêng tư `listing-media` (chỉ WebP, ≤ 10 MB), ảnh đọc qua URL ký có hạn; `local` chỉ khi khai báo rõ cho phát triển |
 | Content API (tin tức) | **In Progress** | `content/articles`: bài viết nháp → xuất bản → lưu trữ; trang tin tức `dist/news.html` hiển thị bài đã xuất bản |
 | Organization, Brokerage (nhân sự, hoa hồng, giao dịch) | **Planned** | Module còn trống |
-| CI/CD (GitHub Actions) | **In Progress** | `ci.yml`: gitleaks, `pnpm audit` (chặn mức high), API lint / typecheck / unit / e2e / build, web build như Vercel, admin, website; `codeql.yml` (SAST); `smoke.yml` (sau mỗi deployment Vercel); `keep-warm.yml` (mặc định tắt). Deploy do Vercel / Render tự làm từ Git |
+| CI/CD (GitHub Actions) | **In Progress** | `ci.yml`: gitleaks, `pnpm audit` (chặn mức high), API lint / typecheck / unit / e2e / build, web build như Vercel, admin, website; `codeql.yml` (SAST); `smoke.yml` (sau mỗi deployment Vercel). Bản Preview chỉ đọc (không ghi vào database production). Deploy do Vercel / Render tự làm từ Git |
 | Triển khai production, sao lưu, giám sát | **Planned** | Chờ duyệt: tạo project Vercel / service Render, xoay vòng credential, áp dụng migration. Sao lưu: `infrastructure/scripts/backup.sh` (chạy từ máy chủ dự án) |
 
 > **Chưa triển khai production.** Còn lại trước khi triển khai: xoay vòng mật khẩu database và `SUPABASE_SECRET_KEY` đã từng bị lộ; áp dụng 2 migration CRM / vận hành (sau sao lưu); tạo project Vercel và service Render; tắt hoặc giới hạn Data API của Supabase; Content-Security-Policy; nhà cung cấp SMS và email thật (Business Demo không cần). Chi tiết: [`.github/SECURITY.md`](.github/SECURITY.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
@@ -508,10 +508,10 @@ Trình duyệt ─HTTPS─▶ Vercel · project web (apps/web, một domain)
 
 | Hạng mục | Hiện trạng | Trạng thái |
 |---|---|---|
-| Website (Vercel) | Root Directory `apps/web`; `vercel.json`: `node scripts/embed-static-site.mjs && next build` (nhúng `dist/`, dừng nếu trùng tên khác nội dung). Biến: `API_ORIGIN`, `ADMIN_ORIGIN`, `PROXY_SHARED_SECRET` (xem `apps/web/.env.example`) | In Progress |
+| Website (Vercel) | Root Directory `apps/web`; `vercel.json`: `node scripts/embed-static-site.mjs && next build` (nhúng `dist/`, dừng nếu trùng tên khác nội dung). Biến: `API_ORIGIN`, `ADMIN_ORIGIN`, `PROXY_SHARED_SECRET`, `PREVIEW_ALLOW_WRITES` (xem `apps/web/.env.example`). Bản Preview chỉ đọc: middleware chặn request ghi, trừ đăng nhập / làm mới phiên / đăng xuất | In Progress |
 | Admin (Vercel) | Root Directory `apps/admin`; `vercel.json`: SPA dưới `/admin/`, `X-Frame-Options: DENY`, `noindex`. Truy cập qua `https://<domain>/admin/` để dùng chung phiên với Website | In Progress |
 | API (Render Free) | `render.yaml`: build bằng pnpm 9.0.0 (`npx`), chỉ cài phần của API; start `node apps/api/dist/main.js`; health `/api/v1/health/live`; `autoDeployTrigger: checksPass`; vùng Singapore. Secret nhập trong Dashboard; CA Supabase là Secret File | In Progress |
-| Giới hạn Render Free | Ngủ sau 15 phút không có request, thức dậy ~1 phút; 0.1 CPU, 512 MB RAM; filesystem tạm; không cron; chặn cổng SMTP. Xử lý: ảnh lưu Supabase Storage, ảnh thu nhỏ trên trình duyệt trước khi tải lên, `sharp` một luồng, tin hết hạn tính lúc truy vấn, `keep-warm.yml` (tùy chọn) | In Progress |
+| Giới hạn Render Free | Ngủ sau 15 phút không có request, thức dậy ~1 phút; 0.1 CPU, 512 MB RAM; filesystem tạm; không cron; chặn cổng SMTP. Xử lý: ảnh lưu Supabase Storage, ảnh thu nhỏ trên trình duyệt trước khi tải lên, `sharp` một luồng, tin hết hạn tính lúc truy vấn. Không ping định kỳ để né chế độ ngủ: trước buổi demo mở `/api/v1/health/live` trước ~1 phút | In Progress |
 | IP khách & giới hạn tần suất | Middleware Website gửi IP khách + `PROXY_SHARED_SECRET`; API chỉ tin khi khớp (so sánh thời gian hằng), gọi thẳng Render với header giả không có tác dụng | Completed |
 | Cache | API mặc định `Cache-Control: no-store` (CDN của Vercel không lưu dữ liệu riêng tư); ảnh công khai tự đặt cache | Completed |
 | Health check | `GET /api/v1/health/live` (tiến trình), `/health/ready` (có kiểm tra database) | Completed |

@@ -13,7 +13,7 @@ Chủ dự án chốt kiến trúc triển khai: Website và Admin trên Vercel,
 - Middleware `apps/web`: chuyển `/api/v1/*` tới Render kèm IP khách và `PROXY_SHARED_SECRET`; API chỉ tin IP khi bí mật khớp (giới hạn tần suất theo từng khách thay vì theo IP máy chủ Vercel). Đường dẫn tải ảnh đi qua rewrite thường (middleware Vercel giới hạn body 4.5 MB).
 - API: đọc cổng từ `PORT` khi không có `API_PORT`; `Cache-Control: no-store` mặc định; tắt `X-Powered-By`; `sharp` một luồng, không cache (512 MB RAM).
 - Web: ảnh lớn được thu nhỏ trên trình duyệt (cạnh dài 2560 px, ~3.5 MB) trước khi tải lên.
-- GitHub Actions: CI tách job API (unit, e2e) / web (build như Vercel) / admin / website / audit / gitleaks; `codeql.yml` (SAST); `smoke.yml` + `tools/smoke-test.mjs` sau mỗi deployment Vercel; `keep-warm.yml` (mặc định tắt).
+- GitHub Actions: CI tách job API (unit, e2e) / web (build như Vercel) / admin / website / audit / gitleaks; `codeql.yml` (SAST); `smoke.yml` + `tools/smoke-test.mjs` sau mỗi deployment Vercel. Bản Preview của Vercel chỉ đọc: middleware website và client Admin chặn request ghi (trừ đăng nhập / làm mới phiên / đăng xuất), mở bằng `PREVIEW_ALLOW_WRITES=true`; CodeQL chạy cả khi push nhánh tính năng.
 
 ### Gỡ bỏ
 - Cấu hình VPS: Dockerfile, `docker-compose.yml`, Nginx, Cloudflare Tunnel, `deploy.sh`, `rollback.sh`, `.dockerignore` (còn trong lịch sử Git, commit `70fa893`). `backup.sh` / `restore.sh` giữ lại, chạy từ máy chủ dự án.

@@ -100,9 +100,9 @@
 <rect x="1052" y="802" width="113" height="18" rx="9" fill="#b45309"/><text x="1108.5" y="814.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
 <text x="824" y="838" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Vercel: Instant Rollback</text>
 <text x="824" y="855" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Render: deploy lại bản trước</text>
-<rect x="1195" y="792" width="365" height="100" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="1209" y="816" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#64748b" text-anchor="start">Giữ API thức</text>
-<rect x="1488" y="802" width="62" height="18" rx="9" fill="#94a3b8"/><text x="1519" y="814.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text>
-<text x="1209" y="838" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">keep-warm.yml (mặc định tắt)</text>
-<text x="1209" y="855" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">ping 07:00–22:00 giờ VN</text>
+<rect x="1195" y="792" width="365" height="100" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1209" y="816" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Preview chỉ đọc</text>
+<rect x="1437" y="802" width="113" height="18" rx="9" fill="#b45309"/><text x="1493.5" y="814.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<text x="1209" y="838" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">middleware web + client Admin chặn ghi</text>
+<text x="1209" y="855" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Vercel Deployment Protection</text>
 </svg>
