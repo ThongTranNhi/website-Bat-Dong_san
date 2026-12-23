@@ -1,4 +1,9 @@
-import { publicMapPin } from './map-pin.js';
+import { createHash } from 'node:crypto';
+import { mapPinOffsetKey, publicMapPin as pinWithKey } from './map-pin.js';
+
+const KEY = mapPinOffsetKey('khoa-bi-mat-cua-server-dung-cho-kiem-thu-0123456789');
+const publicMapPin = (...args: Parameters<typeof pinWithKey> extends [Buffer, ...infer Rest] ? Rest : never) =>
+  pinWithKey(KEY, ...args);
 
 const distanceMeters = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
   const dLat = (b.lat - a.lat) * 111_320;
@@ -29,5 +34,21 @@ describe('publicMapPin', () => {
     expect(publicMapPin('a', exact.lat, exact.lng, 'APPROXIMATE')).not.toEqual(
       publicMapPin('b', exact.lat, exact.lng, 'APPROXIMATE'),
     );
+  });
+
+  it('không tính ngược được vị trí thật nếu chỉ biết id tin (độ lệch phụ thuộc khóa bí mật)', () => {
+    const pin = publicMapPin('listing-uuid', exact.lat, exact.lng, 'APPROXIMATE')!;
+    // Cách tính cũ (sha256 không khóa) mà người ngoài tái tạo được: không còn ra đúng ghim.
+    const digest = createHash('sha256').update('map-pin:listing-uuid').digest();
+    const angle = (digest.readUInt16BE(0) / 0xffff) * 2 * Math.PI;
+    const distance = 150 + (digest.readUInt16BE(2) / 0xffff) * 200;
+    const guess = {
+      lat: Math.round((pin.lat - (distance * Math.cos(angle)) / 111_320) * 1e4) / 1e4,
+      lng: Math.round((pin.lng - (distance * Math.sin(angle)) / (111_320 * Math.cos((exact.lat * Math.PI) / 180))) * 1e4) / 1e4,
+    };
+    expect(distanceMeters(exact, guess)).toBeGreaterThan(50);
+    // Khóa khác cho ghim khác.
+    const other = pinWithKey(mapPinOffsetKey('mot-khoa-khac-hoan-toan-0123456789-abcdef'), 'listing-uuid', exact.lat, exact.lng, 'APPROXIMATE');
+    expect(other).not.toEqual(pin);
   });
 });

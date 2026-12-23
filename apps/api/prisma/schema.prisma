@@ -12,6 +12,9 @@
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  // Cho phép relationLoadStrategy: "join" — gộp quan hệ lồng nhau vào một câu SQL thay vì mỗi tầng một lượt
+  // đi về database (Supabase ở Tokyo: ~90 ms mỗi lượt). Chỉ dùng ở các truy vấn công khai đã đo.
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {

@@ -89,6 +89,8 @@ export class PrismaDistrictListingsQuery extends DistrictListingsQuery {
     district: DistrictPageSlug,
   ): Promise<DistrictListingRecord[]> {
     const rows = await this.prisma.listingDistrictPlacement.findMany({
+      // Một câu SQL cho tin + revision đã duyệt (Supabase ở xa: tránh mỗi tầng quan hệ một lượt đi về).
+      relationLoadStrategy: 'join',
       where: {
         districtSlug: district,
         isActive: true,

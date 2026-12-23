@@ -1,12 +1,13 @@
 /*
  * Lấy tin của trang danh mục từ API và dựng lại đúng định dạng item của catalog-data.js.
  * Không đổi giao diện hay nội dung: danh mục, thứ tự và cách hiển thị vẫn do catalog-data.js
- * và category.html quyết định. Nếu API lỗi, chậm hoặc chưa có dữ liệu, trang giữ dữ liệu tĩnh.
+ * và category.html quyết định. Chỉ khi API lỗi hoặc chậm trang mới giữ dữ liệu tĩnh; API trả lời thành công
+ * (kể cả 0 tin) thì API là nguồn đúng: tin đã ẩn, hết hạn hoặc đã bán không được hiện lại từ dữ liệu tĩnh.
  *
  * window.ASTERIA_CATALOG_READY: Promise luôn resolve (không bao giờ reject).
  */
 (function () {
-  var TIMEOUT_MS = 4000;
+  var TIMEOUT_MS = 10000; // Database ở xa (vd. máy dev ↔ Supabase Tokyo) có thể cần vài giây cho nhiều trang dữ liệu.
   var PAGE_SIZE = 50;
   var SALE_UNIT = 1e9;
   var RENT_UNIT = 1e6;
@@ -104,8 +105,7 @@
           if (!config) return; // danh mục website không có: bỏ qua, không tự thêm danh mục.
           (bySlug[config.slug] = bySlug[config.slug] || []).push(toCatalogItem(listing, config));
         });
-        // Chưa có tin nào trên API (ví dụ database chưa nạp dữ liệu): giữ dữ liệu tĩnh.
-        if (!listings.length) return;
+        // Kể cả khi API trả 0 tin: không quay về dữ liệu tĩnh, vì tin tĩnh có thể đã bị ẩn / hết hạn / đã bán.
         slugs.forEach(function (slug) {
           catalog.bySlug[slug].items = bySlug[slug] || [];
         });

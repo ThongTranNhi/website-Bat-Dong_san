@@ -890,6 +890,8 @@ viewTabButtons.forEach(btn => {
   ];
 
   // Specific Custom Properties Database (Redfin & Rever URLs referenced)
+  const escapeHtml = (value) => String(value).replace(/[&<>"'`]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' })[ch]);
+
   const PROPERTIES_DB = {
     'p-1': {
       "id": "p-1",
@@ -3286,14 +3288,15 @@ viewTabButtons.forEach(btn => {
     // Description
     const descEl = document.getElementById('pdt-desc');
     if (descEl && Array.isArray(prop.desc)) {
-      descEl.innerHTML = prop.desc.map(p => '<p>' + p + '</p>').join('');
+      // Mô tả / tiện ích có thể đến từ API (tin do thành viên nhập): escape trước khi ghép HTML (chống XSS).
+      descEl.innerHTML = prop.desc.map(p => '<p>' + escapeHtml(p) + '</p>').join('');
     }
 
     // Amenities
     const amenEl = document.getElementById('pdt-amenities');
     if (amenEl && Array.isArray(prop.amenities)) {
       amenEl.innerHTML = prop.amenities.map(a => 
-        '<div class="amenity-chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ' + a + '</div>'
+        '<div class="amenity-chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ' + escapeHtml(a) + '</div>'
       ).join('');
     }
 
@@ -3504,7 +3507,7 @@ viewTabButtons.forEach(btn => {
     if (!lbThumbsStrip) return;
     const photos = currentProperty.photos || LUXURY_PHOTO_POOL;
     lbThumbsStrip.innerHTML = photos.map((p, idx) => 
-      '<div class="lightbox-thumb-item ' + (idx === currentActivePhotoIdx ? 'active' : '') + '" data-idx="' + idx + '"><img src="' + p + '" alt="Ảnh thu nhỏ ' + (idx + 1) + '"></div>'
+      '<div class="lightbox-thumb-item ' + (idx === currentActivePhotoIdx ? 'active' : '') + '" data-idx="' + idx + '"><img src="' + escapeHtml(p) + '" alt="Ảnh thu nhỏ ' + (idx + 1) + '"></div>'
     ).join('');
 
     lbThumbsStrip.querySelectorAll('.lightbox-thumb-item').forEach(item => {

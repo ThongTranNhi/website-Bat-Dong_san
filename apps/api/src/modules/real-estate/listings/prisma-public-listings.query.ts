@@ -218,6 +218,8 @@ export class PrismaPublicListingsQuery extends PublicListingsQuery {
     const [totalItems, rows] = await Promise.all([
       this.prisma.listing.count({ where }),
       this.prisma.listing.findMany({
+        // Một câu SQL (JOIN/JSON) thay vì 7 lượt đi về tuần tự cho advisor, revision, category và 3 tầng địa điểm.
+        relationLoadStrategy: 'join',
         where,
         select: PUBLIC_SELECT,
         orderBy: [...ORDER_BY[filter.sort], { id: 'asc' }],
@@ -234,6 +236,7 @@ export class PrismaPublicListingsQuery extends PublicListingsQuery {
 
   async findBySlug(slug: string): Promise<PublicListingRecord | null> {
     const row = await this.prisma.listing.findFirst({
+      relationLoadStrategy: 'join',
       where: {
         slug,
         status: 'PUBLISHED',

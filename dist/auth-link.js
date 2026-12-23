@@ -1,6 +1,6 @@
 /*
- * Liên kết "Đăng nhập" sang ứng dụng tài khoản (apps/web, Next.js).
- * Production: Nginx chuyển mọi đường dẫn không phải /api tới apps/web, nên giữ nguyên "/dang-nhap" cùng domain.
+ * Liên kết "Đăng nhập" / "Đăng ký" trên header sang ứng dụng tài khoản (apps/web, Next.js).
+ * Production: Nginx chuyển mọi đường dẫn không phải /api tới apps/web, nên giữ nguyên "/dang-nhap", "/dang-ky" cùng domain.
  * Máy phát triển: website tĩnh chạy cổng 4173, apps/web chạy cổng 3000 nên đổi sang http://localhost:3000.
  */
 (function () {

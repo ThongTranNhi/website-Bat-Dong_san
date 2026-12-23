@@ -146,23 +146,29 @@ export class PrismaUsersRepository extends UsersRepository {
       if (count === 0) return false;
     } catch (error) {
       if (!violatesUnique(error, 'email')) throw error;
-      await this.prisma.user.updateMany({
-        where: { id: userId, status: 'PENDING_VERIFICATION', phoneVerifiedAt: null },
+      const { count } = await this.prisma.user.updateMany({
+        where: { id: userId, status: 'PENDING_VERIFICATION', phoneVerifiedAt: null, deletedAt: null },
         data: { phone: input.phone, passwordHash: input.passwordHash, email: null, normalizedEmail: null },
       });
+      // Tài khoản vừa được kích hoạt (hoặc xóa) giữa hai câu lệnh: không đụng tới hồ sơ của tài khoản đó.
+      if (count === 0) return false;
     }
     await this.prisma.profile.update({ where: { userId }, data: { displayName: input.displayName } });
     return true;
   }
 
-  async markPhoneVerified(userId: string, at: Date): Promise<void> {
-    await this.prisma.$transaction([
-      this.prisma.user.update({ where: { id: userId }, data: { phoneVerifiedAt: at } }),
-      this.prisma.user.updateMany({
-        where: { id: userId, status: 'PENDING_VERIFICATION' },
-        data: { status: 'ACTIVE' },
-      }),
-    ]);
+  async activatePendingPhoneMember(userId: string, at: Date, expectedPasswordHash: string): Promise<boolean> {
+    const { count } = await this.prisma.user.updateMany({
+      where: {
+        id: userId,
+        status: 'PENDING_VERIFICATION',
+        phoneVerifiedAt: null,
+        deletedAt: null,
+        passwordHash: expectedPasswordHash,
+      },
+      data: { phoneVerifiedAt: at, status: 'ACTIVE' },
+    });
+    return count === 1;
   }
 
   async recordLogin(userId: string, at: Date): Promise<void> {

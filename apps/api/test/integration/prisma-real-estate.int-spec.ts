@@ -61,6 +61,7 @@ const moderation = new ModerationService(
   new UserDirectory(users),
   clock,
   listingMedia,
+  createTestConfig(),
 );
 
 /** Thêm 3 ảnh thẳng vào listing_media (bỏ qua xử lý ảnh) và gắn vào bản nháp. */

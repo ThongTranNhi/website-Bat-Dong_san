@@ -9,6 +9,16 @@
   let currentPage = 1;
   const itemsPerPage = 24;
 
+  // Tin từ API do thành viên nhập (tiêu đề, mô tả...): escape mọi chuỗi trước khi ghép vào HTML (chống XSS).
+  // Chỉ dùng khi dựng HTML; popup chi tiết dùng textContent nên nhận item gốc.
+  const escapeHtml = (value) => String(value).replace(/[&<>"'`]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' })[ch]);
+  const escItem = (value) => {
+    if (typeof value === 'string') return escapeHtml(value);
+    if (Array.isArray(value)) return value.map(escItem);
+    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, escItem(v)]));
+    return value;
+  };
+
   let map = null;
   let markerMap = new Map();
   let markerCluster = null;
@@ -100,7 +110,7 @@
       `;
       document.getElementById('empty-reset-btn')?.addEventListener('click', resetAll);
     } else {
-      catalogGrid.innerHTML = pageItems.map(item => `
+      catalogGrid.innerHTML = pageItems.map(escItem).map(item => `
         <article class="catalog-card" id="card-${item.id}" data-id="${item.id}">
           <div class="catalog-card-media">
             <img src="${item.image}" alt="${item.title}" loading="lazy">
@@ -194,7 +204,8 @@
       card.addEventListener('click', (e) => {
         if (e.target.closest('.card-save-btn')) return;
         const marker = markerMap.get(id);
-        if (marker && map) {
+        // Bản đồ đang ẩn (danh sách trên di động): không di chuyển bản đồ kích thước 0.
+        if (marker && map && map.getSize().x > 0 && map.getSize().y > 0) {
           const open = () => {
             map.panTo(marker.getLatLng(), { animate: true, duration: 0.5 });
             marker.openPopup();
@@ -263,7 +274,12 @@
 
     const latLngs = [];
 
-    pageItems.forEach(item => {
+    const isValid = window.AsteriaMapCluster ? window.AsteriaMapCluster.isValidLatLng : (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng);
+    const skipped = pageItems.filter(item => !isValid(item.lat, item.lng)).map(item => item.id);
+    // Tin thiếu / sai toạ độ: không đặt ghim (không dùng toạ độ giả); tin vẫn hiện trong danh sách.
+    if (skipped.length) console.warn(`[bản đồ] Bỏ qua ${skipped.length} tin không có toạ độ hợp lệ:`, skipped);
+
+    pageItems.filter(item => isValid(item.lat, item.lng)).map(escItem).forEach(item => {
       const pinHtml = `<div class="map-price-pin" id="pin-${item.id}">${formatPrice(item.price)}</div>`;
       const icon = L.divIcon({
         className: 'custom-leaflet-pin',
@@ -323,7 +339,7 @@
     if (markerCluster) {
       markerCluster.show(Array.from(markerMap.values()), { intro: !mapIntroDone });
       mapIntroDone = true;
-    } else if (latLngs.length > 0) {
+    } else if (latLngs.length > 0 && map.getSize().x > 0 && map.getSize().y > 0) {
       const bounds = L.latLngBounds(latLngs);
       map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
     }

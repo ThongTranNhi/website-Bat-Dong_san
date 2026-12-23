@@ -48,7 +48,7 @@ describe('parseEnv', () => {
       },
       sms: { provider: 'log' },
       media: {
-        driver: 'local',
+        driver: 'none',
         localDir: join(API_APP_ROOT, '.media'),
         maxUploadBytes: 10 * 1024 * 1024,
         maxPerListing: 60,

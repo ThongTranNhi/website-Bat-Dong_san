@@ -245,7 +245,7 @@ function folderTree() {
       ] },
       { path: 'dist', name: 'dist/', note: 'Website tĩnh đang chạy (HTML/CSS/JS)', children: [
         { path: 'dist', name: '*.html', note: filesIn('dist', /\.html$/).join(', ') },
-        { path: 'dist', name: '*-api.js', note: `${filesIn('dist', /-api\.js$/).join(', ')} (gọi backend, giữ dữ liệu tĩnh khi lỗi)` },
+        { path: 'dist', name: '*-api.js', note: `${filesIn('dist', /-api\.js$/).join(', ')} (gọi backend; chỉ khi API lỗi/chậm mới giữ dữ liệu tĩnh)` },
         { path: 'dist', name: '*-data.js', note: `${filesIn('dist', /-data\.js$/).join(', ')} (dữ liệu tĩnh dự phòng)` },
         { path: 'dist/assets', name: 'assets/', note: 'Ảnh, mặt bằng, avatar chuyên viên' },
       ] },
@@ -585,14 +585,14 @@ function renderWorkflow({ endpoints }) {
 
   // A. Luồng dữ liệu
   let y = 200;
-  p.push(section(y, 'A. Luồng dữ liệu của website', 'Trang hiện dữ liệu tĩnh ngay, sau đó thay bằng dữ liệu API nếu API trả về trong 4 giây; lỗi thì giữ dữ liệu tĩnh.', 'done'));
+  p.push(section(y, 'A. Luồng dữ liệu của website', 'Trang hiện dữ liệu tĩnh ngay, rồi thay bằng dữ liệu API nếu API trả lời trong 10 giây (kể cả 0 tin: tin đã ẩn / hết hạn / đã bán không hiện lại). Chỉ khi API lỗi hoặc chậm mới giữ dữ liệu tĩnh.', 'done'));
   y += 60;
   p.push(
     box(40, y, 220, 110, 'Trình duyệt', ['Khách truy cập', 'website Asteria']),
-    box(320, y, 300, 110, 'Website tĩnh (dist/)', ['HTML/CSS/JS + *-data.js', 'hiện dữ liệu tĩnh ngay', '*-api.js gọi API (timeout 4s)']),
+    box(320, y, 300, 110, 'Website tĩnh (dist/)', ['HTML/CSS/JS + *-data.js', 'hiện dữ liệu tĩnh ngay', '*-api.js gọi API (timeout 10s)']),
     box(680, y, 330, 110, 'API NestJS  /api/v1', ['Guard, Zod, rate limit, CORS', 'Không trả PII của chủ nhà', 'Swagger tắt ở production'], { stroke: GOLD }),
     box(1070, y, 220, 110, 'Prisma ORM', ['Truy vấn có kiểu', 'migrate deploy']),
-    box(1350, y, 210, 110, 'Supabase', ['PostgreSQL', 'RLS bật, chặn Data API', 'SSL + CA riêng']),
+    box(1350, y, 210, 110, 'Supabase', ['PostgreSQL', 'RLS bật, thu hồi quyền anon/', 'authenticated/service_role']),
     arrow(260, y + 55, 320, y + 55),
     arrow(620, y + 45, 680, y + 45, { gold: true, label: 'fetch' }),
     arrow(680, y + 75, 620, y + 75, { dash: true, label: 'JSON' }),
@@ -706,7 +706,7 @@ function renderSystemArchitecture({ modules, tables, migrations }) {
   const cf = cols(4, 20);
   p.push(
     band(yF, hF, 'GIAO DIỆN'),
-    sbox(cf[0].x, yF, cf[0].w, hF, 'Website tĩnh · dist/', ['9 trang HTML/CSS/JS đang chạy', '*-api.js gọi API, lỗi thì giữ dữ liệu tĩnh', { text: 'tools/preview-server.mjs · :4173', mono: true }], 'done'),
+    sbox(cf[0].x, yF, cf[0].w, hF, 'Website tĩnh · dist/', ['9 trang HTML/CSS/JS đang chạy', '*-api.js gọi API; API lỗi/chậm mới dùng dữ liệu tĩnh', { text: 'tools/preview-server.mjs · :4173', mono: true }], 'done'),
     sbox(cf[1].x, yF, cf[1].w, hF, 'apps/web · Next.js', ['Khách + Member Dashboard', 'Mới có layout.tsx, page.tsx', 'chưa gọi API'], 'wip'),
     sbox(cf[2].x, yF, cf[2].w, hF, 'apps/admin · React + Vite', ['Duyệt tin, CRM, nhân sự, hoa hồng', 'Mới có package.json, tsconfig.json'], 'plan'),
     sbox(cf[3].x, yF, cf[3].w, hF, 'packages/*', ['contracts, api-client, ui, utils, config', 'Đã khai báo; API chưa import', 'config: tsconfig.base.json (đang dùng)'], 'wip'),
@@ -743,8 +743,8 @@ function renderSystemArchitecture({ modules, tables, migrations }) {
   const hD = 118;
   p.push(
     band(yD, hD, 'DỮ LIỆU'),
-    sbox(cf[0].x, yD, cf[0].w, hD, 'Supabase PostgreSQL', [`${tables} bảng, ${migrations} migration trong repo`, 'Prisma 7 + adapter-pg, SSL + CA riêng', 'RLS bật, chặn Data API công khai'], 'done'),
-    sbox(cf[1].x, yD, cf[1].w, hD, 'Lưu trữ ảnh / media', ['Supabase Storage, bucket riêng tư', 'URL ký 1 giờ; ảnh WebP, bỏ GPS', 'Bucket chưa tạo trên production'], 'wip'),
+    sbox(cf[0].x, yD, cf[0].w, hD, 'Supabase PostgreSQL', [`${tables} bảng, ${migrations} migration trong repo`, 'Prisma 7 + adapter-pg, SSL + CA riêng', 'RLS 25/25 bảng; Data API không đọc/ghi được'], 'done'),
+    sbox(cf[1].x, yD, cf[1].w, hD, 'Lưu trữ ảnh / media', ['Supabase Storage, bucket listing-media riêng tư', 'URL ký 1 giờ; ảnh WebP, bỏ GPS/EXIF', 'Lỗi Storage → 503, không tạo ảnh mồ côi'], 'done'),
     sbox(cf[2].x, yD, cf[2].w, hD, 'Email', ['EmailSender = NoopEmailSender', 'Chưa có nhà cung cấp: email xác minh', 'và đặt lại mật khẩu chưa gửi thật'], 'wip'),
     sbox(cf[3].x, yD, cf[3].w, hD, 'Redis', ['Khai báo trong docker-compose', 'API chưa dùng (rate limit lưu', 'trong bộ nhớ của tiến trình)'], 'plan'),
   );
@@ -1133,7 +1133,7 @@ function renderDeployment() {
   p.push(
     sbox(40, y, 360, 150, 'Máy phát triển', ['pnpm + turbo, Node 22', { text: 'API dev: pnpm run dev → :4000', mono: true }, { text: 'node tools/preview-server.mjs → :4173', mono: true }, 'typecheck · oxlint · vitest chạy tay'], 'done'),
     sbox(460, y, 330, 150, 'GitHub', ['Repo + nhánh feature/fix/chore', 'Pull Request tạo thủ công', 'Chưa có GitHub Actions'], 'done'),
-    sbox(850, y, 330, 150, 'Supabase', ['PostgreSQL production', 'prisma migrate deploy (thủ công)', 'seed:website-* (chạy thử, rồi --apply)', 'Kết nối SSL, RLS bật'], 'done'),
+    sbox(850, y, 330, 150, 'Supabase', ['PostgreSQL production', 'prisma migrate deploy (thủ công)', 'seed:website-* (chạy thử, rồi --apply)', 'SSL, RLS bật, quyền Data API thu hồi'], 'done'),
     sbox(1230, y, 330, 150, 'Hosting tĩnh dist/', [{ text: '.openai/hosting.json → dist', mono: true }, 'Cấu hình có trong repo;', 'chưa xác minh đang chạy ở đâu'], 'wip'),
     sarrow([[400, y + 50], [460, y + 50]], 'done', 'git push', [403, y + 42]),
     sarrow([[220, y + 150], [220, y + 185], [1015, y + 185], [1015, y + 154]], 'done', 'prisma migrate deploy + seed (thủ công, có duyệt)', [440, y + 179]),

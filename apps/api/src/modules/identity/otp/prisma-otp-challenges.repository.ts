@@ -61,8 +61,16 @@ export class PrismaOtpChallengesRepository extends OtpChallengesRepository {
     });
   }
 
-  async recordFailedAttempt(id: string, maxAttempts: number, now: Date): Promise<void> {
-    await this.prisma.otpChallenge.update({ where: { id }, data: { attempts: { increment: 1 } } });
+  async claimAttempt(id: string, maxAttempts: number, now: Date): Promise<boolean> {
+    // Một câu UPDATE có điều kiện: Postgres khóa dòng, nên các request song song lần lượt giữ lượt và dừng ở maxAttempts.
+    const { count } = await this.prisma.otpChallenge.updateMany({
+      where: { id, consumedAt: null, invalidatedAt: null, expiresAt: { gt: now }, attempts: { lt: maxAttempts } },
+      data: { attempts: { increment: 1 } },
+    });
+    return count === 1;
+  }
+
+  async invalidateIfExhausted(id: string, maxAttempts: number, now: Date): Promise<void> {
     await this.prisma.otpChallenge.updateMany({
       where: { id, invalidatedAt: null, attempts: { gte: maxAttempts } },
       data: { invalidatedAt: now },

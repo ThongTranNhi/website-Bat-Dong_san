@@ -311,25 +311,24 @@ describe('Hợp đồng tin website ↔ API (dist/catalog-api.js)', () => {
     it.each([
       ['API lỗi', async () => ({ ok: false, json: async () => ({}) })],
       ['mạng lỗi', async () => Promise.reject(new Error('offline'))],
-      [
-        'API chưa có tin',
-        async () => ({
-          ok: true,
-          json: async () => ({
-            items: [],
-            page: 1,
-            pageSize: 50,
-            totalItems: 0,
-            totalPages: 0,
-          }),
-        }),
-      ],
     ])('%s: giữ dữ liệu tĩnh', async (_name, fetchImpl) => {
       const window = runLoader(`?cat=${slug}`, fetchImpl);
       await window.ASTERIA_CATALOG_READY;
       expect(plain(window.ASTERIA_CATALOG!.bySlug[slug]!.items)).toEqual(
         plain(categoryItems),
       );
+    });
+
+    // Phase 1.1: API trả lời thành công là nguồn đúng. Tin tĩnh có thể đã bị ẩn / hết hạn / đã bán trên
+    // database, nên 0 tin từ API phải hiện 0 tin, không quay về dữ liệu tĩnh.
+    it('API trả 0 tin: hiện 0 tin, không quay về dữ liệu tĩnh', async () => {
+      const window = runLoader(`?cat=${slug}`, async () => ({
+        ok: true,
+        json: async () => ({ items: [], page: 1, pageSize: 50, totalItems: 0, totalPages: 0 }),
+      }));
+      await window.ASTERIA_CATALOG_READY;
+      expect(plain(window.ASTERIA_CATALOG!.bySlug[slug]!.items)).toEqual([]);
+      expect(window.ASTERIA_CATALOG!.source).toBe('api');
     });
   });
 });

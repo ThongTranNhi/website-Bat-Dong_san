@@ -9,7 +9,7 @@
  * app.js gọi window.AsteriaProjectsApi.attach(PROPERTIES_DB) ngay sau khi khai báo dữ liệu.
  */
 (function () {
-  var TIMEOUT_MS = 4000;
+  var TIMEOUT_MS = 10000; // Database ở xa (vd. máy dev ↔ Supabase Tokyo) có thể cần vài giây cho nhiều trang dữ liệu.
   var PRICE_UNIT = 1e9; // giá dự án trên website tính bằng tỷ
   var RENT_PRICE_UNIT = 1e6; // giá thuê tính bằng triệu/tháng
   var DEVELOPER_PREFIX = 'CĐT: ';
@@ -247,16 +247,33 @@
       : document.querySelector(selector + '[data-prop-id="' + id + '"]');
   }
 
+  /**
+   * API trả lời thành công thì API là nguồn đúng: thẻ tĩnh không còn trên API (đã ẩn, hết hạn, đã bán)
+   * bị ẩn đi và gỡ khỏi PROPERTIES_DB, thay vì tiếp tục hiện dữ liệu cũ.
+   */
+  function hideMissing(db, selector, liveIds) {
+    if (typeof document === 'undefined') return;
+    Array.prototype.forEach.call(document.querySelectorAll(selector + '[data-prop-id]'), function (cardEl) {
+      var id = cardEl.getAttribute('data-prop-id');
+      if (liveIds[id]) return;
+      cardEl.hidden = true;
+      cardEl.style.display = 'none';
+      delete db[id];
+    });
+  }
+
   function attachProjects(db) {
     return fetchJson('/projects').then(function (body) {
       var projects = (body && body.projects) || [];
-      if (!projects.length) return 'static';
+      var live = {};
       projects.forEach(function (project) {
+        live[project.slug] = true;
         mergeEntry(db, project.slug, toProperty(project));
         var card = toCard(project);
         var cardEl = card && findCard('.project-card', project.slug);
         if (cardEl) applyCard(cardEl, card);
       });
+      hideMissing(db, '.project-card', live);
       return 'api';
     });
   }
@@ -264,19 +281,21 @@
   function attachShowcase(db) {
     return fetchJson('/collections/' + SHOWCASE_COLLECTION).then(function (body) {
       var items = (body && body.items) || [];
-      if (!items.length) return 'static';
+      var live = {};
       items.forEach(function (item) {
+        live[item.slug] = true;
         mergeEntry(db, item.slug, toShowcaseProperty(item));
         var cardEl = findCard('.verified-card', item.slug);
         if (cardEl) applyCard(cardEl, toShowcaseCard(item));
       });
+      hideMissing(db, '.verified-card', live);
       return 'api';
     });
   }
 
   /**
-   * Nhận PROPERTIES_DB của app.js. Dự án và tin "Độc quyền" được lấy độc lập: phần nào API lỗi,
-   * chậm hoặc rỗng thì phần đó giữ dữ liệu tĩnh. Promise luôn resolve.
+   * Nhận PROPERTIES_DB của app.js. Dự án và tin "Độc quyền" được lấy độc lập: phần nào API lỗi hoặc
+   * chậm thì phần đó giữ dữ liệu tĩnh; API trả lời thành công thì chỉ hiện đúng những gì API trả. Promise luôn resolve.
    */
   function attach(db) {
     if (typeof fetch !== 'function') return Promise.resolve({ projects: 'static', showcase: 'static' });
