@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { cspHeader, cspMode } from './csp.mjs';
 
 /**
  * Một domain cho cả hệ thống (Vercel):
@@ -22,12 +23,16 @@ const API_REWRITE = PREVIEW_READ_ONLY
   : { source: '/api/v1/:path*', destination: `${API_ORIGIN}/api/v1/:path*` };
 const STATIC_SITE_EMBEDDED = existsSync(fileURLToPath(new URL('./public/index.html', import.meta.url)));
 
+// Content Security Policy: mặc định Report-Only (xem csp.mjs). Đặt CSP_MODE=enforce lúc build để thực thi.
+const CSP = cspHeader({ mode: cspMode(process.env.CSP_MODE), dev: process.env.NODE_ENV !== 'production' });
+
 const SECURITY_HEADERS = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), payment=(), geolocation=(self)' },
   { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+  ...(CSP ? [CSP] : []),
 ];
 
 /** @type {import('next').NextConfig} */

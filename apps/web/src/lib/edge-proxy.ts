@@ -48,7 +48,8 @@ export function proxiedRequestHeaders(incoming: Headers, secret: string, clientI
  * Chủ dự án có thể mở ghi cho một Preview cụ thể bằng biến PREVIEW_ALLOW_WRITES=true (môi trường Preview trên Vercel).
  */
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
-const PREVIEW_WRITABLE_PATHS = new Set(['/api/v1/auth/login', '/api/v1/auth/refresh', '/api/v1/auth/logout']);
+// Báo cáo CSP của trình duyệt chỉ ghi log, không ghi database.
+const PREVIEW_WRITABLE_PATHS = new Set(['/api/v1/auth/login', '/api/v1/auth/refresh', '/api/v1/auth/logout', '/api/v1/security/csp-report']);
 
 export function isPreviewReadOnly(env: Record<string, string | undefined>): boolean {
   return env.VERCEL_ENV === 'preview' && env.PREVIEW_ALLOW_WRITES !== 'true';
