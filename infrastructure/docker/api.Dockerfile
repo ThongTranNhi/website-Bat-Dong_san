@@ -27,9 +27,12 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 
 # ---- Build (prisma generate + nest build)
 FROM deps AS build
+# tsconfig của API kế thừa packages/config/tsconfig.base.json
+COPY packages/config packages/config
 COPY apps/api apps/api
 RUN pnpm --filter @real-estate/api build \
  && pnpm --filter @real-estate/api deploy --prod /out \
+ && rm -rf /out/dist /out/src /out/test /out/tsconfig.build.tsbuildinfo \
  && cp -r apps/api/dist /out/dist
 
 # ---- Chạy migration (một lần, thủ công, sau phê duyệt): có Prisma CLI và thư mục prisma/
