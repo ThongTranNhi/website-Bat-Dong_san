@@ -96,8 +96,10 @@ const ERD_COLUMNS = [
     color: '#a16207',
     models: ['ListingShowcase', 'ListingDistrictPlacement', 'Contact', 'Lead'],
   },
+  { title: 'CRM · chăm sóc & giao dịch', color: '#047857', models: ['LeadActivity', 'Appointment', 'Deal'] },
+  { title: 'Vận hành nền tảng', color: '#7c3aed', models: ['Article', 'AbuseReport', 'Notification', 'AppSetting', 'AuditLog'] },
 ];
-const CRM_MODELS = new Set(['Contact', 'Lead']);
+const CRM_MODELS = new Set(['Contact', 'Lead', 'LeadActivity', 'Appointment', 'Deal']);
 
 function renderErd(models) {
   const BOX_W = 350;
@@ -785,7 +787,9 @@ const USE_CASES = [
       ['Xem tin theo quận', 'GET /districts/:district/listings', 'done', { eps: ['GET /districts/:district/listings'] }],
       ['Xem dự án & tin Độc quyền', 'GET /projects · /collections', 'done', { eps: ['GET /projects', 'GET /collections/:collection'] }],
       ['Gửi form tư vấn / xem nhà', 'POST /leads', 'done', { eps: ['POST /leads'] }],
-      ['Đọc tin tức, wiki, phân tích', 'dữ liệu tĩnh · content trống', 'wip', { empty: ['content/articles'] }],
+      ['Đọc tin tức do doanh nghiệp đăng', 'GET /content/articles (+ dữ liệu tĩnh)', 'wip', { eps: ['GET /content/articles', 'GET /content/articles/:slug'] }],
+      ['Báo cáo tin vi phạm', 'POST /listings/:slug/reports', 'wip', { eps: ['POST /listings/:slug/reports'] }],
+      ['Thông tin liên hệ doanh nghiệp', 'GET /settings/public', 'wip', { eps: ['GET /settings/public'] }],
       ['Xem chi tiết tin theo slug', 'GET /listings/:slug', 'wip', { eps: ['GET /listings/:slug'] }],
       ['Tra cứu danh mục, khu vực', 'GET /categories · /locations', 'wip', { eps: ['GET /categories', 'GET /locations'] }],
       ['Xem chi tiết dự án', 'GET /projects/:slug', 'wip', { eps: ['GET /projects/:slug'] }],
@@ -813,7 +817,7 @@ const USE_CASES = [
       ['Chọn vị trí trên bản đồ', 'GET /geocoding/search · /reverse', 'wip', { eps: ['GET /geocoding/search', 'GET /geocoding/reverse'] }],
       ['Ẩn / hiện, gia hạn tin', 'POST /me/listings/:id/hide · /renew', 'wip', { eps: ['POST /me/listings/:listingId/hide', 'POST /me/listings/:listingId/unhide', 'POST /me/listings/:listingId/renew'] }],
       ['Lưu tin yêu thích', 'module favorites trống', 'plan', { empty: ['platform/favorites'] }],
-      ['Nhận thông báo kết quả duyệt', 'module notifications trống', 'plan', { empty: ['platform/notifications'] }],
+      ['Nhận thông báo kết quả duyệt', 'GET /me/notifications', 'wip', { eps: ['GET /me/notifications', 'POST /me/notifications/read'] }],
     ],
   },
   {
@@ -832,25 +836,31 @@ const USE_CASES = [
     cases: [
       ['Xem danh sách role', 'GET /identity/roles', 'wip', { eps: ['GET /identity/roles'] }],
       ['Xem danh sách lead', 'GET /crm/leads', 'wip', { eps: ['GET /crm/leads'] }],
-      ['Phân công lead cho Sales', 'module crm/assignments trống', 'plan', { empty: ['crm/assignments'] }],
+      ['Phân công lead cho Sales', 'POST /crm/leads/:id/assign', 'wip', { eps: ['POST /crm/leads/:leadId/assign', 'POST /crm/leads'] }],
+      ['Thống kê xử lý lead', 'GET /crm/stats', 'wip', { eps: ['GET /crm/stats'] }],
       ['Xem, khóa / mở khóa tài khoản', 'GET /admin/users · …/suspend', 'wip', { eps: ['GET /admin/users', 'POST /admin/users/:userId/suspend', 'POST /admin/users/:userId/reactivate'] }],
       ['Bảng quản lý mọi tin', 'GET /admin/listings', 'wip', { eps: ['GET /admin/listings'] }],
-      ['Gán role cho người dùng', 'chưa có API', 'plan', {}],
+      ['Tạo nhân viên, đổi role', 'POST /admin/users/staff · …/role', 'wip', { eps: ['POST /admin/users/staff', 'POST /admin/users/:userId/role'] }],
+      ['Bài viết website', 'GET · POST · PATCH /admin/articles', 'wip', { eps: ['GET /admin/articles', 'POST /admin/articles', 'PATCH /admin/articles/:id', 'POST /admin/articles/:id/status'] }],
+      ['Xử lý báo cáo vi phạm', 'GET /admin/abuse-reports', 'wip', { eps: ['GET /admin/abuse-reports', 'POST /admin/abuse-reports/:id/resolve'] }],
+      ['Gửi thông báo', 'POST /admin/notifications', 'wip', { eps: ['GET /admin/notifications', 'POST /admin/notifications'] }],
+      ['Cài đặt vận hành', 'GET · PUT /admin/settings', 'wip', { eps: ['GET /admin/settings', 'PUT /admin/settings/:key', 'DELETE /admin/settings/:key'] }],
       ['Quản lý phòng ban, nhân sự', 'module organization trống', 'plan', { empty: ['organization/departments', 'organization/employees', 'organization/teams'] }],
-      ['Hoa hồng, giao dịch', 'module brokerage trống', 'plan', { empty: ['brokerage/commissions', 'brokerage/transactions'] }],
+      ['Kết quả giao dịch (deal)', 'GET /crm/deals', 'wip', { eps: ['GET /crm/deals', 'PATCH /crm/deals/:dealId'] }],
+      ['Hoa hồng chia cho Sales', 'brokerage/commissions trống', 'plan', { empty: ['brokerage/commissions'] }],
       ['Số liệu tổng quan', 'GET /admin/overview', 'wip', { eps: ['GET /admin/overview'] }],
-      ['Nhật ký audit lưu DB', 'audit-logs trống (đang ghi log)', 'plan', { empty: ['platform/audit-logs'] }],
+      ['Nhật ký audit lưu DB', 'GET /admin/audit-logs', 'wip', { eps: ['GET /admin/audit-logs'] }],
     ],
   },
   {
     actor: 'Sales',
-    note: ['Role EMPLOYEE, TEAM_LEAD', '(role đã có, chưa được', 'cấp quyền nào)'],
+    note: ['EMPLOYEE: crm.leads.work', 'TEAM_LEAD: + phân công,', 'thống kê (migration chờ duyệt)'],
     cases: [
-      ['Nhận lead được phân công', 'module crm/assignments trống', 'plan', { empty: ['crm/assignments'] }],
-      ['Cập nhật tiến độ lead', 'module crm/pipeline trống', 'plan', { empty: ['crm/pipeline'] }],
-      ['Ghi hoạt động chăm sóc', 'module crm/activities trống', 'plan', { empty: ['crm/activities'] }],
-      ['Hẹn lịch xem nhà', 'brokerage/appointments trống', 'plan', { empty: ['brokerage/appointments'] }],
-      ['Đàm phán, chốt giao dịch', 'brokerage/negotiations trống', 'plan', { empty: ['brokerage/negotiations'] }],
+      ['Lead của tôi · Kanban', 'GET /crm/leads · /crm/board', 'wip', { eps: ['GET /crm/leads', 'GET /crm/board', 'GET /crm/leads/:leadId'] }],
+      ['Cập nhật tiến độ lead', 'POST /crm/leads/:id/status', 'wip', { eps: ['POST /crm/leads/:leadId/status'] }],
+      ['Ghi chú, cuộc gọi chăm sóc', 'POST …/activities', 'wip', { eps: ['POST /crm/leads/:leadId/activities'] }],
+      ['Hẹn lịch xem nhà', 'POST …/appointments', 'wip', { eps: ['POST /crm/leads/:leadId/appointments', 'GET /crm/appointments', 'PATCH /crm/appointments/:appointmentId'] }],
+      ['Đặt cọc, chốt giao dịch', 'POST …/deals', 'wip', { eps: ['POST /crm/leads/:leadId/deals'] }],
     ],
   },
 ];

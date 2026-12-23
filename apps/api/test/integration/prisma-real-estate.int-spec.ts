@@ -18,6 +18,7 @@ import { ListingMediaService } from '../../src/modules/real-estate/media/listing
 import { mediaKeys } from '../../src/modules/real-estate/media/media-storage.js';
 import { PrismaMediaRepository } from '../../src/modules/real-estate/media/prisma-media.repository.js';
 import { InMemoryMediaStorage } from '../support/real-estate-fakes.js';
+import { InMemoryAuditTrail, InMemoryNotifier } from '../support/platform-fakes.js';
 import { createTestConfig } from '../test-config.js';
 
 // Chạy trên PostgreSQL cục bộ đã áp dụng migration (xem setup-integration.ts). Mỗi lần chạy dùng dữ liệu
@@ -62,6 +63,8 @@ const moderation = new ModerationService(
   clock,
   listingMedia,
   createTestConfig(),
+  new InMemoryNotifier(),
+  new InMemoryAuditTrail(),
 );
 
 /** Thêm 3 ảnh thẳng vào listing_media (bỏ qua xử lý ảnh) và gắn vào bản nháp. */

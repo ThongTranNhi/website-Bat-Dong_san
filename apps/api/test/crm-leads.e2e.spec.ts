@@ -27,7 +27,7 @@ describe('CRM Leads (e2e)', () => {
       email: 'sales-admin@example.test',
       passwordHash,
       roles: ['MEMBER', 'EMPLOYEE', 'ADMIN'],
-      permissions: ['crm.leads.read'],
+      permissions: ['crm.leads.read', 'crm.leads.work'],
     });
     // Nhân viên chưa được gán quyền xem Lead.
     testApp.fakes.store.seedUser({
@@ -95,7 +95,7 @@ describe('CRM Leads (e2e)', () => {
     expect(response.status).toBe(400);
   });
 
-  it('chỉ nhân viên có crm.leads.read xem được danh sách Lead (BR-008)', async () => {
+  it('chỉ nhân viên có quyền CRM xem được danh sách Lead (BR-008)', async () => {
     expect((await call('GET', '/crm/leads')).status).toBe(401);
     expect((await call('GET', '/crm/leads', { token: tokens.employee })).status).toBe(403);
 

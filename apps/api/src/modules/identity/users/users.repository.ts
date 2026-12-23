@@ -47,6 +47,19 @@ export interface ProfileChanges {
 
 export type ProfileUpdateResult = 'UPDATED' | 'EMAIL_TAKEN';
 
+/** Tài khoản nhân viên do quản trị tạo: email công ty do doanh nghiệp cấp nên coi là đã xác minh lúc tạo. */
+export interface NewStaffAccount {
+  email: string;
+  normalizedEmail: string;
+  phone: string | null;
+  normalizedPhone: string | null;
+  passwordHash: string;
+  displayName: string;
+  role: RoleCode;
+  createdById: string;
+  at: Date;
+}
+
 /** Port lưu trữ user. Bản Prisma dùng ở runtime; test dùng bản in-memory. User đã xóa mềm bị bỏ qua. */
 /** Bộ lọc danh sách tài khoản cho quản trị (đã chuẩn hóa ở service). */
 export interface AdminUserQuery {
@@ -63,6 +76,10 @@ export abstract class UsersRepository {
   abstract listForAdmin(query: AdminUserQuery): Promise<{ items: UserAccount[]; total: number }>;
   /** Đổi trạng thái có điều kiện (chỉ khi đang ở `from`); false nếu trạng thái đã khác. */
   abstract setStatus(userId: string, from: UserStatus, to: UserStatus): Promise<boolean>;
+  /** null nếu email hoặc số điện thoại đã được dùng. */
+  abstract createStaffAccount(input: NewStaffAccount): Promise<UserAccount | null>;
+  /** Thay toàn bộ role của tài khoản bằng một role, chỉ khi role hiện tại đúng như `expected` (chống ghi đè đồng thời). */
+  abstract replaceRoles(userId: string, expected: readonly RoleCode[], next: RoleCode, assignedById: string): Promise<boolean>;
   abstract findByNormalizedEmail(normalizedEmail: string): Promise<UserAccount | null>;
   abstract findByNormalizedPhone(normalizedPhone: string): Promise<UserAccount | null>;
   abstract findById(id: string): Promise<UserAccount | null>;

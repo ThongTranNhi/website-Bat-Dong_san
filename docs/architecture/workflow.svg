@@ -39,7 +39,7 @@
 <path d="M1010 315L1070 315" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
 <path d="M1290 315L1350 315" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
 <text x="320" y="396" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Endpoint website đang gọi (đọc từ controller + mã trong dist/)</text>
-<text x="1560" y="396" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#64748b" text-anchor="end">Đủ 75 endpoint: xem sơ đồ API</text>
+<text x="1560" y="396" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#64748b" text-anchor="end">Đủ 110 endpoint: xem sơ đồ API</text>
 <text x="320" y="420" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">POST /api/v1/leads</text>
 <text x="760" y="420" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Form tư vấn / xem nhà / bảng giá (app.js)</text>
 <text x="320" y="440" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">GET /api/v1/districts/:district/listings</text>

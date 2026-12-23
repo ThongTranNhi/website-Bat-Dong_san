@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../database/prisma.service.js';
 import { Prisma } from '../../../generated/prisma/client.js';
-import { isRoleCode, PUBLIC_REGISTRATION_ROLE } from '../roles/role-codes.js';
+import { isRoleCode, PUBLIC_REGISTRATION_ROLE, type RoleCode } from '../roles/role-codes.js';
 import type { DemoVerificationStep, UserAccount, UserStatus } from './user.types.js';
 import {
   type AdminUserQuery,
@@ -12,6 +12,7 @@ import {
   type ProfileChanges,
   type ProfileUpdateResult,
   UsersRepository,
+  type NewStaffAccount,
 } from './users.repository.js';
 
 const USER_INCLUDE = {
@@ -237,6 +238,46 @@ export class PrismaUsersRepository extends UsersRepository {
       data: { phoneVerifiedAt: at, status: 'ACTIVE' },
     });
     return count === 1;
+  }
+
+  async createStaffAccount(input: NewStaffAccount): Promise<UserAccount | null> {
+    try {
+      const user = await this.prisma.$transaction(async (tx) => {
+        const role = await tx.role.findUniqueOrThrow({ where: { code: input.role } });
+        return tx.user.create({
+          data: {
+            email: input.email,
+            normalizedEmail: input.normalizedEmail,
+            phone: input.phone,
+            normalizedPhone: input.normalizedPhone,
+            passwordHash: input.passwordHash,
+            status: 'ACTIVE',
+            emailVerifiedAt: input.at,
+            profile: { create: { displayName: input.displayName } },
+            roles: { create: { roleId: role.id, assignedById: input.createdById } },
+          },
+          include: USER_INCLUDE,
+        });
+      });
+      return toUserAccount(user);
+    } catch (error) {
+      if (isUniqueViolation(error)) return null;
+      throw error;
+    }
+  }
+
+  async replaceRoles(userId: string, expected: readonly RoleCode[], next: RoleCode, assignedById: string): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      // Khóa dòng user để hai lần đổi role đồng thời không cùng đọc một trạng thái cũ.
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+      const current = await tx.userRole.findMany({ where: { userId }, select: { role: { select: { code: true } } } });
+      const codes = current.map((row) => row.role.code).sort();
+      if (codes.join(',') !== [...expected].sort().join(',')) return false;
+      const role = await tx.role.findUniqueOrThrow({ where: { code: next } });
+      await tx.userRole.deleteMany({ where: { userId } });
+      await tx.userRole.create({ data: { userId, roleId: role.id, assignedById } });
+      return true;
+    });
   }
 
   async createPendingEmailMember(input: EmailMemberInput): Promise<UserAccount | null> {

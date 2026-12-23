@@ -88,6 +88,24 @@ describe('ModerationService', () => {
     });
   });
 
+  it('báo kết quả cho thành viên qua thông báo trong ứng dụng và ghi nhật ký kiểm toán', async () => {
+    const services = createRealEstateServices();
+    const first = await submitCompleteListing(services);
+    await services.moderation.approve(services.users.moderator.id, first.revisionId, { checklist: PASSING_CHECKLIST });
+    const second = await submitCompleteListing(services, { title: 'Tin cần sửa' });
+    await services.moderation.reject(services.users.moderator.id, second.revisionId, REJECTION);
+
+    const received = services.notifier.forUser(services.users.member.id);
+    expect(received.map((item) => item.type)).toEqual(['LISTING_APPROVED', 'LISTING_REJECTED']);
+    expect(received.every((item) => item.link === '/tai-khoan/tin-dang')).toBe(true);
+    expect(services.audit.entries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ action: 'LISTING_APPROVED', actorId: services.users.moderator.id, targetId: first.listingId }),
+        expect.objectContaining({ action: 'LISTING_REJECTED', targetId: second.listingId }),
+      ]),
+    );
+  });
+
   it('duyệt cần checklist đầy đủ và đạt', async () => {
     const services = createRealEstateServices();
     const { revisionId } = await submitCompleteListing(services);

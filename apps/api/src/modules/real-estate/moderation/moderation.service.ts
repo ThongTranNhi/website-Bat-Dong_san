@@ -1,3 +1,4 @@
+import { AuditTrail, Notifier } from '../../platform/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   Clock,
@@ -120,6 +121,8 @@ export class ModerationService {
     @Inject(Clock) private readonly clock: Clock,
     @Inject(ListingMediaService) private readonly media: ListingMediaService,
     @Inject(APP_CONFIG) config: AppConfig,
+    @Inject(Notifier) private readonly notifier: Notifier,
+    @Inject(AuditTrail) private readonly audit: AuditTrail,
   ) {
     this.mapPinKey = mapPinOffsetKey(config.auth.jwt.secret);
   }
@@ -235,6 +238,33 @@ export class ModerationService {
     return record;
   }
 
+  /** Báo kết quả cho thành viên (trong ứng dụng) và ghi nhật ký kiểm toán. Lỗi ở đây không hủy quyết định đã lưu. */
+  private async afterDecision(
+    moderatorId: string,
+    listingId: string,
+    memberId: string,
+    title: string | null,
+    revisionId: string,
+    decision: DecisionType,
+    reasonCode: ReasonCode | null,
+  ): Promise<void> {
+    const name = title ? `"${title.slice(0, 80)}"` : 'của bạn';
+    const message =
+      decision === 'APPROVED'
+        ? { type: 'LISTING_APPROVED', title: `Tin ${name} đã được duyệt và hiển thị trên website` }
+        : decision === 'REJECTED'
+          ? { type: 'LISTING_REJECTED', title: `Tin ${name} không được duyệt`, body: 'Xem lý do trong mục Tin đăng của tôi.' }
+          : { type: 'LISTING_CHANGES_REQUESTED', title: `Tin ${name} cần chỉnh sửa trước khi duyệt`, body: 'Xem góp ý của nhân viên kiểm duyệt và gửi lại.' };
+    await this.notifier.notify([memberId], { ...message, link: '/tai-khoan/tin-dang', senderId: null });
+    await this.audit.record({
+      actorId: moderatorId,
+      action: `LISTING_${decision}`,
+      targetType: 'LISTING',
+      targetId: listingId,
+      metadata: { revisionId, reasonCode },
+    });
+  }
+
   private async decide(
     moderatorId: string,
     revisionId: string,
@@ -285,8 +315,10 @@ export class ModerationService {
             : null,
         now,
       });
-      if (result === 'recorded')
+      if (result === 'recorded') {
+        await this.afterDecision(moderatorId, listing.id, listing.memberId, revision.title, revisionId, decision, fields.reasonCode);
         return { revisionId, decision, listingStatus: plan.listingStatus };
+      }
       if (result === 'already-decided')
         throw new RealEstateError('MODERATION_ALREADY_DECIDED');
     }
