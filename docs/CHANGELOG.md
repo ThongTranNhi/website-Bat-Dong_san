@@ -2,6 +2,22 @@
 
 Lịch sử thay đổi của dự án, lập từ lịch sử Git. Định dạng theo [Keep a Changelog](https://keepachangelog.com/); dự án chưa gắn số phiên bản phát hành, nên các mục được nhóm theo nhánh và ngày.
 
+## [Chưa phát hành] — nhánh `feature/report-hotline-csp` (2026-12-24)
+
+Hoàn thiện ba chức năng nghiệp vụ còn thiếu theo phê duyệt của chủ dự án; chỉ đổi frontend trong phạm vi ba chức năng này, không thiết kế lại giao diện.
+
+### Thêm
+- Website: nút “Báo cáo tin này” trong popup chi tiết của trang danh mục (`dist/listing-report.js`), chỉ hiện với tin lấy từ API; chọn lý do (khớp API), mô tả tùy chọn, honeypot; gửi `POST /api/v1/listings/:slug/reports`, báo cáo hiện ở Admin → Báo cáo vi phạm.
+- Website: hotline (menu di động, footer, thông báo lỗi form tư vấn) đọc `company.hotline` từ `GET /api/v1/settings/public` (`dist/site-settings.js`); API lỗi, chậm hoặc giá trị không hợp lệ thì giữ số tĩnh.
+- Content-Security-Policy ở chế độ Report-Only: Website (`apps/web/csp.mjs`, `CSP_MODE=report-only|enforce|off`), Admin (`apps/admin/vercel.json`). Kiểm tra bằng Chrome headless trên bản build production: 10 trang, 21 trường hợp bản đồ, 0 vi phạm, 0 lỗi JavaScript.
+- API: `POST /api/v1/security/csp-report` nhận báo cáo CSP (`application/csp-report`, `application/reports+json`, tối đa 16 KB), ghi log cảnh báo đã bỏ query string; không lưu database.
+- Smoke test sau deploy kiểm tra header CSP và `/settings/public` (phát hiện migration chưa áp dụng).
+- `apps/api/scripts/db-release.mjs` (chỉ đọc, không cần Docker): `precheck` trạng thái database trước migration, `backup` toàn bộ bảng trong một snapshot (JSON + md5, ra `~/asteria-backups`), `postcheck` sau migration (dữ liệu cũ giữ nguyên, RLS, quyền).
+
+### Bảo mật (rà soát Code Scanning PR #11)
+- Các bản sửa chung đã đưa vào `chore/deployment` (xem mục bên dưới); nhánh này nhận lại qua merge.
+- Chỉ có ở nhánh này: test CSP so khớp nguyên từng nguồn (thay regex / chuỗi con); ruleset `main` thêm luật `code_scanning` chặn merge khi còn cảnh báo CodeQL High / Critical; `app.js?v=68` (nội dung khác bản `v=67` của `chore/deployment`).
+
 ## [Chưa phát hành] — nhánh `chore/deployment`: chuyển sang Vercel + Render (2026-12-24)
 
 Chủ dự án chốt kiến trúc triển khai: Website và Admin trên Vercel, API NestJS trên Render Free, Supabase Free cho PostgreSQL và Storage; VPS không dùng cho Asteria. Chưa tạo project / service thật, chưa deploy.

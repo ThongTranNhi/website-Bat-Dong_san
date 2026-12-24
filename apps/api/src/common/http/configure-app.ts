@@ -3,6 +3,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { AppConfig } from '../../config/env.js';
 import { REQUEST_ID_HEADER, requestIdMiddleware } from '../request-id/request-id.middleware.js';
+import { CSP_REPORT_CONTENT_TYPES } from '../../modules/platform/security/csp-report.js';
 import { edgeProxyClientIp, noStoreByDefault } from './edge-proxy.js';
 
 export const API_PREFIX = 'api';
@@ -28,6 +29,9 @@ export function configureApp(app: INestApplication, config: AppConfig): void {
   app.use(edgeProxyClientIp(config.proxySharedSecret));
   app.use(noStoreByDefault);
   app.use(requestIdMiddleware);
+  // Báo cáo CSP của trình duyệt không dùng application/json: đọc dạng text (tối đa 16 KB), controller tự parse.
+  // Parser JSON mặc định của Nest giữ nguyên cho mọi route khác.
+  (app as NestExpressApplication).useBodyParser('text', { type: CSP_REPORT_CONTENT_TYPES, limit: '16kb' });
   app.setGlobalPrefix(API_PREFIX);
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 

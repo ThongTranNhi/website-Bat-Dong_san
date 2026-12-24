@@ -84,6 +84,8 @@ async function smokeWeb() {
     expect(home.status === 200, `HTTP ${home.status}`);
     expect(/<title>[^<]*Asteria/i.test(home.body), 'không thấy tiêu đề Asteria');
     for (const header of REQUIRED_HEADERS) expect(home.headers.has(header), `thiếu header ${header}`);
+    const csp = home.headers.get('content-security-policy') ?? home.headers.get('content-security-policy-report-only');
+    expect(Boolean(csp && csp.includes('report-uri /api/v1/security/csp-report')), 'thiếu Content-Security-Policy (hoặc bản Report-Only)');
   });
   for (const page of ['/category.html', '/news.html', '/dang-nhap', '/dang-ky']) {
     await check(`${page} 200`, async () => {
@@ -109,6 +111,11 @@ async function smokeWeb() {
   await check('/health/ready: database kết nối được', async () => {
     const ready = await get('/api/v1/health/ready');
     expect(ready.status === 200, `HTTP ${ready.status}`);
+  });
+  await check('Cài đặt công khai (hotline) đọc được: migration platform_operations đã áp dụng', async () => {
+    const settings = await get('/api/v1/settings/public');
+    expect(settings.status === 200, `HTTP ${settings.status}`);
+    expect('company.hotline' in JSON.parse(settings.body), 'thiếu company.hotline');
   });
   await check('Phản hồi API không được cache (no-store), không lộ framework', async () => {
     const me = await get('/api/v1/auth/me');

@@ -746,6 +746,32 @@
       background: #ffffff; color: var(--text-main); border: 1px solid #cbd5e1; font-weight: 600;
       padding: 11px 16px; border-radius: 8px; text-decoration: none; font-size: 13px;
     }
+    /* Báo cáo tin (chỉ hiện với tin lấy từ API): liên kết nhỏ dưới các nút, mở form gọn ngay trong popup. */
+    .cat-modal-report { margin-top: 16px; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+    .cat-modal-report[hidden], .cat-modal-report-form[hidden] { display: none; }
+    .cat-modal-report-toggle {
+      background: none; border: none; padding: 0; color: #64748b; font-size: 12.5px; font-weight: 600;
+      text-decoration: underline; cursor: pointer;
+    }
+    .cat-modal-report-toggle:hover { color: #b91c1c; }
+    .cat-modal-report-form { display: grid; gap: 6px; margin-top: 10px; max-width: 520px; }
+    .cat-modal-report-form label { font-size: 12.5px; font-weight: 600; color: #334155; }
+    .cat-modal-report-form select, .cat-modal-report-form textarea {
+      font: inherit; font-size: 13.5px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff;
+    }
+    .cat-modal-report-form textarea { resize: vertical; min-height: 70px; }
+    .cat-modal-report-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    .cat-modal-report-note { margin: 2px 0 0; font-size: 12px; color: #64748b; }
+    .cat-modal-report-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .cat-modal-report-actions button {
+      font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+      border: 1px solid #cbd5e1; background: #ffffff; color: var(--text-main);
+    }
+    .cat-modal-report-actions button[type="submit"] { background: var(--accent-dark); border-color: var(--accent-dark); color: #ffffff; }
+    .cat-modal-report-actions button:disabled { opacity: 0.6; cursor: wait; }
+    .cat-modal-report-status { margin: 4px 0 0; font-size: 13px; color: #334155; min-height: 1em; }
+    .cat-modal-report-status.is-error { color: #b91c1c; }
+    .cat-modal-report-status.is-ok { color: #15803d; }
 
     @media (max-width: 1024px) {
       html, body { overflow: auto; height: auto; }
@@ -942,6 +968,30 @@
           <a href="tel:0901234567" class="cat-modal-btn-navy" id="modal-tel">Gọi ngay</a>
           <a href="#" target="_blank" rel="noopener" class="cat-modal-btn-gmap" id="modal-gmap">Google Maps ↗</a>
         </div>
+        <div class="cat-modal-report" id="modal-report" hidden>
+          <button type="button" class="cat-modal-report-toggle" id="modal-report-toggle" aria-expanded="false" aria-controls="modal-report-form">Báo cáo tin này</button>
+          <form class="cat-modal-report-form" id="modal-report-form" hidden novalidate>
+            <label for="modal-report-reason">Lý do báo cáo</label>
+            <select id="modal-report-reason" name="reason" required>
+              <option value="">Chọn lý do</option>
+              <option value="FAKE_LISTING">Tin giả</option>
+              <option value="WRONG_INFORMATION">Sai thông tin</option>
+              <option value="ALREADY_SOLD">Đã bán / đã cho thuê</option>
+              <option value="SCAM">Có dấu hiệu lừa đảo</option>
+              <option value="SPAM">Tin rác</option>
+              <option value="OTHER">Lý do khác</option>
+            </select>
+            <label for="modal-report-detail">Mô tả thêm (không bắt buộc)</label>
+            <textarea id="modal-report-detail" name="detail" maxlength="1000" rows="3" placeholder="Ví dụ: giá hoặc diện tích không đúng. Không nhập số điện thoại, email."></textarea>
+            <input type="text" name="website" class="cat-modal-report-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <p class="cat-modal-report-note">Không cần đăng nhập. Doanh nghiệp sẽ kiểm tra tin đăng này.</p>
+            <div class="cat-modal-report-actions">
+              <button type="submit" id="modal-report-submit">Gửi báo cáo</button>
+              <button type="button" id="modal-report-cancel">Hủy</button>
+            </div>
+            <p class="cat-modal-report-status" id="modal-report-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -951,6 +1001,7 @@
   <script src="map-cluster.js?v=11"></script>
   <script src="catalog-data.js?v=80"></script>
   <script src="catalog-api.js?v=3"></script>
+  <script src="listing-report.js?v=1"></script>
   <script>
     // Tin từ API do thành viên nhập (tiêu đề, mô tả...): escape mọi chuỗi trước khi ghép vào HTML (chống XSS).
     // Chỉ dùng khi dựng HTML; popup chi tiết dùng textContent nên nhận item gốc.
@@ -1252,6 +1303,7 @@
         document.getElementById('modal-tel').href = `tel:${item.advisor.phone.replace(/\s+/g, '')}`;
         document.getElementById('modal-tel').textContent = `Gọi ${item.advisor.phone}`;
         document.getElementById('modal-gmap').href = `https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lng}`;
+        if (window.AsteriaListingReport) window.AsteriaListingReport.bind(item);
         backdrop.classList.add('open');
         backdrop.setAttribute('aria-hidden', 'false');
       };
