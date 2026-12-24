@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "redirects": [{ "source": "/", "destination": "/admin/", "permanent": false }],
   "rewrites": [
-    { "source": "/api/v1/:path*", "destination": "https://asteria-api.onrender.com/api/v1/:path*" },
+    { "source": "/api/v1/:path*", "destination": "https://asteria-api-wyb5.onrender.com/api/v1/:path*" },
     { "source": "/admin/assets/:path*", "destination": "/assets/:path*" },
     { "source": "/admin", "destination": "/index.html" },
     { "source": "/admin/:path*", "destination": "/index.html" }
