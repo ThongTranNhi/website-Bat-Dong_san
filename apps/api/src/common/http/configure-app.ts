@@ -3,13 +3,14 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { AppConfig } from '../../config/env.js';
 import { REQUEST_ID_HEADER, requestIdMiddleware } from '../request-id/request-id.middleware.js';
+import { edgeProxyClientIp, noStoreByDefault } from './edge-proxy.js';
 
 export const API_PREFIX = 'api';
 export const SWAGGER_PATH = `${API_PREFIX}/docs`;
 
 /**
- * Proxy được tin khi TRUST_PROXY=true: chỉ địa chỉ loopback và mạng riêng (Nginx cùng máy, hoặc
- * container Nginx trong mạng Docker 172.16.0.0/12). Express đi từ phải sang trái trong X-Forwarded-For
+ * Proxy được tin khi TRUST_PROXY=true: chỉ địa chỉ loopback và mạng riêng (load balancer nội bộ của Render, Nginx
+ * cùng máy hoặc trong mạng Docker). Express đi từ phải sang trái trong X-Forwarded-For
  * và dừng ở địa chỉ công khai đầu tiên, nên khách không giả được IP bằng cách tự gửi header này.
  */
 export const TRUSTED_PROXY_RANGES = 'loopback, linklocal, uniquelocal';
@@ -20,7 +21,12 @@ export const TRUSTED_PROXY_RANGES = 'loopback, linklocal, uniquelocal';
  */
 export function configureApp(app: INestApplication, config: AppConfig): void {
   // Sau Nginx: lấy IP client từ X-Forwarded-For của proxy tin cậy (rate limit, session, audit).
+  // Không quảng bá framework phía server.
+  (app as NestExpressApplication).disable('x-powered-by');
   if (config.trustProxy) (app as NestExpressApplication).set('trust proxy', TRUSTED_PROXY_RANGES);
+  // IP khách do proxy tin cậy (apps/web trên Vercel) chuyển kèm; chạy trước mọi thứ đọc req.ip.
+  app.use(edgeProxyClientIp(config.proxySharedSecret));
+  app.use(noStoreByDefault);
   app.use(requestIdMiddleware);
   app.setGlobalPrefix(API_PREFIX);
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });

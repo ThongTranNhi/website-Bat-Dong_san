@@ -101,6 +101,28 @@ describe('parseEnv', () => {
     expect(demo).toMatchObject({ demoMode: true, email: { provider: 'none' }, sms: { provider: 'none' } });
   });
 
+  it('cổng: API_PORT, nếu không có thì PORT (Render), mặc định 4000', () => {
+    expect(parseEnv(baseEnv()).port).toBe(4000);
+    expect(parseEnv(baseEnv({ PORT: '10000' })).port).toBe(10000);
+    expect(parseEnv(baseEnv({ PORT: '10000', API_PORT: '4100' })).port).toBe(4100);
+    expect(parseEnv(baseEnv({ PORT: '' })).port).toBe(4000);
+  });
+
+  it('PROXY_SHARED_SECRET: tùy chọn, tối thiểu 32 byte, production không nhận giá trị mẫu', () => {
+    expect(parseEnv(baseEnv()).proxySharedSecret).toBeUndefined();
+    const secret = 'proxy-shared-secret-0123456789abcdef';
+    expect(parseEnv(baseEnv({ PROXY_SHARED_SECRET: secret })).proxySharedSecret).toBe(secret);
+    expect(captureError(baseEnv({ PROXY_SHARED_SECRET: 'short' })).problems).toContain('PROXY_SHARED_SECRET: tối thiểu 32 byte');
+    const production = baseEnv({
+      NODE_ENV: 'production',
+      CORS_ORIGINS: 'https://example.test',
+      PROXY_SHARED_SECRET: 'CHANGE_ME-proxy-shared-secret-0123456789',
+    });
+    expect(captureError(production).problems).toContain('PROXY_SHARED_SECRET: đang là giá trị mẫu, cần tạo khóa ngẫu nhiên');
+    // Thông báo lỗi không bao giờ chứa giá trị bí mật.
+    expect(captureError(baseEnv({ PROXY_SHARED_SECRET: 'short' })).problems.join(' ')).not.toContain('short');
+  });
+
   it('bắt buộc DATABASE_URL', () => {
     expect(captureError({ JWT_ACCESS_SECRET: JWT_SECRET }).problems.join('\n')).toMatch(/DATABASE_URL/);
   });

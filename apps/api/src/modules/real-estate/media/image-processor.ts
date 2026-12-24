@@ -9,6 +9,11 @@ const THUMB_EDGE = 480;
 /** Chặn ảnh "bom giải nén" (kích thước khai báo cực lớn). */
 const MAX_INPUT_PIXELS = 50_000_000;
 
+// Máy chủ nhỏ (Render Free: 0.1 CPU, 512 MB RAM): xử lý từng ảnh một luồng và không giữ cache của libvips, để bộ nhớ
+// trở lại ngay sau mỗi ảnh thay vì tích lũy tới khi bị dừng vì hết RAM.
+sharp.concurrency(1);
+sharp.cache(false);
+
 export interface ProcessedImage {
   large: Buffer;
   thumb: Buffer;

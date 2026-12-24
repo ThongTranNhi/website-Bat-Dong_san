@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
-# Sao lưu logic schema public của Supabase (gói Free không có PITR) bằng pg_dump trong container tạm.
-# File .dump nằm NGOÀI repo (mặc định /var/backups/asteria), quyền 600, giữ RETENTION_DAYS ngày.
+# Sao lưu logic schema public của Supabase (gói Free không có PITR) bằng pg_dump 17 trong container Docker tạm.
+# Chạy trên máy của chủ dự án (cần Docker), trước mọi migration và định kỳ. Render Free không có shell / disk lâu dài.
+# File .dump nằm NGOÀI repo (mặc định ~/asteria-backups), quyền 600, giữ RETENTION_DAYS ngày.
 # KHÔNG commit hay tải bản sao lưu lên GitHub. Không in chuỗi kết nối.
-#   sudo infrastructure/scripts/backup.sh           # chạy tay hoặc qua cron (ví dụ 02:30 hằng ngày)
+#   infrastructure/scripts/backup.sh                # từ gốc repo; đọc DIRECT_URL trong apps/api/.env
 set -euo pipefail
-API_ENV="${API_ENV:-/etc/asteria/api.env}"
-CA_FILE="${CA_FILE:-/etc/asteria/supabase-ca.crt}"
-OUT_DIR="${OUT_DIR:-/var/backups/asteria}"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+API_ENV="${API_ENV:-$REPO_ROOT/apps/api/.env}"
+CA_FILE="${CA_FILE:-$REPO_ROOT/apps/api/certs/supabase-ca.crt}"
+OUT_DIR="${OUT_DIR:-$HOME/asteria-backups}"
 RETENTION_DAYS="${RETENTION_DAYS:-14}"
 PG_IMAGE="${PG_IMAGE:-postgres:17-alpine}"
 
 umask 077
 mkdir -p "$OUT_DIR"
-# DIRECT_URL (kết nối trực tiếp / Session pooler) đọc từ api.env, không xuất ra màn hình.
+# DIRECT_URL (kết nối trực tiếp / Session pooler) đọc từ file env, không xuất ra màn hình.
 DIRECT_URL="$(grep -E '^DIRECT_URL=' "$API_ENV" | head -n1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//')"
 [ -n "$DIRECT_URL" ] || { echo "Thiếu DIRECT_URL trong $API_ENV" >&2; exit 1; }
 # Bỏ mọi tham số của chuỗi gốc (Prisma / pooler), dùng xác minh chứng chỉ đầy đủ với CA của Supabase.

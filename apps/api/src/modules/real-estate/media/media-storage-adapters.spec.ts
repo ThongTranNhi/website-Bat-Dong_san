@@ -22,6 +22,20 @@ describe('LocalMediaStorage', () => {
   });
   afterEach(() => rm(dir, { recursive: true, force: true }));
 
+  it('chặn path traversal: key sai mẫu bị từ chối ở mọi thao tác, kể cả token đã ký', async () => {
+    const evil = ['../../etc/passwd', 'listings/../../x.webp', '/etc/passwd', 'listings\\..\\x.webp', `${KEYS.storageKey}/../../x`];
+    for (const key of evil) {
+      await expect(storage.put(key, Buffer.from('x'))).rejects.toThrow('Invalid media key');
+      await expect(storage.signedUrl(key, 60)).rejects.toThrow('Invalid media key');
+      await expect(storage.remove([key])).rejects.toThrow('Invalid media key');
+    }
+    // Token có chữ ký hợp lệ nhưng key trỏ ra ngoài thư mục: vẫn không đọc.
+    const forged = await storage.signedUrl(KEYS.storageKey, 60);
+    const [, exp] = forged.split('/').at(-1)!.split('.');
+    const encoded = Buffer.from('../../etc/passwd').toString('base64url');
+    expect(await storage.readSigned(`${encoded}.${exp}.sig`)).toBeNull();
+  });
+
   it('đọc lại tệp qua URL ký; token sai hoặc hết hạn bị từ chối', async () => {
     await storage.put(KEYS.storageKey, Buffer.from('webp-bytes'));
     const url = await storage.signedUrl(KEYS.storageKey, 60);

@@ -93,8 +93,13 @@ export interface AppConfig {
     /** Đường dẫn tuyệt đối tới file CA (PEM) để xác minh chứng chỉ SSL của Supabase. */
     sslCaPath?: string;
   };
-  /** Bật `trust proxy` của Express khi API chạy sau Nginx, để lấy đúng IP client. */
+  /** Bật `trust proxy` của Express khi API chạy sau proxy (load balancer của Render, Nginx), để lấy đúng IP client. */
   trustProxy: boolean;
+  /**
+   * Bí mật dùng chung với proxy phía trước (middleware của apps/web trên Vercel). Request mang đúng bí mật này mới được
+   * dùng IP khách do proxy chuyển kèm (header x-asteria-client-ip); không có thì IP lấy theo `trust proxy` như cũ.
+   */
+  proxySharedSecret?: string;
   /**
    * Chế độ Business Demo (DEMO_MODE=true): đăng ký bằng mật khẩu, dùng được ngay không cần OTP; xác minh email / CCCD
    * chỉ là quy trình minh họa, bắt buộc hoàn thành trước khi đăng tin. Không bao giờ đánh dấu email / số / danh tính
@@ -176,7 +181,9 @@ const booleanFlag = z.enum(['true', 'false']).transform((value) => value === 'tr
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  // Render (và đa số PaaS) cấp cổng qua PORT; API_PORT đặt rõ thì được ưu tiên.
+  API_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  PORT: optionalText(z.coerce.number().int().min(1).max(65535)),
   DATABASE_URL: z.string({ error: 'bắt buộc' }).min(1, 'bắt buộc'),
   // Runtime không cần DIRECT_URL (dành cho Prisma CLI); nếu có thì vẫn phải hợp lệ.
   DIRECT_URL: z.string().min(1).optional(),
@@ -184,6 +191,7 @@ const envSchema = z.object({
   CORS_ORIGINS: z.string().optional(),
   SWAGGER_ENABLED: booleanFlag.optional(),
   TRUST_PROXY: booleanFlag.default(false),
+  PROXY_SHARED_SECRET: optionalText(z.string()),
   DEMO_MODE: booleanFlag.default(false),
   JWT_ACCESS_SECRET: z.string({ error: 'bắt buộc' }).min(1, 'bắt buộc'),
   JWT_ACCESS_TTL: z
@@ -270,6 +278,14 @@ function findCrossFieldProblems(env: RawEnv): string[] {
   }
 
   // Không bao giờ đưa secret vào thông báo lỗi.
+  if (env.PROXY_SHARED_SECRET !== undefined) {
+    if (Buffer.byteLength(env.PROXY_SHARED_SECRET, 'utf8') < MIN_JWT_SECRET_BYTES) {
+      problems.push(`PROXY_SHARED_SECRET: tối thiểu ${MIN_JWT_SECRET_BYTES} byte`);
+    } else if (isProduction && env.PROXY_SHARED_SECRET.includes(PLACEHOLDER_MARKER)) {
+      problems.push('PROXY_SHARED_SECRET: đang là giá trị mẫu, cần tạo khóa ngẫu nhiên');
+    }
+  }
+
   if (Buffer.byteLength(env.JWT_ACCESS_SECRET, 'utf8') < MIN_JWT_SECRET_BYTES) {
     problems.push(`JWT_ACCESS_SECRET: tối thiểu ${MIN_JWT_SECRET_BYTES} byte`);
   } else if (isProduction && env.JWT_ACCESS_SECRET.includes(PLACEHOLDER_MARKER)) {
@@ -350,8 +366,9 @@ export function parseEnv(source: Record<string, string | undefined>): AppConfig 
 
   return {
     nodeEnv: env.NODE_ENV,
-    port: env.API_PORT,
+    port: env.API_PORT ?? env.PORT ?? 4000,
     trustProxy: env.TRUST_PROXY,
+    ...(env.PROXY_SHARED_SECRET ? { proxySharedSecret: env.PROXY_SHARED_SECRET } : {}),
     demoMode: env.DEMO_MODE,
     database: {
       url: env.DATABASE_URL,

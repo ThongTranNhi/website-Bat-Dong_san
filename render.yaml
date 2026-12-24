@@ -1,0 +1,73 @@
+# Render Blueprint — API NestJS (apps/api) trên gói Free.
+# Tạo service: Render Dashboard → New → Blueprint → chọn repo này (cần chủ dự án duyệt).
+# Secret (sync: false) được nhập trong Dashboard, không bao giờ ghi vào file này.
+#
+# - Không chạy migration khi build hay khởi động: migration chạy tay bằng Prisma CLI sau khi sao lưu và được duyệt.
+# - Ảnh lưu ở Supabase Storage (filesystem của Render mất khi deploy / ngủ / khởi động lại).
+# - Tin hết hạn được tính lúc truy vấn (expiresAt ≤ now), không cần cron: đúng cả sau khi service ngủ hay khởi động lại.
+services:
+  - type: web
+    name: asteria-api
+    runtime: node
+    plan: free
+    # Gần Supabase (Tokyo) và người dùng Việt Nam nhất trong các vùng của Render.
+    region: singapore
+    branch: main
+    # Chỉ deploy sau khi GitHub Actions (CI) trên commit của main đạt.
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/config/**
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - render.yaml
+      ignoredPaths:
+        - apps/api/test/**
+        - apps/api/**/*.spec.ts
+        - apps/api/**/*.md
+    # NODE_ENV=production làm pnpm bỏ devDependencies (Nest CLI, TypeScript, Prisma CLI) cần cho build, nên bước cài đặt
+    # chạy với NODE_ENV=development. pnpm lấy đúng phiên bản trong "packageManager" qua npx, không cần quyền cài global.
+    buildCommand: >-
+      NODE_ENV=development npx --yes pnpm@9.0.0 install --frozen-lockfile --filter "@real-estate/api..."
+      && npx --yes pnpm@9.0.0 --filter @real-estate/api build
+    startCommand: node apps/api/dist/main.js
+    # /health/live không gọi database: Supabase chậm không làm Render khởi động lại service.
+    healthCheckPath: /api/v1/health/live
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: NODE_ENV
+        value: production
+      # Giới hạn heap dưới 512 MB RAM của gói Free, chừa chỗ cho sharp / libvips.
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=320
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DEMO_MODE
+        value: "true"
+      - key: MEDIA_STORAGE
+        value: supabase
+      - key: SUPABASE_STORAGE_BUCKET
+        value: listing-media
+      # Render Free chặn cổng SMTP; Business Demo không gửi email / SMS thật.
+      - key: EMAIL_PROVIDER
+        value: none
+      - key: SMS_PROVIDER
+        value: none
+      # --- Secret: nhập trong Dashboard (giá trị MỚI sau khi xoay vòng credential) ---
+      - key: DATABASE_URL # Supabase Transaction pooler :6543, sslmode=require
+        sync: false
+      - key: DATABASE_SSL_CA_PATH # Secret File "supabase-ca.crt" → /etc/secrets/supabase-ca.crt
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: PROXY_SHARED_SECRET # giống hệt biến cùng tên của project Vercel apps/web
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: CORS_ORIGINS # domain production của Website, ví dụ https://<project>.vercel.app
+        sync: false

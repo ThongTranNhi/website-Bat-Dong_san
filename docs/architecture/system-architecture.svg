@@ -134,7 +134,7 @@
 <rect x="347.5" y="1034" width="100" height="18" rx="9" fill="#15803d"/><text x="397.5" y="1046.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
 <text x="124" y="1070" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">33 bảng, 15 migration trong repo</text>
 <text x="124" y="1087" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Prisma 7 + adapter-pg, SSL + CA riêng</text>
-<text x="124" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">RLS 25/25 bảng; Data API không đọc/ghi được</text>
+<text x="124" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">RLS bật mọi bảng; Data API không đọc/ghi được</text>
 <rect x="477.5" y="1024" width="347.5" height="118" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
 <text x="491.5" y="1048" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Lưu trữ ảnh / media</text>
 <rect x="715" y="1034" width="100" height="18" rx="9" fill="#15803d"/><text x="765" y="1046.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đã triển khai</text>
@@ -147,12 +147,12 @@
 <text x="859" y="1070" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">OTP đăng ký / đăng nhập / quên mật khẩu</text>
 <text x="859" y="1087" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">REST API qua fetch; hạn mức ngày/tháng</text>
 <text x="859" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Chờ khóa API + domain đã xác minh</text>
-<rect x="1212.5" y="1024" width="347.5" height="118" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4"/>
-<text x="1226.5" y="1048" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#64748b" text-anchor="start">Redis</text>
-<rect x="1488" y="1034" width="62" height="18" rx="9" fill="#94a3b8"/><text x="1519" y="1046.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Dự kiến</text>
-<text x="1226.5" y="1070" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">Khai báo trong docker-compose</text>
-<text x="1226.5" y="1087" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">API chưa dùng (rate limit lưu</text>
-<text x="1226.5" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748b" text-anchor="start">trong bộ nhớ của tiến trình)</text>
+<rect x="1212.5" y="1024" width="347.5" height="118" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1226.5" y="1048" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="start">Hosting</text>
+<rect x="1437" y="1034" width="113" height="18" rx="9" fill="#b45309"/><text x="1493.5" y="1046.8" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Đang phát triển</text>
+<text x="1226.5" y="1070" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Vercel: Website + Admin (CDN)</text>
+<text x="1226.5" y="1087" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Render Free: API (ngủ sau 15 phút)</text>
+<text x="1226.5" y="1104" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">GitHub Actions: CI · CodeQL · smoke</text>
 <path d="M310 314L310 356" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/><text x="318" y="339" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">duyệt web</text>
 <path d="M677.5 314L677.5 356" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/><text x="685.5" y="339" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">dự kiến</text>
 <path d="M1045 314L1045 356" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="2 4" marker-end="url(#arrow)"/><text x="1053" y="339" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">dự kiến</text>

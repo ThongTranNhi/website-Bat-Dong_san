@@ -52,4 +52,19 @@ describe('safeNextPath (chống open redirect)', () => {
     assert.equal(safeNextPath('/tai-khoan/tin-dang'), '/tai-khoan/tin-dang');
     for (const bad of ['//evil.test', '/\\evil.test', 'https://evil.test', null, undefined]) assert.equal(safeNextPath(bad), '/tai-khoan');
   });
+
+  it('chặn ký tự điều khiển mà trình duyệt bỏ qua (TAB, xuống dòng) và dấu \\ ở mọi vị trí', () => {
+    for (const bad of ['/\t/evil.test', '/\n/evil.test', '/\r//evil.test', '/\u0000/evil.test', '/a\\..\\..\\x', '/\\/evil.test', 'javascript:alert(1)', '']) {
+      assert.equal(safeNextPath(bad), '/tai-khoan', JSON.stringify(bad));
+    }
+  });
+
+  it('giữ nguyên query và hash của đường dẫn nội bộ; kết quả luôn cùng origin', () => {
+    assert.equal(safeNextPath('/tai-khoan/tin-dang?da-gui=1#top'), '/tai-khoan/tin-dang?da-gui=1#top');
+    for (const value of ['/%2F%2Fevil.test', '/./..//evil.test', '/a/../..//evil.test']) {
+      const result = safeNextPath(value);
+      assert.ok(result.startsWith('/') && !result.startsWith('//'), `${value} → ${result}`);
+      assert.equal(new URL(result, 'https://asteria.invalid').origin, 'https://asteria.invalid');
+    }
+  });
 });

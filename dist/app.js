@@ -326,7 +326,9 @@ $('#contact-form')?.addEventListener('submit', event => {
   const inputVal = $('#contact-input')?.value || '';
   const statusEl = $('#contact-status');
   if (statusEl) {
-    statusEl.innerHTML = `✓ Cảm ơn Quý khách! Cố vấn cấp cao phụ trách <strong>${selectedIntent}</strong> sẽ kết nối qua <strong>${selectedChannel}</strong> trong vòng 30 phút.`;
+    // Dựng bằng DOM: lựa chọn lấy từ chữ trên trang, không được diễn giải lại thành HTML.
+    const strongText = (text) => { const el = document.createElement('strong'); el.textContent = text; return el; };
+    statusEl.replaceChildren('✓ Cảm ơn Quý khách! Cố vấn cấp cao phụ trách ', strongText(selectedIntent), ' sẽ kết nối qua ', strongText(selectedChannel), ' trong vòng 30 phút.');
   }
   event.currentTarget.reset();
   setTimeout(() => {
