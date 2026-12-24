@@ -29,9 +29,13 @@ services:
         - apps/api/**/*.md
     # NODE_ENV=production làm pnpm bỏ devDependencies (Nest CLI, TypeScript, Prisma CLI) cần cho build, nên bước cài đặt
     # chạy với NODE_ENV=development. pnpm lấy đúng phiên bản trong "packageManager" qua npx, không cần quyền cài global.
+    # Heap: biến NODE_OPTIONS bên dưới (320 MB, cho lúc chạy) cũng có hiệu lực khi build, mà `nest build` (tsc kiểm tra
+    # kiểu cả client Prisma) cần ~400–500 MB → "heap out of memory". Build chạy trên máy build riêng của Render (không
+    # dùng RAM 512 MB của instance Free), nên chỉ bước build được nâng lên 2048 MB; lúc chạy vẫn là 320 MB.
     buildCommand: >-
-      NODE_ENV=development npx --yes pnpm@9.0.0 install --frozen-lockfile --filter "@real-estate/api..."
-      && npx --yes pnpm@9.0.0 --filter @real-estate/api build
+      NODE_ENV=development NODE_OPTIONS=--max-old-space-size=2048
+      npx --yes pnpm@9.0.0 install --frozen-lockfile --filter "@real-estate/api..."
+      && NODE_OPTIONS=--max-old-space-size=2048 npx --yes pnpm@9.0.0 --filter @real-estate/api build
     startCommand: node apps/api/dist/main.js
     # /health/live không gọi database: Supabase chậm không làm Render khởi động lại service.
     healthCheckPath: /api/v1/health/live
