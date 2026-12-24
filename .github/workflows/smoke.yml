@@ -21,7 +21,11 @@ permissions:
 jobs:
   smoke:
     name: Smoke test (${{ github.event.deployment.environment || 'thủ công' }})
-    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    # Chỉ kiểm tra deployment của Vercel. GitHub Pages (nếu repo bật) cũng gửi deployment_status nhưng không có API / header
+    # của dự án: smoke test sẽ đỏ, và Render (autoDeployTrigger: checksPass) không deploy commit có check thất bại.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment != 'github-pages')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
