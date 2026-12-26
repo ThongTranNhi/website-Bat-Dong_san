@@ -9,19 +9,30 @@
 Nền tảng quản lý, đăng tin và môi giới bất động sản: thành viên đăng bán tài sản, doanh nghiệp kiểm duyệt nội dung<br>
 và quản lý tập trung toàn bộ quy trình tư vấn, chăm sóc khách hàng.
 
-[![Status](https://img.shields.io/badge/status-in%20development-c5a880?style=flat-square&labelColor=0f172a)](#04-project-development-status)
+[![Business Demo](https://img.shields.io/badge/status-Business%20Demo-c5a880?style=flat-square&labelColor=0f172a)](#04-project-development-status)
 [![License](https://img.shields.io/badge/license-proprietary-c5a880?style=flat-square&labelColor=0f172a)](LICENSE)
 [![Architecture](https://img.shields.io/badge/architecture-modular%20monolith-c5a880?style=flat-square&labelColor=0f172a)](#06-system-architecture)
 [![Docs](https://img.shields.io/badge/docs-9%20diagrams-c5a880?style=flat-square&labelColor=0f172a)](docs/architecture/)
 
+[![CI](https://github.com/ThongTranNhi/website-Bat-Dong_san/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ThongTranNhi/website-Bat-Dong_san/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/ThongTranNhi/website-Bat-Dong_san/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/ThongTranNhi/website-Bat-Dong_san/actions/workflows/codeql.yml)
+[![Website on Vercel](https://img.shields.io/badge/Website-Vercel-000000?style=flat-square&labelColor=0f172a&logo=vercel&logoColor=white)](https://asteria-web-seven.vercel.app/)
+[![Admin on Vercel](https://img.shields.io/badge/Admin-Vercel-000000?style=flat-square&labelColor=0f172a&logo=vercel&logoColor=white)](https://asteria-admin.vercel.app/admin/)
+[![API on Render](https://img.shields.io/badge/API-Render%20Free-46e3b7?style=flat-square&labelColor=0f172a&logo=render&logoColor=white)](https://asteria-api-wyb5.onrender.com/api/v1/health/ready)
+[![Supabase](https://img.shields.io/badge/Database-Supabase-3ecf8e?style=flat-square&labelColor=0f172a&logo=supabase&logoColor=white)](#15-deployment--infrastructure)
+
 [![NestJS](https://img.shields.io/badge/NestJS-12-e0234e?style=flat-square&labelColor=0f172a&logo=nestjs&logoColor=white)](apps/api/package.json)
-[![Prisma](https://img.shields.io/badge/Prisma-7.10-5a67d8?style=flat-square&labelColor=0f172a&logo=prisma&logoColor=white)](apps/api/package.json)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-336791?style=flat-square&labelColor=0f172a&logo=postgresql&logoColor=white)](apps/api/prisma/schema.prisma)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5-ffffff?style=flat-square&labelColor=0f172a&logo=nextdotjs&logoColor=white)](apps/web/package.json)
+[![React](https://img.shields.io/badge/React-19%20·%2018-61dafb?style=flat-square&labelColor=0f172a&logo=react&logoColor=white)](apps/admin/package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178c6?style=flat-square&labelColor=0f172a&logo=typescript&logoColor=white)](apps/api/package.json)
+[![Prisma](https://img.shields.io/badge/Prisma-7.10-5a67d8?style=flat-square&labelColor=0f172a&logo=prisma&logoColor=white)](apps/api/package.json)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?style=flat-square&labelColor=0f172a&logo=postgresql&logoColor=white)](apps/api/prisma/schema.prisma)
 [![pnpm](https://img.shields.io/badge/pnpm-9-f69220?style=flat-square&labelColor=0f172a&logo=pnpm&logoColor=white)](package.json)
 [![Turborepo](https://img.shields.io/badge/Turborepo-2-ef4444?style=flat-square&labelColor=0f172a&logo=turborepo&logoColor=white)](turbo.json)
 [![Vitest](https://img.shields.io/badge/Vitest-4-6e9f18?style=flat-square&labelColor=0f172a&logo=vitest&logoColor=white)](apps/api/package.json)
 
+[Live Demo](#live-demo--deployment) ·
+[Hình ảnh sản phẩm](#product-showcase) ·
 [Tổng quan](#01-project-overview) ·
 [Trạng thái](#04-project-development-status) ·
 [Kiến trúc](#06-system-architecture) ·
@@ -31,6 +42,164 @@ và quản lý tập trung toàn bộ quy trình tư vấn, chăm sóc khách h�
 [Bản quyền](#19-license--copyright)
 
 </div>
+
+---
+
+## Project Information
+
+| | |
+|---|---|
+| **Tên dự án** | Asteria Property |
+| **Loại dự án** | Enterprise Real Estate Marketplace & Brokerage Management System |
+| **Chủ sở hữu** | Trần Hoàng Thông |
+| **Repository** | [github.com/ThongTranNhi/website-Bat-Dong_san](https://github.com/ThongTranNhi/website-Bat-Dong_san) |
+| **Môi trường hiện tại** | Business Demo: Email và CCCD là bước xác minh **minh họa**, không gửi email, không thu giấy tờ thật |
+| **Nhánh production** | `main` (mọi thay đổi đi qua Pull Request và CI bắt buộc) |
+| **Ngôn ngữ tài liệu** | Tiếng Việt, thuật ngữ kỹ thuật tiếng Anh |
+| **Giấy phép** | Proprietary, Copyright © 2026 Trần Hoàng Thông. All rights reserved |
+
+---
+
+## Live Demo & Deployment
+
+Hệ thống chạy trên **Vercel (Website, Admin) → Render Free (API NestJS, Singapore) → Supabase (PostgreSQL 17 + Storage)**,
+CI/CD bằng GitHub Actions. Mọi trạng thái dưới đây được kiểm tra trực tiếp ngày **2026-12-26**.
+
+### Deployment Links
+
+| Thành phần | Nền tảng | URL | Đã deploy | Đã kiểm tra (2026-12-26) |
+|---|---|---|---|---|
+| Official Website | Vercel | [asteria-web-seven.vercel.app](https://asteria-web-seven.vercel.app/) | Có | HTTP 200; trang tĩnh, đăng nhập, đăng ký và proxy `/api/v1/*` hoạt động |
+| Admin Dashboard | Vercel | [asteria-admin.vercel.app/admin/](https://asteria-admin.vercel.app/admin/) | Có | HTTP 200; trang đăng nhập nội bộ |
+| Backend API | Render | [asteria-api-wyb5.onrender.com](https://asteria-api-wyb5.onrender.com/api/v1/health/live) | Có | API phục vụ dưới `/api/v1`; gốc `/` trả 404 theo thiết kế |
+| Health Live | Render | [`/api/v1/health/live`](https://asteria-api-wyb5.onrender.com/api/v1/health/live) | Có | `200 {"status":"ok"}` |
+| Health Ready | Render | [`/api/v1/health/ready`](https://asteria-api-wyb5.onrender.com/api/v1/health/ready) | Có | `200`, `database: up` |
+| Public Listings API | Render | [`/api/v1/listings`](https://asteria-api-wyb5.onrender.com/api/v1/listings) | Có | `200`, chỉ trả trường công khai, không có thông tin liên hệ chủ nhà |
+| Database & Storage | Supabase | PostgreSQL + Supabase Storage (không công khai đường dẫn quản trị) | Có | 15/15 migration đã áp dụng, kiểm tra sau migration đạt; API kết nối được (Health Ready) |
+| CI/CD | GitHub Actions | [Actions](https://github.com/ThongTranNhi/website-Bat-Dong_san/actions) | Có | CI và CodeQL xanh trên `main` |
+| Security | GitHub CodeQL | [Security](https://github.com/ThongTranNhi/website-Bat-Dong_san/security) | Có | CodeQL chạy trên mỗi PR và mỗi lần merge; ruleset chặn merge khi có cảnh báo mức High trở lên |
+
+**Mức độ hoàn thành:** đã **deploy** và đã **kiểm tra URL / health check / CI** như bảng trên. **Nghiệm thu end-to-end online**
+(đăng ký → xác minh demo → đăng tin → kiểm duyệt → CRM trên môi trường thật) **chưa thực hiện**, nên hệ thống chưa được tuyên
+bố hoàn tất production.
+
+> **Render Free:** sau 15 phút không có request, API ngủ; request đầu tiên mất khoảng 1 phút để khởi động lại.
+> Trước buổi demo, mở **Health Ready** một lần để đánh thức service.
+
+---
+
+## Product Showcase
+
+Ảnh chụp trực tiếp từ bản đã deploy ngày 2026-12-26 (desktop 1440 × 900, mobile 390 × 844), dữ liệu demo công khai.
+Thông tin liên hệ hiển thị trên thẻ tin là của **chuyên viên tư vấn demo** (số điện thoại minh họa, che một phần), không phải
+của chủ nhà. Toàn bộ ảnh nằm trong [`docs/assets/deployment/`](docs/assets/deployment/).
+
+### Public Website
+
+<p align="center">
+  <img src="docs/assets/deployment/website/homepage.webp" alt="Trang chủ Asteria Property: ảnh nền dự án, ô tìm kiếm theo khu vực và các tab Mua nhà, Thuê nhà, Dự án" width="100%">
+</p>
+<p align="center"><b>Trang chủ</b>: tìm kiếm theo khu vực, dự án hoặc tên đường, chuyển nhanh giữa Mua nhà / Thuê nhà / Dự án.</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/assets/deployment/website/property-listings.webp" alt="Danh sách nhà đất bán với thẻ tin gồm ảnh, giá, diện tích, số phòng và khu vực" width="100%"><br>
+      <b>Danh sách bất động sản</b><br>Thẻ tin có ảnh, giá, diện tích, số phòng, khu vực, nhãn xác thực; sắp xếp và lọc theo loại hình, khu vực, diện tích.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/assets/deployment/website/property-detail.webp" alt="Trang chi tiết dự án Lumière Riverside với thư viện ảnh, giá niêm yết và form đặt lịch xem nhà" width="100%"><br>
+      <b>Chi tiết bất động sản</b><br>Thư viện ảnh, mặt bằng, 3D / sa bàn, vị trí và tiện ích, giá niêm yết, đặt lịch xem nhà với chuyên viên.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/assets/deployment/website/search-filter.webp" alt="Kết quả tìm kiếm từ khóa Thảo Điền: 25 bất động sản, bản đồ thu hẹp về khu vực" width="100%"><br>
+      <b>Tìm kiếm và lọc</b><br>Từ khóa "Thảo Điền" thu hẹp danh sách còn 25 tin, bản đồ tự thu về khu vực tương ứng.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/assets/deployment/website/property-map.webp" alt="Bản đồ bất động sản với các cụm tin và nhãn giá trên khu vực TP.HCM" width="100%"><br>
+      <b>Bản đồ bất động sản</b><br>Gom cụm theo mật độ, nhãn giá trên từng tin, phóng to / thu nhỏ, đổi lớp bản đồ.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/assets/deployment/website/projects.webp" alt="Trang danh mục Dự án với 56 dự án và bản đồ vị trí" width="100%"><br>
+      <b>Dự án</b><br>Danh mục dự án F1 và giỏ hàng độc quyền, kèm bản đồ vị trí.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/assets/deployment/website/news.webp" alt="Trang tin tức bất động sản với bài nổi bật, bài xem nhiều và tin theo khu vực" width="100%"><br>
+      <b>Tin tức</b><br>Bài nổi bật, bài được xem nhiều, tin theo khu vực; nội dung quản lý từ Admin.
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/assets/deployment/website/mobile-responsive.webp" alt="Trang chủ hiển thị trên màn hình điện thoại 390 x 844" width="300">
+</p>
+<p align="center"><b>Responsive Mobile</b>: trang chủ trên màn hình 390 × 844, menu thu gọn, ô tìm kiếm và nút bấm theo chiều rộng màn hình.</p>
+
+### Authentication
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/assets/deployment/authentication/register.webp" alt="Form đăng ký tài khoản: họ tên, email, số điện thoại, mật khẩu, đồng ý điều khoản" width="100%"><br>
+      <b>Đăng ký</b><br>Email và số điện thoại chỉ dùng để đăng nhập, liên hệ; không hiển thị công khai. Business Demo: đăng ký 1 bước, không OTP.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/assets/deployment/authentication/login.webp" alt="Form đăng nhập bằng email hoặc số điện thoại và mật khẩu" width="100%"><br>
+      <b>Đăng nhập</b><br>Email hoặc số điện thoại + mật khẩu, ghi nhớ đăng nhập.
+    </td>
+  </tr>
+</table>
+
+### Member Dashboard
+
+Các màn hình sau cần tài khoản thành viên demo và **chưa được chụp**: tổng quan tài khoản, hồ sơ cá nhân, trung tâm xác minh
+Email / CCCD (minh họa), form đăng bán và cho thuê, tải ảnh và chọn vị trí bản đồ, quản lý tin đăng, trạng thái chờ kiểm duyệt.
+Chức năng đã có trong mã nguồn (`/tai-khoan`, `/tai-khoan/ho-so`, `/tai-khoan/xac-minh`, `/tai-khoan/dang-tin`,
+`/tai-khoan/tin-dang`), xem [04. Development Status](#04-project-development-status).
+
+### Admin Dashboard & CRM
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/assets/deployment/admin/login.webp" alt="Trang đăng nhập Admin Dashboard của Asteria Property" width="100%"><br>
+      <b>Đăng nhập Admin</b><br>Trang quản trị nội bộ dưới <code>/admin/</code>, chỉ dành cho nhân viên; mọi thao tác được ghi nhật ký.
+    </td>
+    <td width="50%" valign="top">
+      <b>Màn hình bên trong (chưa chụp)</b><br>
+      Tổng quan, danh sách và kiểm duyệt tin đăng, thành viên, nhân sự và phân quyền, khách hàng tiềm năng, CRM Kanban, lịch hẹn,
+      giao dịch, nội dung Website, nhật ký kiểm toán. Cần tài khoản Admin demo được PM cho phép để chụp.
+    </td>
+  </tr>
+</table>
+
+### Deployment & CI/CD
+
+<p align="center">
+  <img src="docs/assets/deployment/infrastructure/health-check.webp" alt="Phản hồi của /api/v1/health/ready: status ok, database up" width="100%">
+</p>
+<p align="center"><b>Health Ready</b> trên Render: <code>{"status":"ok","checks":{"database":"up"}}</code>, API kết nối được Supabase.</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/assets/deployment/infrastructure/github-actions.webp" alt="Danh sách các lần chạy workflow GitHub Actions, tất cả thành công" width="100%"><br>
+      <b>GitHub Actions</b><br>CI chạy trên mỗi PR và mỗi lần merge vào <code>main</code>: gitleaks, audit dependency, API lint / typecheck / unit / e2e / build, Web, Admin, website tĩnh.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/assets/deployment/infrastructure/codeql.webp" alt="Các lần chạy workflow CodeQL, tất cả thành công" width="100%"><br>
+      <b>CodeQL Security Scanning</b><br>Phân tích bảo mật tĩnh trên mỗi PR và mỗi lần merge; ruleset của <code>main</code> chặn merge khi còn cảnh báo mức High trở lên.
+    </td>
+  </tr>
+</table>
+
+Sau khi merge vào `main`: Vercel tự deploy Website và Admin; Render chỉ deploy API khi mọi check của commit đạt
+(`autoDeployTrigger: checksPass`); migration database không bao giờ chạy tự động. Ảnh Dashboard Vercel, Render và Supabase cần
+đăng nhập tài khoản chủ dự án nên chưa có trong tài liệu.
 
 ---
 
@@ -44,6 +213,8 @@ và quản lý tập trung toàn bộ quy trình tư vấn, chăm sóc khách h�
 | [04. Development Status](#04-project-development-status) | [08. Repository Structure](#08-repository-structure) | [14. Git Workflow](#14-git-workflow) | [19. License & Copyright](#19-license--copyright) |
 | | [09. Database Architecture](#09-database-architecture) | [15. Deployment & Infrastructure](#15-deployment--infrastructure) | |
 | | [10. API Documentation](#10-api-documentation) | | |
+
+**Phần đầu tài liệu:** [Project Information](#project-information) · [Live Demo & Deployment](#live-demo--deployment) · [Deployment Links](#deployment-links) · [Product Showcase](#product-showcase) · [Public Website](#public-website) · [Authentication](#authentication) · [Member Dashboard](#member-dashboard) · [Admin Dashboard & CRM](#admin-dashboard--crm) · [Deployment & CI/CD](#deployment--cicd)
 
 > **Quy ước trạng thái** dùng trong toàn bộ tài liệu, khớp với các sơ đồ trong [`docs/architecture/`](docs/architecture/):
 > **Completed**: có code, có test và đang được dùng ·
@@ -119,20 +290,20 @@ Bảng dưới không dùng tỷ lệ phần trăm. Trạng thái dựa trên co
 | Website tĩnh (`dist/`) | **Completed** | 9 trang HTML; 5 endpoint API đang được gọi; dữ liệu tĩnh chỉ dùng khi API lỗi hoặc chậm (API trả 0 tin thì hiện 0 tin) |
 | API danh mục công khai | **Completed** | `GET /listings`, `/districts/:district/listings`, `/projects`, `/collections/:collection` |
 | Tiếp nhận lead (`POST /leads`) | **Completed** | Có giới hạn tần suất theo IP |
-| Cơ sở dữ liệu | **In Progress** | 25 bảng, 13 migration, cả 13 đã áp dụng lên Supabase (`identity_email_otp` ngày 2026-12-18, sau khi sao lưu và chạy thử trong transaction); `identity_demo_verification` (3 cột nullable cho Business Demo) áp dụng ngày 2026-12-23; schema khớp database; RLS bật 26/26 bảng (gồm `_prisma_migrations`), Data API bị chặn mọi thao tác. Chưa có sao lưu định kỳ |
+| Cơ sở dữ liệu | **In Progress** | 34 bảng (33 model + `_prisma_migrations`), 15 migration, cả 15 đã áp dụng lên Supabase (2 migration CRM / vận hành ngày 2026-12-25, sau sao lưu; kiểm tra sau migration đạt); schema khớp database; RLS bật 34/34 bảng, 0 quyền của `anon` / `authenticated` / `service_role` trên bảng (kiểm tra chỉ đọc ngày 2026-12-26), Data API bị chặn mọi thao tác. Chưa có sao lưu định kỳ |
 | Xác thực & phân quyền (API) | **In Progress** | Backend, test và kiểm thử trực tiếp trên Supabase xong (email OTP là kênh chính; luồng SMS giữ nguyên); **chưa thử gửi email thật** (chờ khóa Resend và domain gửi) |
 | Đăng tin & kiểm duyệt | **In Progress** | Backend, giao diện thành viên (`apps/web`) và giao diện kiểm duyệt (`apps/admin`) xong; duyệt / từ chối gửi thông báo cho thành viên và ghi nhật ký kiểm toán |
-| CRM | **In Progress** | Pipeline, phân công, chăm sóc, lịch hẹn, giao dịch, thống kê: code + test xong. Migration `20261224090000_crm_pipeline`, `20261224100000_platform_operations` đã chạy thử trên Supabase trong transaction rồi ROLLBACK (đạt), **chưa áp dụng** — chờ chủ dự án duyệt |
+| CRM | **In Progress** | Pipeline, phân công, chăm sóc, lịch hẹn, giao dịch, thống kê: code + test xong. Migration `20261224090000_crm_pipeline`, `20261224100000_platform_operations` đã áp dụng lên Supabase ngày 2026-12-25 (sau sao lưu, được chủ dự án duyệt). Chưa nghiệm thu end-to-end online |
 | `apps/web` (Next.js) | **In Progress** | Trang `/dang-ky`, `/dang-nhap`, `/quen-mat-khau`, `/tai-khoan` (gồm `/tai-khoan/dang-tin`, `/tai-khoan/tin-dang`) gọi API thật qua proxy `/api/v1`; nút Đăng nhập / Đăng ký trên header website `dist/` đã liên kết tới |
-| Hosting (Vercel + Render) | **In Progress** | Cấu hình xong và đã chạy thử trên máy (`render.yaml`, `apps/web/vercel.json`, `apps/admin/vercel.json`): build như Render, API chạy với `PORT` của Render, website tĩnh nhúng vào project Vercel, proxy `/api/v1` và `/admin` cùng domain. Chưa tạo project / service thật |
+| Hosting (Vercel + Render) | **Completed** | Đã deploy: Website ([asteria-web-seven.vercel.app](https://asteria-web-seven.vercel.app/)) và Admin ([asteria-admin.vercel.app/admin/](https://asteria-admin.vercel.app/admin/)) trên Vercel, API ([asteria-api-wyb5.onrender.com](https://asteria-api-wyb5.onrender.com/api/v1/health/ready)) trên Render Free; cấu hình trong `render.yaml`, `apps/web/vercel.json`, `apps/admin/vercel.json`; health check đạt ngày 2026-12-26 |
 | `apps/admin` (React + Vite) | **In Progress** | 15 trang quản trị gọi API thật; lint + typecheck + build đạt |
 | Media storage | **Completed** | Supabase Storage, bucket riêng tư `listing-media` (chỉ WebP, ≤ 10 MB), ảnh đọc qua URL ký có hạn; `local` chỉ khi khai báo rõ cho phát triển |
 | Content API (tin tức) | **In Progress** | `content/articles`: bài viết nháp → xuất bản → lưu trữ; trang tin tức `dist/news.html` hiển thị bài đã xuất bản |
 | Organization, Brokerage (nhân sự, hoa hồng, giao dịch) | **Planned** | Module còn trống |
-| CI/CD (GitHub Actions) | **In Progress** | `ci.yml`: gitleaks, `pnpm audit` (chặn mức high), API lint / typecheck / unit / e2e / build, web build như Vercel, admin, website; `codeql.yml` (SAST); `smoke.yml` (sau mỗi deployment Vercel). Bản Preview chỉ đọc (không ghi vào database production). Deploy do Vercel / Render tự làm từ Git |
-| Triển khai production, sao lưu, giám sát | **Planned** | Chờ duyệt: tạo project Vercel / service Render, xoay vòng credential, áp dụng migration. Sao lưu: `infrastructure/scripts/backup.sh` (chạy từ máy chủ dự án) |
+| CI/CD (GitHub Actions) | **Completed** | `ci.yml`: gitleaks, `pnpm audit` (chặn mức high), API lint / typecheck / unit / e2e / build, web build như Vercel, admin, website; `codeql.yml` (SAST); `smoke.yml` (sau mỗi deployment Vercel). Bản Preview chỉ đọc (không ghi vào database production). Deploy do Vercel / Render tự làm từ Git. Ruleset của `main`: bắt buộc PR, 7 check CI và CodeQL (chặn cảnh báo mức High trở lên) |
+| Triển khai Business Demo, sao lưu, giám sát | **In Progress** | Website, Admin, API đã deploy và kiểm tra URL / health check (2026-12-26); **chưa nghiệm thu end-to-end online**. Sao lưu thủ công trước migration (`apps/api/scripts/db-release.mjs backup`, lưu ngoài repo); chưa có sao lưu định kỳ và giám sát |
 
-> **Chưa triển khai production.** Còn lại trước khi triển khai: xoay vòng mật khẩu database và `SUPABASE_SECRET_KEY` đã từng bị lộ; áp dụng 2 migration CRM / vận hành (sau sao lưu); tạo project Vercel và service Render; tắt hoặc giới hạn Data API của Supabase; chuyển CSP từ Report-Only sang thực thi sau khi theo dõi log; nhà cung cấp SMS và email thật (Business Demo không cần). Chi tiết: [`.github/SECURITY.md`](.github/SECURITY.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+> **Đã deploy Business Demo, chưa nghiệm thu end-to-end online.** Còn lại: nghiệm thu luồng đăng ký → xác minh minh họa → đăng tin → kiểm duyệt → CRM trên môi trường thật; xoay vòng `SUPABASE_SECRET_KEY` (mật khẩu database đã đổi); tắt hoặc giới hạn Data API của Supabase; chuyển CSP từ Report-Only sang thực thi sau khi theo dõi log; sao lưu định kỳ và giám sát; nhà cung cấp SMS và email thật (Business Demo không cần). Chi tiết: [`.github/SECURITY.md`](.github/SECURITY.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 Trạng thái từng module backend được đọc tự động từ thư mục mã nguồn: [`docs/architecture/system-architecture.svg`](docs/architecture/system-architecture.svg).
 
@@ -145,7 +316,7 @@ Phiên bản lấy từ `package.json` của từng ứng dụng.
 | Lớp | Công nghệ | Trạng thái |
 |---|---|---|
 | Frontend (đang chạy) | HTML, CSS, JavaScript thuần; Leaflet 1.9.4 + Leaflet.markercluster 1.5.3 (CDN unpkg) | Completed |
-| Frontend (dự kiến) | Next.js ^14.2 + React ^18.3 + Tailwind ^3.4 (`apps/web`); React ^18.3 + Vite ^5.2 (`apps/admin`) | In Progress / Planned |
+| Frontend (ứng dụng) | Next.js ^15.5 + React ^19.2 + Tailwind ^3.4 (`apps/web`, trang tài khoản thành viên); React ^18.3 + Vite ^5.2 (`apps/admin`) | Completed (đã deploy trên Vercel) |
 | Backend | NestJS ^12.0 (ESM), Express (`@nestjs/platform-express`) | Completed |
 | Validation | Zod 4.6.7 (Standard Schema, `@Body({ schema })`) | Completed |
 | Database | PostgreSQL trên Supabase (kết nối SSL, RLS bật) | Completed |
@@ -205,7 +376,7 @@ Sơ đồ chi tiết:
 .
 ├── apps/
 │   ├── api/                  Backend NestJS + Prisma (modular monolith)
-│   │   ├── prisma/           schema.prisma và 12 migration SQL
+│   │   ├── prisma/           schema.prisma và 15 migration SQL
 │   │   ├── src/
 │   │   │   ├── common/       Bộ lọc lỗi, request ID, che dữ liệu nhạy cảm trong log
 │   │   │   ├── config/       Đọc và kiểm tra biến môi trường
@@ -263,7 +434,7 @@ Số liệu đối chiếu với [`apps/api/prisma/schema.prisma`](apps/api/pris
 | Hiển thị website | `advisors`, `projects`, `listing_showcases`, `listing_district_placements` |
 | CRM | `contacts`, `leads` |
 
-Bảo vệ dữ liệu ở tầng database: backend chỉ kết nối Postgres trực tiếp; Row Level Security bật trên cả 25 bảng và `_prisma_migrations`; mọi quyền của `anon`, `authenticated`, `service_role` trên bảng, sequence, function (kể cả default privileges của `postgres`) bị thu hồi, nên Data API của Supabase không đọc, ghi được bảng nào, kể cả với khóa secret (kiểm tra lại 2026-12-18, sau migration `identity_email_otp`).
+Bảo vệ dữ liệu ở tầng database: backend chỉ kết nối Postgres trực tiếp; Row Level Security bật trên cả 33 bảng nghiệp vụ và `_prisma_migrations` (34/34, kiểm tra chỉ đọc ngày 2026-12-26); mọi quyền của `anon`, `authenticated`, `service_role` trên bảng, sequence, function (kể cả default privileges của `postgres`) bị thu hồi, nên Data API của Supabase không đọc, ghi được bảng nào, kể cả với khóa secret (kiểm tra lại 2026-12-18, sau migration `identity_email_otp`).
 
 ---
 
@@ -277,7 +448,7 @@ Bảo vệ dữ liệu ở tầng database: backend chỉ kết nối Postgres t
 | Authorization | `@Public()` cho route công khai; `@Roles(...)` theo role; `@RequirePermissions(...)` theo quyền của role |
 | Request ID | Header `x-request-id` (nhận từ client nếu hợp lệ, luôn trả về trong phản hồi) |
 | Swagger | `/api/docs` khi `SWAGGER_ENABLED=true`; mặc định bật ở development, tắt ở production; không được chuyển tiếp qua domain Website (chỉ `/api/v1/*`) |
-| Danh sách đầy đủ | 110 endpoint, sinh từ controller: [`docs/architecture/api-endpoints.svg`](docs/architecture/api-endpoints.svg) |
+| Danh sách đầy đủ | 111 endpoint, sinh từ controller: [`docs/architecture/api-endpoints.svg`](docs/architecture/api-endpoints.svg) |
 
 **Nhóm API**
 
@@ -389,7 +560,7 @@ pnpm install
 
 ```bash
 cd apps/api
-pnpm exec prisma migrate deploy        # áp dụng 12 migration (identity_email_otp cần áp trước khi chạy bản API mới)
+pnpm exec prisma migrate deploy        # áp dụng 15 migration (database mới); database đã có chỉ nhận migration còn thiếu
 pnpm run build                         # cần build trước khi chạy script seed
 
 # Mỗi script chạy thử trước (không ghi), thêm --apply để ghi. Chạy đúng thứ tự:
@@ -435,11 +606,11 @@ Chạy trong `apps/api`:
 | Type checking | `pnpm run typecheck` | Completed |
 | Unit test | `pnpm run test:unit` (các `*.spec.ts` cạnh mã nguồn) | Completed |
 | E2E / contract test | `pnpm run test:e2e` (HTTP thật qua NestJS, port giả lập database; contract test chạy JS của website trong sandbox để đối chiếu dữ liệu) | Completed |
-| Toàn bộ | `pnpm test` (71 file, 536 test ngày 2026-12-24: 367 unit + 169 e2e) | Completed |
+| Toàn bộ | `pnpm test`: API 72 file, 543 test được khai báo (gồm integration test tự bỏ qua khi không có `TEST_DATABASE_URL`); web 28 test. Lần chạy local ngày 2026-12-26 (Windows): API 467 đạt, 15 lỗi do quá thời gian khởi động e2e (`Hook timed out`, `ECONNRESET`), 61 bỏ qua; web 28/28 đạt. CI trên `main` (commit `be16471`) đạt cả 7 check | In Progress |
 | Web (`apps/web`) | `pnpm lint` (ESLint 8 + `eslint-config-next` 15.5), `pnpm typecheck`, `pnpm test` (`node --test`, kiểm tra form), `pnpm build` (Next.js 15.5, React 19) | Completed |
 | Admin (`apps/admin`) | `pnpm lint` (oxlint), `pnpm build` (`tsc` + Vite) | Completed |
 | Kiểm thử trực tiếp trên Supabase | Script ngoài repo chạy với API thật: đăng ký, đăng nhập, mã email, quên mật khẩu, đổi email, chống dò tài khoản, mã dùng một lần dưới tải đồng thời, hạn mức email đồng thời, mất kết nối database (ngày 2026-12-18; email ở chế độ `log`, chưa gửi thật) | In Progress |
-| Website (`dist/`) | Từ thư mục gốc: `pnpm test:website` (tọa độ bản đồ, quy tắc dữ liệu dự phòng, escape HTML, tin tức từ API, hotline từ Cài đặt, báo cáo tin; 25 test) | Completed |
+| Website (`dist/`) | Từ thư mục gốc: `pnpm test:website` (tọa độ bản đồ, quy tắc dữ liệu dự phòng, escape HTML, tin tức từ API, hotline từ Cài đặt, báo cáo tin; 28 test, đạt ngày 2026-12-26) | Completed |
 | Integration test | `pnpm run test:integration` (cần PostgreSQL cục bộ và `TEST_DATABASE_URL`) | In Progress |
 | Production build | `pnpm run build` | Completed |
 | End-to-end trên trình duyệt | `pnpm test:website:browser`: Chrome headless mở 7 trang có bản đồ × 3 cỡ màn hình, yêu cầu 0 lỗi JS và có ghim (cần website chạy ở :4173); luồng thành viên chưa có test tự động | In Progress |
@@ -469,7 +640,7 @@ Chính sách đầy đủ và cách báo cáo lỗ hổng: [`.github/SECURITY.md
 | Data privacy | API công khai không trả thông tin liên hệ chủ nhà, địa chỉ đầy đủ, ghi chú nội bộ; vị trí công khai mặc định lệch 150–350 m (HMAC với khóa phía server, không tính ngược từ id tin); log được che chuỗi kết nối và mật khẩu; sự kiện bảo mật không chứa mật khẩu hay token | |
 | File upload security | Ảnh tin đăng: giới hạn 10 MB/1 tệp, nhận diện định dạng từ nội dung (JPG/PNG/WebP), chặn ảnh quá lớn về điểm ảnh, mã hóa lại sang WebP và bỏ toàn bộ metadata (EXIF/GPS), key lưu trữ do server sinh, bucket riêng tư | Quét mã độc tệp tải lên |
 | Audit logging | 18 loại sự kiện bảo mật (đăng ký, đăng nhập thành công / thất bại / bị khóa, OTP, dùng lại refresh token, đăng xuất, đổi / đặt lại mật khẩu, đổi số điện thoại…) ghi dạng JSON qua logger ứng dụng | Nhật ký kiểm toán lưu bất biến trong database (module `platform/audit-logs`) |
-| Database protection | RLS bật trên 26/26 bảng (gồm `_prisma_migrations`, `email_deliveries`); thu hồi mọi quyền của `anon`, `authenticated`, `service_role` (kiểm tra lại qua Data API ngày 2026-12-18); SSL có xác minh CA; lỗi Prisma không lộ ra phản hồi; mất kết nối database trả 503 `SERVICE_UNAVAILABLE` | Tắt hoặc giới hạn Data API trong Dashboard; sao lưu định kỳ và thử khôi phục |
+| Database protection | RLS bật trên 34/34 bảng (gồm `_prisma_migrations`, `email_deliveries`); thu hồi mọi quyền của `anon`, `authenticated`, `service_role` (Data API kiểm tra ngày 2026-12-18; quyền trên bảng kiểm tra lại ngày 2026-12-26: 0); SSL có xác minh CA; lỗi Prisma không lộ ra phản hồi; mất kết nối database trả 503 `SERVICE_UNAVAILABLE` | Tắt hoặc giới hạn Data API trong Dashboard; sao lưu định kỳ và thử khôi phục |
 | Transport & headers | HTTPS do Vercel / Render; CORS theo danh sách origin (Website, Admin, API cùng domain nên trình duyệt không cần CORS); Swagger tắt ở production; HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`; API không gửi `X-Powered-By`, mặc định `Cache-Control: no-store` | Content-Security-Policy |
 
 ---
@@ -484,7 +655,7 @@ Chính sách đầy đủ và cách báo cáo lỗ hổng: [`.github/SECURITY.md
 | Pull Request & Code Review | Mọi thay đổi vào `main` qua Pull Request và được review; người review theo [`.github/CODEOWNERS`](.github/CODEOWNERS) |
 | Commit | [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): mô tả`; mỗi commit một thay đổi có nghĩa |
 | Cấm | Force push; push thẳng vào `main`; commit secret hoặc file `.env` |
-| Branch protection, Required CI checks | Planned: cần bật trên GitHub sau khi có CI |
+| Branch protection, Required CI checks | Completed: ruleset của `main` bắt buộc Pull Request, 7 check CI và CodeQL (chặn cảnh báo mức High trở lên); merge bằng "Create a merge commit" |
 
 Chi tiết: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
 
@@ -496,7 +667,7 @@ Chi tiết: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
   <img src="docs/architecture/deployment-architecture.svg" alt="Kiến trúc triển khai" width="100%">
 </p>
 
-Kiến trúc: **Vercel (Website + Admin) → Render Free (API NestJS) → Supabase Free (PostgreSQL + Storage)**, CI bằng GitHub Actions, deploy tự động từ Git. Không dùng VPS.
+Kiến trúc: **Vercel (Website + Admin) → Render Free (API NestJS) → Supabase Free (PostgreSQL + Storage)**, CI bằng GitHub Actions, deploy tự động từ Git. Không dùng VPS. Đường dẫn và trạng thái thực tế: [Deployment Links](#deployment-links).
 
 ```
 Trình duyệt ─HTTPS─▶ Vercel · project web (apps/web, một domain)
@@ -508,23 +679,25 @@ Trình duyệt ─HTTPS─▶ Vercel · project web (apps/web, một domain)
 
 | Hạng mục | Hiện trạng | Trạng thái |
 |---|---|---|
-| Website (Vercel) | Root Directory `apps/web`; `vercel.json`: `node scripts/embed-static-site.mjs && next build` (nhúng `dist/`, dừng nếu trùng tên khác nội dung). Biến: `API_ORIGIN`, `ADMIN_ORIGIN`, `PROXY_SHARED_SECRET`, `PREVIEW_ALLOW_WRITES`, `CSP_MODE` (xem `apps/web/.env.example`). Bản Preview chỉ đọc: middleware chặn request ghi, trừ đăng nhập / làm mới phiên / đăng xuất | In Progress |
-| Admin (Vercel) | Root Directory `apps/admin`; `vercel.json`: SPA dưới `/admin/`, `X-Frame-Options: DENY`, `noindex`. Truy cập qua `https://<domain>/admin/` để dùng chung phiên với Website | In Progress |
-| API (Render Free) | `render.yaml`: build bằng pnpm 9.0.0 (`npx`), chỉ cài phần của API; start `node apps/api/dist/main.js`; health `/api/v1/health/live`; `autoDeployTrigger: checksPass`; vùng Singapore. Secret nhập trong Dashboard; CA Supabase là Secret File | In Progress |
+| Website (Vercel) | Project `asteria-web`, Root Directory `apps/web`; `vercel.json`: `node scripts/embed-static-site.mjs && next build` (nhúng `dist/`, dừng nếu trùng tên khác nội dung). Biến: `API_ORIGIN`, `ADMIN_ORIGIN`, `PROXY_SHARED_SECRET`, `PREVIEW_ALLOW_WRITES`, `CSP_MODE` (xem `apps/web/.env.example`). Bản Preview chỉ đọc: middleware chặn request ghi, trừ đăng nhập / làm mới phiên / đăng xuất. Đang chạy: [asteria-web-seven.vercel.app](https://asteria-web-seven.vercel.app/) | Completed |
+| Admin (Vercel) | Project `asteria-admin`, Root Directory `apps/admin`; `vercel.json`: SPA dưới `/admin/` (gồm cả `/admin/` có dấu `/` cuối), `/api/v1/*` → Render, `X-Frame-Options: DENY`, `noindex`. Đang chạy: [asteria-admin.vercel.app/admin/](https://asteria-admin.vercel.app/admin/). Nhân viên nên truy cập qua `https://<domain-website>/admin/` để dùng chung phiên với Website | Completed |
+| API (Render Free) | Service `asteria-api` (Blueprint `render.yaml`), vùng Singapore: build bằng pnpm 9.0.0 (`npx`), chỉ cài phần của API, heap 2048 MB riêng cho build; runtime heap 320 MB; start `node apps/api/dist/main.js`; health `/api/v1/health/live`; `autoDeployTrigger: checksPass`. Secret nhập trong Dashboard; CA Supabase là Secret File `/etc/secrets/supabase-ca.crt`. Đang chạy: [asteria-api-wyb5.onrender.com](https://asteria-api-wyb5.onrender.com/api/v1/health/ready) | Completed |
 | Giới hạn Render Free | Ngủ sau 15 phút không có request, thức dậy ~1 phút; 0.1 CPU, 512 MB RAM; filesystem tạm; không cron; chặn cổng SMTP. Xử lý: ảnh lưu Supabase Storage, ảnh thu nhỏ trên trình duyệt trước khi tải lên, `sharp` một luồng, tin hết hạn tính lúc truy vấn. Không ping định kỳ để né chế độ ngủ: trước buổi demo mở `/api/v1/health/live` trước ~1 phút | In Progress |
 | IP khách & giới hạn tần suất | Middleware Website gửi IP khách + `PROXY_SHARED_SECRET`; API chỉ tin khi khớp (so sánh thời gian hằng), gọi thẳng Render với header giả không có tác dụng | Completed |
 | Cache | API mặc định `Cache-Control: no-store` (CDN của Vercel không lưu dữ liệu riêng tư); ảnh công khai tự đặt cache | Completed |
 | Health check | `GET /api/v1/health/live` (tiến trình), `/health/ready` (có kiểm tra database) | Completed |
-| Database migration | Không bao giờ chạy khi build / khởi động. Chạy tay: `backup.sh` → `pnpm --filter @real-estate/api exec prisma migrate deploy` từ máy chủ dự án, sau khi được duyệt | Completed |
+| Database migration | Không bao giờ chạy khi build / khởi động. Chạy tay từ máy chủ dự án, sau khi được duyệt: `apps/api/scripts/db-release.mjs precheck` → `backup` → `prisma migrate deploy` → `postcheck`. Production: 15/15 migration đã áp dụng | Completed |
 | Backup / Restore | `infrastructure/scripts/backup.sh` (`pg_dump` 17 qua SSL verify-full, quyền 600, SHA-256, giữ 14 ngày, ngoài repo), `restore.sh` (cần `RESTORE_CONFIRM=yes-restore`, một transaction) | In Progress |
 | Rollback | Vercel: Instant Rollback về deployment trước. Render: Manual Deploy commit trước / Rollback trong Dashboard. Database: khối "Rollback" ở đầu mỗi `migration.sql` hoặc `restore.sh` | In Progress |
 | Smoke test | `tools/smoke-test.mjs`: trang tĩnh, trang Next, 404, `/api/docs` ẩn, API thức dậy, database, `no-store`, không có trường liên hệ chủ nhà, Admin qua `/admin` | Completed |
-| Preview / Production | Nhánh và PR: Vercel Preview (có Deployment Protection; API dùng chung service Render production). `main`: production | Planned |
+| Preview / Production | Nhánh và PR: Vercel Preview (có Deployment Protection; API dùng chung service Render production, Preview chỉ đọc). `main`: production (Business Demo), tự deploy sau khi merge | Completed |
 
 ```bash
-# Trước mỗi migration (từ gốc repo, máy chủ dự án, cần Docker):
-infrastructure/scripts/backup.sh
-pnpm --filter @real-estate/api exec prisma migrate deploy      # chỉ sau khi được duyệt
+# Trước mỗi migration (thư mục apps/api, máy chủ dự án, không cần Docker; chỉ sau khi được duyệt):
+node --env-file=.env scripts/db-release.mjs precheck
+node --env-file=.env scripts/db-release.mjs backup          # in đường dẫn manifest.json (ngoài repo)
+pnpm exec prisma migrate deploy
+node --env-file=.env scripts/db-release.mjs postcheck <manifest.json>
 # Sau deploy:
 node tools/smoke-test.mjs https://<domain>
 ```
@@ -552,13 +725,13 @@ Dự án được phát triển với sự hỗ trợ của công cụ AI (Claud
 |---|---|---|
 | 1. Analysis | PRD, mô hình nghiệp vụ Phương án B, kiến trúc Monorepo + Modular Monolith | Completed |
 | 2. Front-end | Website tĩnh 9 trang | Completed |
-| | Member Dashboard (`apps/web`), Admin Dashboard (`apps/admin`) | In Progress |
+| | Member Dashboard (`apps/web`), Admin Dashboard (`apps/admin`): đã deploy, chưa nghiệm thu end-to-end online | In Progress |
 | 3. Backend | Xác thực, đăng tin, kiểm duyệt, lead; API cho website công khai | In Progress |
 | | Media, content, phân công lead, nhân sự, hoa hồng, thông báo | Planned |
-| 4. Testing | 536 test tự động cho API (unit + e2e), 26 test web, 25 test website, smoke test sau deploy, kiểm tra bản đồ trên trình duyệt | In Progress |
+| 4. Testing | 543 test tự động cho API (unit + e2e + integration), 28 test web, 28 test website, smoke test sau deploy, kiểm tra bản đồ trên trình duyệt | In Progress |
 | | Integration test với database thật trong CI, E2E trình duyệt, quét bảo mật | Planned |
-| 5. Deploy | GitHub Actions (CI, CodeQL, smoke test), cấu hình Vercel + Render, sao lưu / khôi phục | In Progress |
-| | Tạo project / service thật, deploy production, giám sát | Planned |
+| 5. Deploy | GitHub Actions (CI, CodeQL, smoke test), ruleset `main`, deploy Website + Admin (Vercel), API (Render), 15 migration lên Supabase | Completed |
+| | Nghiệm thu end-to-end online, sao lưu định kỳ, giám sát | Planned |
 
 ---
 
