@@ -5,6 +5,7 @@ import {
   submitCompleteListing,
 } from '../../../../test/support/real-estate-services.js';
 import { RealEstateError } from '../shared/real-estate-error.js';
+import { type MapPin, mapPinOffsetKey, publicMapPin } from './map-pin.js';
 import type { PublicListingFilter } from './public-listings.query.js';
 
 const FILTER: PublicListingFilter = { sort: 'newest', page: 1, pageSize: 20 };
@@ -13,9 +14,32 @@ const PRIVATE_VALUES = [
   '0900000111',
   'Chủ nhà minh họa',
   'Ghi chú riêng cho nhân viên',
-  '10.7731',
-  '106.7004',
 ];
+/** Tọa độ thật trong completeListingInput (chế độ mặc định APPROXIMATE). */
+const EXACT = { lat: 10.7731, lng: 106.7004 };
+
+const distanceMeters = (a: MapPin, b: MapPin) =>
+  Math.hypot(
+    (b.lat - a.lat) * 111_320,
+    (b.lng - a.lng) * 111_320 * Math.cos((a.lat * Math.PI) / 180),
+  );
+
+/**
+ * Ghim công khai được phép trùng MỘT thành phần với tọa độ thật (độ lệch theo trục đó < ~5 m nên làm tròn
+ * 4 chữ số ra đúng giá trị cũ), vì vậy không so chuỗi '10.7731' / '106.7004' trên trường `map`. Thay vào đó:
+ * ghim phải là ghim tính bằng khóa server, khác cặp tọa độ thật và cách vị trí thật 150–350 m (± làm tròn).
+ * Ngoài trường `map`, tọa độ thật không được xuất hiện ở bất kỳ đâu.
+ */
+function expectApproximatePin(pin: MapPin | null, expected: MapPin) {
+  expect(pin).toEqual(expected);
+  expect(pin).not.toEqual(EXACT);
+  const distance = distanceMeters(EXACT, pin!);
+  expect(distance).toBeGreaterThan(140);
+  expect(distance).toBeLessThan(360);
+}
+
+const withoutMapPins = (value: unknown) =>
+  JSON.stringify(value, (key, nested: unknown) => (key === 'map' ? undefined : nested));
 
 describe('PublicListingsService', () => {
   it('tin chưa duyệt không xuất hiện công khai', async () => {
@@ -32,13 +56,28 @@ describe('PublicListingsService', () => {
 
   it('chỉ trả dữ liệu công khai, không có thông tin riêng của chủ nhà hay id nội bộ', async () => {
     const services = createRealEstateServices();
-    const { slug } = await publishListing(services);
+    const { listingId, slug } = await publishListing(services);
 
     const detail = await services.publicListings.getBySlug(slug);
     const list = await services.publicListings.list(FILTER);
     const serialized = JSON.stringify([detail, list]);
 
     for (const value of PRIVATE_VALUES) expect(serialized).not.toContain(value);
+
+    // Tọa độ thật chỉ được phản ánh qua ghim gần đúng; mọi chỗ khác không chứa vĩ độ / kinh độ thật.
+    const nonMap = withoutMapPins([detail, list]);
+    expect(nonMap).not.toContain(String(EXACT.lat));
+    expect(nonMap).not.toContain(String(EXACT.lng));
+    const expectedPin = publicMapPin(
+      mapPinOffsetKey(services.config.auth.jwt.secret),
+      listingId,
+      EXACT.lat,
+      EXACT.lng,
+      'APPROXIMATE',
+    )!;
+    expectApproximatePin(detail.map, expectedPin);
+    expect(list.items).toHaveLength(1);
+    expectApproximatePin(list.items[0].map, expectedPin);
     for (const key of [
       'memberId',
       'propertyId',
