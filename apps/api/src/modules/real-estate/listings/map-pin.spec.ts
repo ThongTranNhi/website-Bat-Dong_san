@@ -36,6 +36,41 @@ describe('publicMapPin', () => {
     );
   });
 
+  describe('một thành phần trùng tọa độ thật do làm tròn 4 chữ số (dữ liệu cố định)', () => {
+    // Tọa độ nhập 4 chữ số như form đăng tin. Với khóa kiểm thử ở trên:
+    // 'listing-29' lệch gần đúng hướng Đông → vĩ độ làm tròn ra đúng giá trị cũ;
+    // 'listing-38' lệch gần đúng hướng Bắc → kinh độ làm tròn ra đúng giá trị cũ.
+    const typed = { lat: 10.7731, lng: 106.7004 };
+    const cases = [
+      { id: 'listing-29', sameAxis: 'lat', movedAxis: 'lng' },
+      { id: 'listing-38', sameAxis: 'lng', movedAxis: 'lat' },
+    ] as const;
+
+    for (const { id, sameAxis, movedAxis } of cases) {
+      it(`${id}: ${sameAxis} trùng nhưng ghim vẫn cách vị trí thật 150–350 m`, () => {
+        const pin = publicMapPin(id, typed.lat, typed.lng, 'APPROXIMATE')!;
+        // Đúng là trường hợp trùng một thành phần (nếu đổi thuật toán, cập nhật id cho khớp).
+        expect(pin[sameAxis]).toBe(typed[sameAxis]);
+        expect(pin[movedAxis]).not.toBe(typed[movedAxis]);
+        expect(pin).not.toEqual(typed);
+        const distance = distanceMeters(typed, pin);
+        expect(distance).toBeGreaterThan(140);
+        expect(distance).toBeLessThan(360);
+      });
+    }
+  });
+
+  it('APPROXIMATE luôn khác cặp tọa độ thật và nằm trong 140–360 m (1000 id cố định)', () => {
+    const typed = { lat: 10.7731, lng: 106.7004 };
+    for (let i = 0; i < 1000; i++) {
+      const pin = publicMapPin(`fixed-${i}`, typed.lat, typed.lng, 'APPROXIMATE')!;
+      expect(pin).not.toEqual(typed);
+      const distance = distanceMeters(typed, pin);
+      expect(distance).toBeGreaterThan(140);
+      expect(distance).toBeLessThan(360);
+    }
+  });
+
   it('không tính ngược được vị trí thật nếu chỉ biết id tin (độ lệch phụ thuộc khóa bí mật)', () => {
     const pin = publicMapPin('listing-uuid', exact.lat, exact.lng, 'APPROXIMATE')!;
     // Cách tính cũ (sha256 không khóa) mà người ngoài tái tạo được: không còn ra đúng ghim.
